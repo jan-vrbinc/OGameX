@@ -255,8 +255,8 @@ class BuddiesController extends OGameController
         $user = User::find($userId);
         $allBuddies = $buddyService->getBuddies($userId);
 
-        // Get IDs of players with active (recent) chats
-        $activeChatPartnerIds = ChatMessage::where(function ($q) use ($userId) {
+        // Fetch recent direct chat messages once and reuse for both active-chat flags and recent partners.
+        $recentPartnerIds = ChatMessage::where(function ($q) use ($userId) {
             $q->where('sender_id', $userId)->orWhere('recipient_id', $userId);
         })
             ->whereNotNull('recipient_id')
@@ -267,8 +267,9 @@ class BuddiesController extends OGameController
                 return $msg->sender_id === $userId ? $msg->recipient_id : $msg->sender_id;
             })
             ->unique()
-            ->values()
-            ->all();
+            ->values();
+
+        $activeChatPartnerIds = $recentPartnerIds->all();
 
         $buddyList = $allBuddies->map(function ($buddyRequest) use ($userId, $activeChatPartnerIds) {
             $buddy = $buddyRequest->sender_user_id === $userId
@@ -321,23 +322,20 @@ class BuddiesController extends OGameController
         // Recent chat partners (players the user has chatted with recently, excluding buddies and alliance members)
         $buddyIds = $buddyList->pluck('id')->toArray();
         $allianceMemberIds = array_column($allianceMembers, 'id');
-        $recentPartners = ChatMessage::where(function ($q) use ($userId) {
-            $q->where('sender_id', $userId)->orWhere('recipient_id', $userId);
-        })
-            ->whereNotNull('recipient_id')
-            ->orderBy('created_at', 'desc')
-            ->limit(100)
-            ->get()
-            ->map(function ($msg) use ($userId) {
-                return $msg->sender_id === $userId ? $msg->recipient_id : $msg->sender_id;
-            })
-            ->unique()
+        $filteredPartnerIds = $recentPartnerIds
             ->filter(function ($partnerId) use ($buddyIds, $allianceMemberIds) {
                 return !in_array($partnerId, $buddyIds) && !in_array($partnerId, $allianceMemberIds);
             })
             ->take(20)
-            ->map(function ($partnerId) use ($user) {
-                $partner = User::find($partnerId);
+            ->values();
+
+        $partnerUsers = $filteredPartnerIds->isEmpty()
+            ? collect()
+            : User::whereIn('id', $filteredPartnerIds)->get()->keyBy('id');
+
+        $recentPartners = $filteredPartnerIds
+            ->map(function ($partnerId) use ($user, $partnerUsers) {
+                $partner = $partnerUsers->get($partnerId);
                 if (!$partner instanceof User) {
                     return;
                 }

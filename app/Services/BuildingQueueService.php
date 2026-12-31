@@ -22,6 +22,26 @@ use RuntimeException;
 class BuildingQueueService
 {
     /**
+     * Per-request memoized building queue items keyed by planet ID.
+     *
+     * @var array<int, Collection<int, BuildingQueue>>
+     */
+    private array $queueItemsCache = [];
+
+    /**
+     * Clear memoized building queue items for a planet (or all planets when null).
+     */
+    public function forgetCache(int|null $planetId = null): void
+    {
+        if ($planetId === null) {
+            $this->queueItemsCache = [];
+            return;
+        }
+
+        unset($this->queueItemsCache[$planetId]);
+    }
+
+    /**
      * Retrieve all build queue items that already should be finished for a planet.
      *
      * @param int $planet_id
@@ -48,15 +68,20 @@ class BuildingQueueService
      */
     public function retrieveQueueItems(PlanetService $planet): Collection
     {
-        // Fetch queue items from model
-        // For items not yet started (time_start = 0), order by ID to maintain queue order
-        return BuildingQueue::where([
-            ['planet_id', $planet->getPlanetId()],
-            ['processed', 0],
-            ['canceled', 0],
-        ])
-            ->orderBy('id', 'asc') // Primary sort by ID (insertion order)
-            ->get();
+        $planetId = $planet->getPlanetId();
+        if (!isset($this->queueItemsCache[$planetId])) {
+            // Fetch queue items from model
+            // For items not yet started (time_start = 0), order by ID to maintain queue order
+            $this->queueItemsCache[$planetId] = BuildingQueue::where([
+                ['planet_id', $planetId],
+                ['processed', 0],
+                ['canceled', 0],
+            ])
+                ->orderBy('id', 'asc') // Primary sort by ID (insertion order)
+                ->get();
+        }
+
+        return clone $this->queueItemsCache[$planetId];
     }
 
     /**
@@ -141,6 +166,7 @@ class BuildingQueueService
 
         // Save the new queue item
         $queue->save();
+        $this->forgetCache($planet->getPlanetId());
 
         // Set the new queue item to start (if applicable)
         $this->start($planet);
@@ -247,6 +273,7 @@ class BuildingQueueService
 
         // Save the new queue item
         $queue->save();
+        $this->forgetCache($planet->getPlanetId());
 
         // Set the new queue item to start (if applicable)
         $this->start($planet);
@@ -380,6 +407,7 @@ class BuildingQueueService
                 if ($queue_item->object_level_target != $expected_target) {
                     $queue_item->object_level_target = $expected_target;
                     $queue_item->save();
+                    $this->forgetCache($planet->getPlanetId());
                 }
 
                 // Ensure target is valid (cannot downgrade below 0)
@@ -449,6 +477,7 @@ class BuildingQueueService
             $queue_item->crystal = $price->crystal->get();
             $queue_item->deuterium = $price->deuterium->get();
             $queue_item->save();
+            $this->forgetCache($planet->getPlanetId());
 
             // If the calculated end time is lower than the current time,
             // we force that the planet is updated again which will grant
@@ -490,6 +519,7 @@ class BuildingQueueService
             $queue_item->canceled = 1;
 
             $queue_item->save();
+            $this->forgetCache($planet->getPlanetId());
 
             // Check if requirements for all other items in the queue are still met.
             // So e.g. if user cancels build order for metal mine
@@ -583,5 +613,6 @@ class BuildingQueueService
         BuildingQueue::where('id', $queueItemId)
             ->where('planet_id', $planetId)
             ->update(['time_end' => $newTimeEnd]);
+        $this->forgetCache($planetId);
     }
 }

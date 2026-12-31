@@ -284,6 +284,8 @@ class PlanetService
 
         BuildingQueue::where('planet_id', $this->planet->id)->delete();
         ResearchQueue::where('planet_id', $this->planet->id)->delete();
+        resolve(BuildingQueueService::class)->forgetCache($this->planet->id);
+        resolve(ResearchQueueService::class)->forgetCache($this->getPlayer()?->getId());
         UnitQueue::where('planet_id', $this->planet->id)->delete();
         PlanetMove::where('planet_id', $this->planet->id)->delete();
 
@@ -348,6 +350,8 @@ class PlanetService
 
             BuildingQueue::where('planet_id', $this->planet->id)->delete();
             ResearchQueue::where('planet_id', $this->planet->id)->delete();
+            resolve(BuildingQueueService::class)->forgetCache($this->planet->id);
+            resolve(ResearchQueueService::class)->forgetCache($this->getPlayer()?->getId());
             UnitQueue::where('planet_id', $this->planet->id)->delete();
             PlanetMove::where('planet_id', $this->planet->id)->delete();
 
@@ -1326,8 +1330,8 @@ class PlanetService
                 ->first();
 
             if ($planet) {
-                // Refresh the planet object to ensure we have the latest data after retrieving the lock above.
-                $this->reloadPlanet();
+                // Reuse the already-locked planet model instead of issuing a redundant SELECT.
+                $this->planet = $planet;
 
                 // ------
                 // 1. Update building queue (handles segmented resource calculation)
@@ -1716,6 +1720,7 @@ class PlanetService
                 // Update build queue record
                 $item->processed = 1;
                 $item->save();
+                $queue->forgetCache($this->getPlanetId());
 
                 // Check if this is a downgrade
                 $is_downgrade = $item->is_downgrade ?? false;

@@ -2,6 +2,7 @@
 
 namespace OGame\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use OGame\Factories\GameMissionFactory;
 use OGame\Models\Setting;
@@ -15,12 +16,14 @@ use OGame\Models\Setting;
  */
 class SettingsService
 {
+    private const CACHE_KEY = 'ogamex:settings';
+
     /**
-     * Array of setting objects.
+     * Array of setting values keyed by setting key.
      *
-     * @var array<string, Setting>
+     * @var array<string, string>|null
      */
-    private array $settings = [];
+    private array|null $settings = null;
 
     /**
      * SettingsService constructor.
@@ -30,16 +33,34 @@ class SettingsService
     }
 
     /**
-     * Load all settings from database and cache locally.
+     * Load all settings from cache (falling back to database) into a plain scalar map.
      *
      * @return void
      */
     private function loadFromDatabase(): void
     {
-        $settings = Setting::all();
-        foreach ($settings as $setting) {
-            $this->settings[$setting->key] = $setting;
-        }
+        /** @var array<string, string> $cached */
+        $cached = Cache::rememberForever(self::CACHE_KEY, function (): array {
+            $map = [];
+            foreach (Setting::all() as $setting) {
+                $map[$setting->key] = (string) $setting->value;
+            }
+
+            return $map;
+        });
+
+        $this->settings = $cached;
+    }
+
+    /**
+     * Clear both in-memory and shared cached settings.
+     *
+     * @return void
+     */
+    public function clearCache(): void
+    {
+        $this->settings = null;
+        Cache::forget(self::CACHE_KEY);
     }
 
     /**
@@ -51,20 +72,20 @@ class SettingsService
      */
     public function get(string $key, string|int $default = ''): string
     {
-        // When a setting is accessed, load everything from database.
-        // We do it here instead of in constructor so call to database
+        // When a setting is accessed, load everything from cache/database.
+        // We do it here instead of in constructor so call to cache/database
         // is only made when something on the page actually accesses
         // a settings value.
-        if (empty($this->settings)) {
+        if ($this->settings === null) {
             $this->loadFromDatabase();
         }
 
         // If it doesn't exist, return default.
-        if (empty($this->settings[$key])) {
+        if (!array_key_exists($key, $this->settings) || $this->settings[$key] === '') {
             return (string)$default;
         }
 
-        return $this->settings[$key]->value;
+        return $this->settings[$key];
     }
 
     /**
@@ -76,23 +97,20 @@ class SettingsService
      */
     public function set(string $key, string|int $value): void
     {
-        // When a setting is accessed, load everything from database.
-        // We do it here instead of in constructor so call to database
-        // is only made when something on the page actually accesses
-        // a settings value.
-        if (empty($this->settings)) {
+        if ($this->settings === null) {
             $this->loadFromDatabase();
         }
 
         // Check if to be saved value is actually different from current one.
         $currentValue = $this->get($key, '');
-        if (!empty($currentValue) && $currentValue === $value) {
+        if ($currentValue !== '' && $currentValue === (string)$value) {
             // To be saved value is same as current value, skip update to prevent unnecessary db call.
             return;
         }
 
         $updated_setting = Setting::updateOrCreate(['key' => $key], ['value' => $value]);
-        $this->settings[$key] = $updated_setting;
+        $this->settings[$key] = (string)$updated_setting->value;
+        Cache::forget(self::CACHE_KEY);
     }
 
     /**

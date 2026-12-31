@@ -424,6 +424,11 @@ class FleetEventsController extends OGameController
                 $ownFleetViewModels[$fleet->id] = $fleet;
             }
 
+            // Batch-load all union member users to avoid N+1 queries.
+            $unionUsers = User::whereIn('id', $allUnionMissions->pluck('user_id')->unique()->all())
+                ->get()
+                ->keyBy('id');
+
             foreach ($allUnionMissions as $row) {
                 if (isset($ownFleetViewModels[$row->id])) {
                     // Reuse existing view model for current player's fleets
@@ -475,7 +480,7 @@ class FleetEventsController extends OGameController
                 }
 
                 // Resolve player name for all fleets
-                $user = User::find($row->user_id);
+                $user = $unionUsers->get($row->user_id);
                 $vm->player_name = $user !== null ? $user->username : 'Unknown';
 
                 $allMemberViewModels[] = $vm;

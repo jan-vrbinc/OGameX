@@ -8,6 +8,14 @@ use OGame\Console\Commands\Scheduler\GenerateAllianceHighscores;
 use OGame\Console\Commands\Scheduler\GenerateHighscoreRanks;
 use OGame\Console\Commands\Scheduler\GenerateHighscores;
 use OGame\Console\Commands\Scheduler\ResetDebrisFields;
+use OGame\Factories\PlanetServiceFactory;
+use OGame\Services\BuildingQueueService;
+use OGame\Services\DarkMatterService;
+use OGame\Services\FleetMissionService;
+use OGame\Services\PlanetMoveService;
+use OGame\Services\ResearchQueueService;
+use OGame\Services\SettingsService;
+use OGame\Services\UnitQueueService;
 
 /*
 |--------------------------------------------------------------------------
@@ -40,3 +48,25 @@ Schedule::command(CleanupDestroyedPlanets::class)->dailyAt('03:00')->withoutOver
 
 // Process Dark Matter regeneration every 5 minutes
 Schedule::command(DarkMatterRegenerateCommand::class)->everyFiveMinutes()->withoutOverlapping();
+
+// Process due planet relocations globally every minute (including for offline players)
+Schedule::call(function (
+    PlanetMoveService $planetMoveService,
+    PlanetServiceFactory $planetServiceFactory,
+    DarkMatterService $darkMatterService,
+    SettingsService $settingsService,
+    BuildingQueueService $buildingQueueService,
+    ResearchQueueService $researchQueueService,
+    UnitQueueService $unitQueueService,
+    FleetMissionService $fleetMissionService,
+): void {
+    $planetMoveService->processDueMoves(
+        $planetServiceFactory,
+        $darkMatterService,
+        $settingsService,
+        $buildingQueueService,
+        $researchQueueService,
+        $unitQueueService,
+        $fleetMissionService,
+    );
+})->name('process-due-planet-moves')->everyMinute()->withoutOverlapping();

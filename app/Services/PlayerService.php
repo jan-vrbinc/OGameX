@@ -634,6 +634,18 @@ class PlayerService
      */
     public function update(): void
     {
+        // Skip acquiring a row lock when no research is due and activity metadata was updated recently
+        // (User::isOnline() uses a 15-minute window, so a 60s throttle keeps online status accurate).
+        $now = (int) Date::now()->timestamp;
+        $lastActivity = (int) ($this->user->time ?? 0);
+        $currentIp = request()->ip();
+        $needsActivityUpdate = $lastActivity === 0 || ($now - $lastActivity) >= 60 || $this->user->last_ip !== $currentIp;
+        $hasDueResearch = !$this->isInVacationMode() && resolve(ResearchQueueService::class)->retrieveFinishedForUser($this)->isNotEmpty();
+
+        if (!$needsActivityUpdate && !$hasDueResearch) {
+            return;
+        }
+
         DB::transaction(function () {
             // Attempt to acquire a lock on the row for this user. This is to prevent
             // race conditions when multiple requests are updating the same user and
@@ -693,6 +705,7 @@ class PlayerService
             // Update build queue record
             $item->processed = 1;
             $item->save();
+            $queue->forgetCache($this->getId());
 
             // Build the next item in queue (if there is any)
             $queue->start($this, $item->time_end);
@@ -903,11 +916,13 @@ class PlayerService
     {
         // Include destroyed planets still awaiting purge so related rows are cleaned up.
         $planetIds = Planet::where('user_id', $this->getId())->pluck('id');
+        resolve(ResearchQueueService::class)->forgetCache($this->getId());
 
         foreach ($planetIds as $planetId) {
             // Delete all queue items.
             ResearchQueue::where('planet_id', $planetId)->delete();
             BuildingQueue::where('planet_id', $planetId)->delete();
+            resolve(BuildingQueueService::class)->forgetCache($planetId);
             UnitQueue::where('planet_id', $planetId)->delete();
             // Delete all fleet missions.
             // Get all fleet missions for this planet then loop through them and delete them.

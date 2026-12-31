@@ -18,3 +18,11 @@ vendor
 # Editor / IDE
 .idea
 .vscode
+
+# Local environment & runtime files (mounted via env/volumes in prod)
+.env
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*.php
+storage/rust-libs/*.so

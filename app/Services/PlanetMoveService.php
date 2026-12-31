@@ -109,7 +109,8 @@ class PlanetMoveService
             return false;
         }
 
-        // Re-validate no active building queue.
+        // Re-validate no active building queue using fresh DB state (avoid stale per-request cache).
+        $buildingQueueService->forgetCache($planet->getPlanetId());
         $buildingQueue = $buildingQueueService->retrieveQueueItems($planet);
         if ($buildingQueue->isNotEmpty()) {
             $this->cancelMove($move);
@@ -354,7 +355,10 @@ class PlanetMoveService
     }
 
     /**
-     * Process all due moves (time_arrive <= now, not canceled, not processed).
+     * Process due moves (time_arrive <= now, not canceled, not processed).
+     * When $planetIds is provided, only moves belonging to those planets are checked.
+     *
+     * @param array<int>|null $planetIds
      */
     public function processDueMoves(
         PlanetServiceFactory $planetServiceFactory,
@@ -364,11 +368,21 @@ class PlanetMoveService
         ResearchQueueService $researchQueueService,
         UnitQueueService $unitQueueService,
         FleetMissionService $fleetMissionService,
+        array|null $planetIds = null,
     ): void {
-        $dueMoves = PlanetMove::where('time_arrive', '<=', time())
+        if ($planetIds !== null && $planetIds === []) {
+            return;
+        }
+
+        $query = PlanetMove::where('time_arrive', '<=', time())
             ->where('canceled', false)
-            ->where('processed', false)
-            ->get();
+            ->where('processed', false);
+
+        if ($planetIds !== null) {
+            $query->whereIn('planet_id', $planetIds);
+        }
+
+        $dueMoves = $query->get();
 
         foreach ($dueMoves as $move) {
             $this->processMove(

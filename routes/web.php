@@ -63,6 +63,31 @@ Route::get('/ajax/main/privacy-policy', [RulesController::class, 'ajaxPrivacyPol
 Route::get('/ajax/main/terms', [RulesController::class, 'ajaxTerms'])->name('terms.ajax');
 Route::get('/ajax/main/contact', [RulesController::class, 'ajaxContact'])->name('contact.ajax');
 
+// Group: read-only authenticated endpoints that do not require queue/resource/fleet tick updates or row locks.
+Route::middleware(['auth', 'banned', 'globalgame:readonly', 'locale', 'firstlogin'])->group(function () {
+    // Techtree
+    Route::get('/ajax/techtree', [TechtreeController::class, 'ajax'])->name('techtree.ajax');
+
+    // Fleet templates (read-only)
+    Route::get('/ajax/fleet/templates', [FleetController::class, 'getTemplates'])->name('fleet.templates.index');
+
+    // Chat read/UI endpoints
+    Route::post('/chat/history', [ChatController::class, 'getHistory'])->name('chat.history');
+    Route::post('/chat/more', [ChatController::class, 'loadMore'])->name('chat.more');
+    Route::post('/chat/read', [ChatController::class, 'markRead'])->name('chat.read');
+    Route::post('/chat/visibility', [ChatController::class, 'toggleVisibility'])->name('chat.visibility');
+
+    // Online buddies / chat bar list
+    Route::get('/buddies/online', [BuddiesController::class, 'getOnlineBuddies'])->name('buddies.online');
+
+    // Search, notes, and server settings overlays
+    Route::get('/overlay/search', [SearchController::class, 'overlay'])->name('search.overlay');
+    Route::post('/ajax/search', [SearchController::class, 'search'])->name('search.ajax');
+    Route::match(['get', 'post'], '/overlay/notes', [NotesController::class, 'overlay'])->name('notes.overlay');
+    Route::get('/overlay/notes/view', [NotesController::class, 'view'])->name('notes.view');
+    Route::get('/overlay/server-settings', [ServerSettingsController::class, 'overlay'])->name('serversettings.overlay');
+});
+
 // Group: all logged in pages:
 Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->group(function () {
     // Overview
@@ -114,9 +139,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::get('/ajax/defense', [DefenseController::class, 'ajax'])->name('defense.ajax');
     Route::post('/defense/add-buildrequest', [DefenseController::class, 'addBuildRequest'])->name('defense.addbuildrequest');
 
-    // Techtree
-    Route::get('/ajax/techtree', [TechtreeController::class, 'ajax'])->name('techtree.ajax');
-
     // Fleet
     Route::get('/fleet', [FleetController::class, 'index'])->name('fleet.index');
     Route::get('/fleet/movement', [FleetController::class, 'movement'])->name('fleet.movement');
@@ -134,7 +156,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::get('/overlay/fleet/federation', [FleetController::class, 'federationOverlay'])->name('fleet.federation.overlay');
 
     // Fleet Templates (Standard Fleets)
-    Route::get('/ajax/fleet/templates', [FleetController::class, 'getTemplates'])->name('fleet.templates.index');
     Route::post('/ajax/fleet/templates', [FleetController::class, 'saveTemplate'])->name('fleet.templates.store');
     Route::delete('/ajax/fleet/templates/{id}', [FleetController::class, 'deleteTemplate'])->name('fleet.templates.delete');
 
@@ -218,10 +239,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     // Chat
     Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat/send', [ChatController::class, 'sendMessage'])->name('chat.send');
-    Route::post('/chat/history', [ChatController::class, 'getHistory'])->name('chat.history');
-    Route::post('/chat/more', [ChatController::class, 'loadMore'])->name('chat.more');
-    Route::post('/chat/read', [ChatController::class, 'markRead'])->name('chat.read');
-    Route::post('/chat/visibility', [ChatController::class, 'toggleVisibility'])->name('chat.visibility');
 
     Route::get('/buddies', [BuddiesController::class, 'index'])->name('buddies.index');
     Route::post('/buddies', [BuddiesController::class, 'post'])->name('buddies.post');
@@ -229,18 +246,12 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/buddies/send-request', [BuddiesController::class, 'sendRequest'])->name('buddies.sendrequest');
     Route::post('/buddies/ignore', [BuddiesController::class, 'ignorePlayer'])->name('buddies.ignore');
     Route::post('/buddies/unignore', [BuddiesController::class, 'unignorePlayer'])->name('buddies.unignore');
-    Route::get('/buddies/online', [BuddiesController::class, 'getOnlineBuddies'])->name('buddies.online');
 
     Route::get('/rewards', [RewardsController::class, 'index'])->name('rewards.index');
     Route::get('/planet-move', [PlanetMoveController::class, 'index'])->name('planetMove.index');
     Route::post('/ajax/planet-move', [PlanetMoveController::class, 'move'])->name('planetMove.move');
     Route::get('/ajax/planet-move/cancel', [PlanetMoveController::class, 'cancel'])->name('planetMove.cancel');
 
-    Route::get('/overlay/search', [SearchController::class, 'overlay'])->name('search.overlay');
-    Route::post('/ajax/search', [SearchController::class, 'search'])->name('search.ajax');
-
-    Route::match(['get', 'post'], '/overlay/notes', [NotesController::class, 'overlay'])->name('notes.overlay');
-    Route::get('/overlay/notes/view', [NotesController::class, 'view'])->name('notes.view');
     Route::post('/ajax/notes/create', [NotesController::class, 'ajaxCreate'])->name('notes.ajax.create');
 
     Route::get('/overlay/planet-abandon', [PlanetAbandonController::class, 'overlay'])->name('planetabandon.overlay');
@@ -253,8 +264,6 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     Route::get('/overlay/payment', [PaymentController::class, 'overlay'])->name('payment.overlay');
     Route::get('/overlay/payment/iframe', [PaymentController::class, 'iframe'])->name('payment.iframesrc');
-
-    Route::get('/overlay/server-settings', [ServerSettingsController::class, 'overlay'])->name('serversettings.overlay');
 });
 
 // Group: all logged in pages:

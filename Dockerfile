@@ -24,39 +24,47 @@ RUN apt-get update && apt-get install -y \
     curl \
     dos2unix \
     pkg-config \
-    libffi-dev  # Install PHP FFI development files required to interface with Rust for BattleEngine  \
-    && \ apt-get clean && rm -rf /var/lib/apt/lists/ # Clear cache
+    libffi-dev \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Install extensions
 RUN docker-php-ext-install ffi pdo_mysql mbstring zip exif pcntl && \
     docker-php-ext-configure gd --with-freetype=/usr/include/ --with-jpeg=/usr/include/ && \
     docker-php-ext-install gd
 
-# Enable and configure opcache only if OPCACHE_ENABLE is set to "1"
+# Install composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
+# Setup Rust/Cargo before copying app code so PHP edits do not invalidate this layer
+ENV PATH="/root/.cargo/bin:${PATH}"
+RUN curl https://sh.rustup.rs -sSf | sh -s -- -y && \
+    echo 'source $HOME/.cargo/env' >> ~/.bashrc
+
+# Enable OPcache and FPM tuning for production builds (OPCACHE_ENABLE=1)
 ARG OPCACHE_ENABLE=0
-RUN if [ $OPCACHE_ENABLE = "1" ]; then \
+RUN if [ "$OPCACHE_ENABLE" = "1" ]; then \
     { \
-        echo 'opcache.memory_consumption=128'; \
-        echo 'opcache.interned_strings_buffer=8'; \
-        echo 'opcache.max_accelerated_files=4000'; \
-        echo 'opcache.revalidate_freq=60'; \
-        echo 'opcache.fast_shutdown=1'; \
+        echo 'opcache.memory_consumption=256'; \
+        echo 'opcache.interned_strings_buffer=32'; \
+        echo 'opcache.max_accelerated_files=20000'; \
+        echo 'opcache.validate_timestamps=0'; \
         echo 'opcache.enable_cli=1'; \
         echo 'opcache.enable=1'; \
     } > /usr/local/etc/php/conf.d/opcache-recommended.ini \
 ;fi
 
-# Install composer
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+# Pre-install Composer vendor deps and compile Rust FFI libs for production builds
+# (kept before COPY . so app code edits reuse cached dependency and Rust layers)
+COPY rust /var/www/rust
+RUN if [ "$OPCACHE_ENABLE" = "1" ]; then \
+    composer install --no-dev --optimize-autoloader --no-scripts --no-interaction && \
+    cargo build --manifest-path=rust/Cargo.toml --release && \
+    mkdir -p /var/www/rust-libs-dist && \
+    cp rust/target/release/libbattle_engine_ffi.so /var/www/rust-libs-dist/ && \
+    if [ -f rust/target/release/libtest_ffi.so ]; then cp rust/target/release/libtest_ffi.so /var/www/rust-libs-dist/; fi \
+;fi
 
-# Copy necessary folders with correct permissions in a single layer
-COPY --chown=www-data:www-data \
-    storage \
-    bootstrap/cache \
-    rust \
-    /var/www/
-
-# Then copy remaining files with default permissions
+# Copy application source
 COPY . /var/www/
 
 # Copy entry point, convert line endings and set permissions
@@ -64,10 +72,17 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint
 RUN dos2unix /usr/local/bin/entrypoint && \
     chmod +x /usr/local/bin/entrypoint
 
-# Setup Rust/Cargo
-ENV PATH="/root/.cargo/bin:${PATH}"
-RUN curl https://sh.rustup.rs -sSf | sh -s -- -y && \
-    echo 'source $HOME/.cargo/env' >> ~/.bashrc
+# Finalize baked production image (autoloader, FPM pool, dist snapshots, permissions)
+RUN if [ "$OPCACHE_ENABLE" = "1" ]; then \
+    cp /var/www/php/zz-fpm-pool.conf /usr/local/etc/php-fpm.d/zz-fpm-pool.conf && \
+    composer dump-autoload --no-dev --optimize --no-interaction && \
+    rm -rf /var/www/public-dist /var/www/storage-dist && \
+    cp -a /var/www/public /var/www/public-dist && \
+    cp -a /var/www/storage /var/www/storage-dist && \
+    mkdir -p /var/www/storage/framework/cache/data /var/www/storage/framework/sessions /var/www/storage/framework/views /var/www/storage/logs /var/www/storage/rust-libs /var/www/storage/app/public /var/www/bootstrap/cache && \
+    chown -R www-data:www-data /var/www/storage /var/www/bootstrap/cache && \
+    touch /var/www/.baked-prod \
+;fi
 
 # Run entrypoint
 CMD ["/usr/local/bin/entrypoint"]

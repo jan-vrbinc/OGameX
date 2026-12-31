@@ -23,10 +23,11 @@ class GlobalGame
      *
      * @param Request $request
      * @param Closure $next
+     * @param string $mode 'full' runs queue/resource/fleet/move ticks; 'readonly' only binds PlayerService.
      * @return mixed
      * @throws Throwable
      */
-    public function handle(Request $request, Closure $next): mixed
+    public function handle(Request $request, Closure $next, string $mode = 'full'): mixed
     {
         if (Auth::check()) {
             $user = $request->user();
@@ -40,6 +41,10 @@ class GlobalGame
             /** @var PlayerService $player */
             app()->instance(PlayerService::class, $player);
 
+            if ($mode === 'readonly') {
+                return $next($request);
+            }
+
             // Check if current planet change querystring parameter exists, if so, change current planet.
             if (!empty($request->query('cp'))) {
                 $player->setCurrentPlanetId((int)$request->query('cp'));
@@ -49,18 +54,12 @@ class GlobalGame
             $player->update();
 
             // Update current planet of player.
-            // TODO: due to how planet update locking works, in the "load player" call above
-            // the player object and all of its planets are loaded for the first time. Then here
-            // in the update call we retrieve the current planet again to ensure we have the latest data.
-            // This update mechanism could be improved by calling it directly in the place when the player and
-            // planet objects are loaded for the first time. This would save one select call to the database.
-            // So it's not a big deal, but it's a small performance improvement that could be done.
             $player->planets->current()->update();
 
             // Update all fleet missions of player that are associated with any of the player's planets.
             $player->updateFleetMissions();
 
-            // Process any due planet moves.
+            // Process any due planet moves for this player's planets (global moves are handled by the scheduler).
             $planetMoveService = resolve(PlanetMoveService::class);
             $planetMoveService->processDueMoves(
                 resolve(PlanetServiceFactory::class),
@@ -70,6 +69,7 @@ class GlobalGame
                 resolve(ResearchQueueService::class),
                 resolve(UnitQueueService::class),
                 resolve(FleetMissionService::class),
+                $player->planets->allIds(),
             );
 
             // Share planet_move_in_progress for all views.

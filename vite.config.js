@@ -1,8 +1,9 @@
-import { defineConfig } from 'vite'
+import { defineConfig, minifySync } from 'vite'
 import laravel from 'laravel-vite-plugin'
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
 
 const ingameScripts = [
     'resources/js/ingame/jquery-1.12.4.min.js',
@@ -93,9 +94,19 @@ function concatLegacyBundles(bundles, outDir = 'public/build') {
                 mkdirSync(resolve(outDir, 'assets'), { recursive: true })
 
                 for (const { src, files, name } of bundles) {
-                    const content = files
+                    const rawContent = files
                         .map(f => readFileSync(resolve(f), 'utf-8'))
                         .join(';\n')
+
+                    const minified = minifySync(`${name}.js`, rawContent, {
+                        compress: true,
+                        mangle: false,
+                    })
+                    if (minified.errors.length > 0) {
+                        throw new Error(`Failed to minify ${name}.js: ${minified.errors.map(e => e.message).join('; ')}`)
+                    }
+
+                    const content = minified.code
 
                     const hash = createHash('sha256')
                         .update(content)
@@ -105,6 +116,15 @@ function concatLegacyBundles(bundles, outDir = 'public/build') {
                     const fileName = `assets/${name}-${hash}.js`
                     writeFileSync(resolve(outDir, fileName), content)
                     manifest[src] = { file: fileName, src, isEntry: true }
+                }
+
+                // Pre-compress built JS/CSS assets so Nginx gzip_static serves them with zero CPU overhead.
+                const assetsDir = resolve(outDir, 'assets')
+                for (const entry of readdirSync(assetsDir)) {
+                    if (entry.endsWith('.js') || entry.endsWith('.css')) {
+                        const filePath = resolve(assetsDir, entry)
+                        writeFileSync(`${filePath}.gz`, gzipSync(readFileSync(filePath), { level: 9 }))
+                    }
                 }
 
                 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2))

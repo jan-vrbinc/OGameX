@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Date;
 use OGame\Facades\AppUtil;
 use OGame\Models\Alliance;
 use OGame\Models\AllianceMember;
-use OGame\Models\User;
 use OGame\Services\BuddyService;
 use OGame\Services\ChatService;
 use OGame\Services\FleetMissionService;
@@ -160,8 +159,8 @@ class IngameMainComposer
 
         // Count online alliance members (excluding self and buddies)
         $onlineAllianceMembers = 0;
-        $user = User::find($userId);
-        if ($user && $user->alliance_id && $user->alliance) {
+        $user = $this->player->getUser();
+        if ($user->alliance_id && $user->alliance) {
             /** @var Alliance $alliance */
             $alliance = $user->alliance;
             $buddyUserIds = $this->buddyService->getBuddies($userId)->map(function ($req) use ($userId) {

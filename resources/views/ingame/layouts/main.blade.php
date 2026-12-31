@@ -369,6 +369,7 @@
             @php
                     // Check for wreck fields on current player's planets
                     $playerWreckFields = [];
+                    $playerWreckFieldsByPlanetId = [];
 
                     foreach ($currentPlayer->planets->allPlanets() as $planet) {
                         $wreckFieldService = new \OGame\Services\WreckFieldService($currentPlayer, app(\OGame\Services\SettingsService::class));
@@ -386,6 +387,7 @@
                                     'wreckField' => $wreckField,
                                     'hasSpaceDock' => $hasSpaceDock
                                 ];
+                                $playerWreckFieldsByPlanetId[$planet->getPlanetId()] = $wreckField;
                             }
                         }
                     }
@@ -882,10 +884,10 @@
                 var ogameUrl = "{{ str_replace('/', '\/', URL::to('/')) }}";
                 var startpageUrl = "{{ str_replace('/', '\/', URL::to('/')) }}";
                 // Laravel Reverb / Echo configuration for real-time chat
-                var reverbAppKey = "{{ env('REVERB_APP_KEY', '') }}";
-                var reverbHost = "{{ env('REVERB_HOST', 'localhost') }}";
-                var reverbPort = "{{ env('REVERB_PORT', '8080') }}";
-                var reverbScheme = "{{ env('REVERB_SCHEME', 'http') }}";
+                var reverbAppKey = "{{ config('reverb.apps.apps.0.key') ?? '' }}";
+                var reverbHost = "{{ config('reverb.apps.apps.0.options.host') ?? 'localhost' }}";
+                var reverbPort = "{{ config('reverb.apps.apps.0.options.port') ?? '8080' }}";
+                var reverbScheme = "{{ config('reverb.apps.apps.0.options.scheme') ?? 'http' }}";
                 var chatUrl = "{{ route('chat.send') }}";
                 var chatHistoryUrl = "{{ route('chat.history') }}";
                 var chatUrlLoadMoreMessages = "{{ route('chat.more') }}";
@@ -1821,19 +1823,8 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                                     @endif
 
                                     @php
-                                        // Check for wreck field at this planet's coordinates
-                                        // Only show wreck field icon for planets, not moons
-                                        // Load active or blocked wreck field (skip repairing ones)
-                                        $wreckFieldService = new \OGame\Services\WreckFieldService($currentPlayer, app(\OGame\Services\SettingsService::class));
-                                        $wreckFieldLoaded = $wreckFieldService->loadActiveOrBlockedForCoordinates($planet->getPlanetCoordinates());
-                                        $wreckField = null;
-
-                                        if ($wreckFieldLoaded) {
-                                            $wreckFieldModel = $wreckFieldService->getWreckField();
-                                            if ($wreckFieldModel && $wreckFieldModel->getTotalShips() > 0) {
-                                                $wreckField = $wreckFieldModel;
-                                            }
-                                        }
+                                        // Reuse the wreck field lookup already performed above for the player's planets
+                                        $wreckField = $playerWreckFieldsByPlanetId[$planet->getPlanetId()] ?? null;
                                     @endphp
 
                                     @if ($wreckField && in_array($wreckField->status, ['active', 'blocked']) && !$planet->isMoon())

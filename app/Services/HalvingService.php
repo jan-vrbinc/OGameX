@@ -207,6 +207,7 @@ class HalvingService
             $queueItem->time_end = $timeValues['new_time_end'];
             $queueItem->dm_halved = 1;
             $queueItem->save();
+            resolve(BuildingQueueService::class)->forgetCache($planet->getPlanetId());
 
             return [
                 'success' => true,
@@ -296,6 +297,7 @@ class HalvingService
             $queueItem->save();
 
             $this->updateFutureBuildingQueueItems($planet->getPlanetId(), $originalTimeEnd, $currentTime);
+            resolve(BuildingQueueService::class)->forgetCache($planet->getPlanetId());
 
             return [
                 'success' => true,
@@ -377,6 +379,7 @@ class HalvingService
             if ($queueItemModel) {
                 $queueItemModel->time_end = $timeValues['new_time_end'];
                 $queueItemModel->save();
+                resolve(ResearchQueueService::class)->forgetCache($player->getId());
             }
 
             return [
