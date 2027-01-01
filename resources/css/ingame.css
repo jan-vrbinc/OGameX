@@ -11,6 +11,7 @@
 @import "ingame/modules/highscore.css";
 @import "ingame/modules/messages.css";
 @import "ingame/modules/hq-sprites.css";
+@import "ingame/modules/hq-ui-sprites.css";
 
 
 /* New style overrides that conflict with some existing styles, implement later */

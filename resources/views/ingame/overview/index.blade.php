@@ -107,7 +107,7 @@
                         <a href="{{ request()->url() }}?{{ http_build_query([...request()->query(), 'cp' => $other_planet->getPlanetId()]) }}"
                            class="tooltipBottom js_hideTipOnMobile"
                            title="{{ __('t_ingame.overview.switch_to_moon') }} {{ $other_planet->getPlanetName() }}">
-                            <img alt="{{ $other_planet->getPlanetName() }}" src="{!! asset('img/moons/big/' . $other_planet->getPlanetImageType() . '.gif') !!}">
+                            <img width="109" height="109" alt="{{ $other_planet->getPlanetName() }}" src="{!! asset('img/moons/big/' . $other_planet->getPlanetImageType() . '.png') !!}">
                         </a>
                     </div>
                 @elseif ($has_planet)
@@ -115,7 +115,7 @@
                         <a href="{{ request()->url() }}?{{ http_build_query([...request()->query(), 'cp' => $other_planet->getPlanetId()]) }}"
                            class="tooltipBottom js_hideTipOnMobile"
                            title="{{ __('t_ingame.overview.switch_to_planet') }} {{ $other_planet->getPlanetName() }}">
-                            <img alt="{{ $other_planet->getPlanetName() }}" src="{!! asset('img/planets/' . $other_planet->getPlanetBiomeType() . '_moon_view.jpg') !!}">
+                            <img width="135" height="154" alt="{{ $other_planet->getPlanetName() }}" src="{!! asset('img/planets/' . $other_planet->getPlanetBiomeType() . '_moon_view.jpg') !!}">
                         </a>
                     </div>
                 @endif

@@ -1,0 +1,144 @@
+/* Preserves original CSS layout coordinates after upscaling UI, resource, officer, class, and marketplace sprite sheets. */
+
+/* Sidebar menu icons & lifeform bonus icons (ce44d444...png: 432x81 -> 1728x324) */
+.menu_icon .menuImage,
+#combatsim .lifeform-bonus-icon,
+header div.lfSlot a::before,
+#tabs-buyResource .productionLoweredToolTipSettings {
+    background-size: 432px 81px !important;
+}
+
+/* Galaxy view header icons & expedition icon (e81e8e6d...png: 25x300 -> 100x1200) */
+#expeditionbutton:before,
+#sendExpeditionFleetTemplateFleet:before,
+.galaxy_icons {
+    background-size: 25px 300px !important;
+}
+
+/* Resource icons large (7f14c18b...png: 640x192 -> 1280x384) */
+.resourceIcon,
+#resourcesbarcomponent .resourceIcon,
+.ipiRewardsList span.resourceReward::before,
+.marketplace.item.resource,
+#rewardings .tritiumicon,
+.sprite.resource.small,
+#technologydetails .resource.icon::before,
+.buy_resources:not(.productionBasedPackages) .resource_img,
+#div_traderResources .resource_link {
+    background-size: 640px 192px !important;
+}
+
+/* Resource icons small (22ec13d5...png: 210x20 -> 840x80) */
+.resourceIconSmall,
+#resourcesbarcomponent .resourceIconSmall {
+    background-size: 210px 20px !important;
+}
+
+/* Top-bar officer portraits (5cc4cca6...png: 215x80 -> 860x320) */
+#officers a {
+    background-size: 215px 80px !important;
+}
+
+/* Officer sprites (f593aa15...jpg: 160x64 -> 640x256, e34a98c3...jpg: 150x25 -> 600x100, 85685331...jpg: 120x20 -> 480x80) */
+.officer32,
+.exodus .incentiveOfficer,
+.graveyard .incentiveOfficer,
+.img_commander {
+    background-size: 160px 64px !important;
+}
+
+.smallOfficer {
+    background-size: 150px 25px !important;
+}
+
+.officer20 {
+    background-size: 120px 20px !important;
+}
+
+/* Message action & API key icons (7018d8e3...png: 26x680 -> 104x2720) */
+.show_fleet_apikey,
+.icon_nf {
+    background-size: 26px 680px !important;
+}
+
+/* Action buttons (detail-spriteset.png: 552x424 -> 1104x848) */
+a.deactivate-it,
+a.deactivate-it_disabled,
+a.deactivate-it:hover,
+a.deactivate-it_disabled:hover {
+    background-size: 552px 424px !important;
+}
+
+/* Marketplace button sprites (mco/marketplace/offer_sprite_*: 2x / 4x) */
+.sprite.buttons.small {
+    background-size: 160px 128px !important;
+}
+
+.sprite.buttons.medium {
+    background-size: 320px 256px !important;
+}
+
+.sprite.buttons.large {
+    background-size: 640px 512px !important;
+}
+
+/* Galaxy planet sprite sheet (f2476692...png: 380x231 -> 1140x693) */
+.ListImage img.planetTooltip,
+#galaxyContent .ctContentRow .cellPlanet .microplanet,
+.planetTooltip.microplanet {
+    background-size: 380px 231px !important;
+}
+
+/* 2x page headers (public/img/headers/*: 654x300/250 -> 1308x600/500) */
+#overview #planet,
+#resources #planet,
+#research #planet,
+#shipyard #planet,
+#defense #planet,
+#rewards #planet,
+#planet-rewards,
+header[data-anchor="technologyDetails"] {
+    background-size: 100% 100% !important;
+}
+
+/* Top bar chrome & OGameX logo (0d9cdd8b...png: 996x142 -> 1992x284) */
+#info,
+#top {
+    background-size: 996px 142px !important;
+}
+
+/* Communication menu mail/chat icons (9d2a040a...png: 50x400 -> 200x1600) */
+.comm_menu,
+#notificationbarcomponent .comm_menu,
+#newmessagesindicatorcomponent .messagesIndicator,
+#newmessagesindicatorcomponent .chatIndicator {
+    background-size: 50px 400px !important;
+}
+
+/* Fleet UI sprites referencing f5f81e83...png (552x424 -> 1104x848) in modules/fleets.css */
+#fleet2 a#allresources,
+#fleet1 a.continue:active,
+#fleet1 a.continue:link,
+#fleet1 a.continue:visited,
+#fleet2 a.continue:link,
+#fleet2 a.continue:visited,
+#fleet2 a.back:active,
+#fleet2 a.back:link,
+#fleet2 a.back:visited,
+#fleetdispatchcomponent #planet #slots {
+    background-size: 552px 424px !important;
+}
+
+/* /premium officer portraits & banner */
+.officers100 {
+    background-size: 700px 100px !important;
+}
+
+.officers200 {
+    background-size: 1400px 200px !important;
+}
+
+#inhalt.officers #planet,
+#ticket div#planet {
+    background-size: 100% 100% !important;
+}

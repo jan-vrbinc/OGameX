@@ -1,6 +1,6 @@
 @php /** @var OGame\Services\PlanetService $currentPlanet */ @endphp
 <div id="abandonplanet">
-    <img src="{!! asset('img/planets/big/' . $currentPlanet->getPlanetBiomeType() . '_' . $currentPlanet->getPlanetImageType() . '.png') !!}"
+    <img width="78" height="78" src="{!! asset('img/planets/big/' . $currentPlanet->getPlanetBiomeType() . '_' . $currentPlanet->getPlanetImageType() . '.png') !!}"
          class="float_left"/>
     <p class="desc_txt">{{ __('t_ingame.planet_abandon.description') }}</p>
     <table cellpadding="0" cellspacing="0">

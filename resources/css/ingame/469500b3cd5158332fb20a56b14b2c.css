@@ -858,6 +858,7 @@ a.btn_premium:active {
 }
 .list_elem:before {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) no-repeat -520px -298px;
+    background-size: 552px 424px !important;
     content: '';
     height: 10px;
     left: 9px;
@@ -1567,7 +1568,7 @@ textarea:focus {
     width: 16px;}
 
 
-.icon.icon_quit { background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -71px no-repeat; }
+.icon.icon_quit { background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -71px no-repeat; background-size: 552px 424px !important; }
 
 .icon.icon_recall { background-position: 0 -576px; }
 .icon.icon_reload { background-position: 0 -32px; }
@@ -1795,6 +1796,7 @@ table.fleetinfo { min-width: 130px; }
 }
 .close-tooltip {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px 0 no-repeat;
+    background-size: 552px 424px !important;
     cursor:pointer;
     height: 16px;
     width: 16px;
@@ -2091,6 +2093,7 @@ div.content-box-s .header h3 {
 .no-touch #links .leftmenu a.menubutton:hover,
 #links .leftmenu a.menubutton:active {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -374px -258px no-repeat;
+    background-size: 552px 424px !important;
     height: 29px;
     text-align:center;
     line-height:25px;
@@ -2114,6 +2117,7 @@ div.content-box-s .header h3 {
 .no-touch #links .leftmenu li a.selected:hover,
 #links .leftmenu li a.selected:active {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -374px -287px no-repeat;
+    background-size: 552px 424px !important;
     color:#fff;
 }
 
@@ -3258,6 +3262,7 @@ li span.time,
 .techtree_img,
 .techtree_img_disabled {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px 0 no-repeat;
+    background-size: 552px 424px !important;
 }
 
 .techtree_img { background-position: -143px -0px }
@@ -3386,6 +3391,7 @@ a#maxlink:hover {
 
 a.abortNow {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -71px no-repeat;
+    background-size: 552px 424px !important;
     height: 15px;
     position:absolute;
     width: 15px;
@@ -3429,6 +3435,7 @@ a.abortNow {
 a.build-it,
 a.build-it_disabled {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 0 no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     display: table;
     font-size: 16px;
@@ -3627,7 +3634,7 @@ a.help {
 
 a.help,
 a.help:link,
-a.help:visited { background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px -34px no-repeat; }
+a.help:visited { background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px -34px no-repeat; background-size: 552px 424px !important; }
 a.help:active,
 a.help:focus { background-position: -207px -34px; }
 
@@ -3777,7 +3784,7 @@ a.close_ressources {
 
 a.close_details,
 a.close_details:link,
-a.close_details:visited { background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px 0 no-repeat;}
+a.close_details:visited { background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px 0 no-repeat; background-size: 552px 424px !important;}
 
 a.close_details:active,
 a.close_details:focus { background-position: -207px 0;}
@@ -4010,6 +4017,7 @@ a#message_alert_box_default,
 #message_alert_box,
 #message_alert_box_default {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat -438px -162px;
+    background-size: 552px 424px !important;
     color:#fff;
     display:block;
     height: 36px;
@@ -4133,6 +4141,7 @@ a#message_alert_box_default,
 
 #attack_alert a {
     background-image: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png");
+    background-size: 552px 424px !important;
     background-repeat: no-repeat;
     display:block;
     height: 40px;
@@ -4624,6 +4633,7 @@ span.normal {font-weight:100;}
 .errorBox .response a:active,
 #globalError a.button {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png");
+    background-size: 552px 424px !important;
     background-repeat: no-repeat;
     color: #fff;
     display: inline-block;
@@ -5109,6 +5119,7 @@ div#line .content-box-s { margin-left:3px; display:inline;}
 
 .slot {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -162px no-repeat;
+    background-size: 552px 424px !important;
     height:25px;
     font-size:11px;
     line-height:25px;
@@ -5125,6 +5136,7 @@ div#line .content-box-s { margin-left:3px; display:inline;}
 
 .slot-hover {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -187px no-repeat;
+    background-size: 552px 424px !important;
     color:#ccc;
 }
 
@@ -5309,6 +5321,7 @@ table.empty td {line-height:30px;}
     left:139px;
     /* @TODO-merge REMOVE CSS BELOW */
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -96px no-repeat;
+    background-size: 552px 424px !important;
     /* @TODO-merge REMOVE CSS ABOVE */
     width:27px;
     height:27px;
@@ -5531,6 +5544,7 @@ ul#den li a.fastBuild:visited,
 ul#den li a.fastBuild:active,
 ul#den li a.fastBuild:focus {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -170px -96px no-repeat;
+    background-size: 552px 424px !important;
     cursor: pointer;
     display:inline;
     height:14px;
@@ -5553,6 +5567,7 @@ a.fastBuild {z-index: 1;}
 #station-moon #box #inhalt #buttonz ul#stationbuilding li a.fastBuild:visited,
 #station-moon #box #inhalt #buttonz ul#stationbuilding li a.fastBuild:active {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -170px -96px no-repeat;
+    background-size: 552px 424px !important;
     display:inline;
     height:14px;
     width:22px;
@@ -5639,6 +5654,7 @@ ul#storage li a.fastBuild:link {display:inline;}
 
 #countColonies {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -212px no-repeat;
+    background-size: 552px 424px !important;
     color:#6F9FC8;
     height: 28px;
     font-size:10px;
@@ -6249,6 +6265,7 @@ figure.planetIcon.planet {
 
 .rewardlist a.reward-button {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -6264,6 +6281,7 @@ figure.planetIcon.planet {
 
 .rewardlist a.reward-button2 {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -6279,6 +6297,7 @@ figure.planetIcon.planet {
 
 .rewardlist a.reward-button3 {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 45px;
     color: #fff;
     font-weight: 600;
@@ -6481,6 +6500,7 @@ figure.planetIcon.planet {
     height:32px;
     overflow:hidden;
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -374px -162px no-repeat;
+    background-size: 552px 424px !important;
 }
 
 .no-touch .send_all a:hover { background-position: -374px -194px; }
@@ -6494,6 +6514,7 @@ figure.planetIcon.planet {
     height:32px;
     overflow:hidden;
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -406px -162px no-repeat;
+    background-size: 552px 424px !important;
 }
 
 .no-touch .send_none a:hover { background-position: -406px -194px; }
@@ -6547,6 +6568,7 @@ a.btn:active {
 /* ********************* ACTION BUTTONS ************************************* */
 a.deactivate-it, a.deactivate-it_disabled {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -316px no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     display: table;
     font-size: 16px;
@@ -6560,6 +6582,7 @@ a.deactivate-it, a.deactivate-it_disabled {
 a.deactivate-it:hover,
 a.deactivate-it_disabled:hover {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -370px no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     display: table;
     font-size: 16px;
@@ -8157,6 +8180,7 @@ div#promotionCountdownBox a.build-it span {
     width: 26px;
     height: 26px;
     background: url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) -527px -317px no-repeat;
+    background-size: 552px 424px !important;
     display: flex;
     align-items: center;
     padding-left: 32px;
@@ -8247,6 +8271,7 @@ div#promotionCountdownBox a.build-it span {
     width: 26px;
     height: 26px;
     background: url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) -527px -317px no-repeat;
+    background-size: 552px 424px !important;
     display: flex;
     align-items: center;
     padding-left: 32px;
@@ -8707,6 +8732,7 @@ div#banner_skyscraper a {
     width:26px;
     height:26px;
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -527px -317px no-repeat;
+    background-size: 552px 424px !important;
     margin: 0 3px 5px 2px;
 }
 
@@ -12283,6 +12309,7 @@ group-title {
     display: flex;
     justify-content: center;
     background: url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) -143px -162px no-repeat;
+    background-size: 552px 424px !important;
     height: 25px;
     width: 231px;
     font-size: 11px;
@@ -12309,6 +12336,7 @@ group-title-right {
     display: flex;
     justify-content: center;
     background: url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) -143px -162px no-repeat;
+    background-size: 552px 424px !important;
     height: 25px;
     width: 231px;
     font-size: 11px;
@@ -14331,10 +14359,12 @@ notification notification-progress.active:before {
 .no-touch #eventHeader a.close_details:hover,
 #eventHeader a.close_details:active {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat scroll -207px 0px;
+    background-size: 552px 424px !important;
 }
 
 .no-touch #eventHeader a.close_details:hover {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat scroll -207px -17px;
+    background-size: 552px 424px !important;
 }
 
 .eventFleet .missionFleet img{
@@ -16008,6 +16038,7 @@ body#fleetdispatchcomponent {overflow:visible;}
 #fleet2 a#allresources {
     display:block;
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -374px -162px no-repeat;
+    background-size: 552px 424px !important;
     height: 32px;
     width: 32px;
 }
@@ -16074,6 +16105,7 @@ body#fleetdispatchcomponent {overflow:visible;}
     width:104px;
     height:38px;
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 -240px;
+    background-size: 552px 424px !important;
     margin: 0 10px 0 10px;
     float:right;
     overflow:hidden;
@@ -16171,6 +16203,7 @@ body#fleetdispatchcomponent {overflow:visible;}
 
 #fleetdispatchcomponent #planet #slots {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -162px no-repeat;
+    background-size: 552px 424px !important;
     bottom:9px;
     height:19px;
     font-size:11px;
@@ -19782,6 +19815,7 @@ body.no-commander #pageContent {
 
 .introductionMessageWrapper .introductionMessageFooter .introductionMessageButton {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -244px no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     font-weight: 600;
     height: 24px;
@@ -20007,6 +20041,7 @@ body.no-commander #pageContent {
 .ipiOverviewCollectRewards {
     display: inline-block;
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -244px no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     font-weight: 600;
     height: 24px;
@@ -21634,8 +21669,8 @@ yx-axis
 .ui-icon-minus { background-position: -48px -128px; }
 .ui-icon-minusthick { background-position: -64px -128px; }
 
-.ui-icon-closethick { background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -1px no-repeat; }
-.ui-state-hover .ui-icon-closethick { background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -18px no-repeat; }
+.ui-icon-closethick { background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -1px no-repeat; background-size: 552px 424px !important; }
+.ui-state-hover .ui-icon-closethick { background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -18px no-repeat; background-size: 552px 424px !important; }
 /*.ui-icon-closethick { background-position: -96px -128px; }*/
 
 .ui-icon-key { background-position: -112px -128px; }
@@ -22302,6 +22337,7 @@ button.ui-button::-moz-focus-inner { border: 0; padding: 0; } /* reset extra pad
 
 #lfbonusescomponent .bonusesButton {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -162px no-repeat;
+    background-size: 552px 424px !important;
     height: 25px;
     font-size: 11px;
     line-height: 25px;
@@ -22315,6 +22351,7 @@ button.ui-button::-moz-focus-inner { border: 0; padding: 0; } /* reset extra pad
 
 .bonusesButton:hover {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -187px no-repeat;
+    background-size: 552px 424px !important;
     color:#ccc;
 }
 
@@ -22927,6 +22964,7 @@ header div.lfSlot a:hover::before {
 
 .lfresearchlayer .lifeform-item a.reward-button {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -23120,6 +23158,7 @@ header div.lfSlot a:hover::before {
 #lfresearch a.build-it_disabled,
 .lfresearchlayer a.select-button-artifacts_disabled {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 0 no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     display: block;
     font-size: 16px;
@@ -23560,6 +23599,7 @@ header div.lfSlot a:hover::before {
 
 #lfsettingscomponent .lifeform-item a.reward-button {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -23674,6 +23714,7 @@ header div.lfSlot a:hover::before {
 
 #lfsettingscomponent a.select-button {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -23692,6 +23733,7 @@ header div.lfSlot a:hover::before {
 #lfsettingscomponent a.select-button.disabled,
 #lfsettingscomponents a.select-button.disabled:hover {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -162px no-repeat;
+    background-size: 552px 424px !important;
     cursor: not-allowed;
 }
 
@@ -23947,6 +23989,7 @@ LifeformIcon .lifeformSelectedIcon {
 
 #productionboxlfbuildingcomponent a.abortNow {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) -208px -71px no-repeat;
+    background-size: 552px 424px !important;
     height: 15px;
     position: absolute;
     width: 15px;
@@ -28168,6 +28211,7 @@ a.rewardbutton {
     height: 29px;
     margin: 0 auto;
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -374px -258px no-repeat;
+    background-size: 552px 424px !important;
     text-align: center;
     text-decoration: none;
     margin-top: 10px;
@@ -30371,6 +30415,7 @@ li.espionageReport a.shareReport, li.espionageReport a.hideReport {
 
 #notificationbarcomponent #attack_alert a {
     background-image: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png");
+    background-size: 552px 424px !important;
     background-repeat: no-repeat;
     display:block;
     height: 40px;
@@ -31114,10 +31159,12 @@ ul.og-paginatable li.active {
 .no-touch #phalanxWrap #eventHeader a.close_details:hover,
 #phalanxWrap #eventHeader a.close_details:active {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat scroll -207px 0;
+    background-size: 552px 424px !important;
 }
 
 .no-touch #phalanxWrap #eventHeader a.close_details:hover {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat scroll -207px -17px;
+    background-size: 552px 424px !important;
 }
 
 #phalanxWrap .eventFleet .missionFleet img,
@@ -31201,6 +31248,7 @@ a.refreshPhalanxLink span {
 
 #planetbarcomponent #countColonies {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -212px no-repeat;
+    background-size: 552px 424px !important;
     color: #6F9FC8;
     height: 28px;
     font-size:10px;
@@ -32602,6 +32650,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 
 .bonusesButton {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -162px no-repeat;
+    background-size: 552px 424px !important;
     height:25px;
     font-size:11px;
     line-height:25px;
@@ -32615,6 +32664,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 
 .bonusesButton-hover {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -187px no-repeat;
+    background-size: 552px 424px !important;
     color:#ccc;
 }
 
@@ -32853,6 +32903,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 
 #rewardings .tritiumstage {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px -162px no-repeat;
+    background-size: 552px 424px !important;
     height:25px;
     font-size:11px;
     line-height:25px;
@@ -32907,6 +32958,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 
 #rewardings a.tier-button {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -33154,6 +33206,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 
 #rewardings a.select-button {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -33171,6 +33224,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 #rewardings a.select-button.disabled,
 #rewardings a.select-button.disabled:hover {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -162px no-repeat;
+    background-size: 552px 424px !important;
     cursor: not-allowed;
 }
 
@@ -33263,6 +33317,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 
 #rewardscomponent .rewardlist a.reward-button {
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 -188px no-repeat;
+    background-size: 552px 424px !important;
     bottom: 15px;
     color: #fff;
     font-weight: 600;
@@ -34064,6 +34119,7 @@ li span.time,
 .techtree_img,
 .techtree_img_disabled {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -143px 0px no-repeat;
+    background-size: 552px 424px !important;
 }
 
 .techtree_img { background-position: -143px -0px }
@@ -34192,6 +34248,7 @@ a#maxlink:hover {
 
 a.abortNow {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -208px -71px no-repeat;
+    background-size: 552px 424px !important;
     height: 15px;
     position:absolute;
     width: 15px;
@@ -34241,6 +34298,7 @@ a.abortNow {
 a.build-it,
 a.build-it_disabled {
     background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 0 no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     display: table;
     font-size: 16px;
@@ -34445,7 +34503,7 @@ a.help {
 
 a.help,
 a.help:link,
-a.help:visited { background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px -34px no-repeat; }
+a.help:visited { background: transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px -34px no-repeat; background-size: 552px 424px !important; }
 a.help:active,
 a.help:focus { background-position: -207px -34px; }
 
@@ -34497,7 +34555,7 @@ a.close_ressources {
 
 a.close_details,
 a.close_details:link,
-a.close_details:visited { background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px 0px no-repeat;}
+a.close_details:visited { background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") -207px 0px no-repeat; background-size: 552px 424px !important;}
 
 a.close_details:active,
 a.close_details:focus { background-position: -207px 0px;}
@@ -34776,6 +34834,7 @@ a#message_alert_box_default,
 #message_alert_box,
 #message_alert_box_default {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat -438px -162px;
+    background-size: 552px 424px !important;
     color:#fff;
     display:block;
     height: 36px;
@@ -36022,6 +36081,7 @@ a#message_alert_box_default,
     height: 54px;
     padding-top: 3px;
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 0 no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     text-shadow: 0 0 1px #2b6303;
     font-size: 16px;
@@ -36101,6 +36161,7 @@ button.build-it_premium:active {
     width: 32px;
     height: 32px;
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat -143px 0;
+    background-size: 552px 424px !important;
     content: "";
 }
 
@@ -36143,6 +36204,7 @@ button.build-it_premium:active {
     height: 51px;
     padding-top: 3px;
     background: transparent url(/img/icons/f5f81e8302aaad56c958c033677fb8.png) 0 0 no-repeat;
+    background-size: 552px 424px !important;
     color: #fff;
     text-shadow: 0 0 1px #2b6303;
     font-size: 16px;
@@ -36949,6 +37011,7 @@ wreckfields
 
 #technologytree .content.technologies a.prerequisites::before {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat -125px 0;
+    background-size: 552px 424px !important;
     background-size: 483px 380px;
 }
 
@@ -40270,6 +40333,7 @@ div.values .item_img .ecke {
 #activeBuffDetails a.build-it.activateItem,
 #activeBuffDetails a.build-it_disabled.activateItem {
     background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") no-repeat 0 -188px;
+    background-size: 552px 424px !important;
     font-size: 12px;
     height: 26px;
     left: auto;
@@ -40589,6 +40653,7 @@ div.values .equipment .item_img a.timeLink span.time {left: 1px;}
 
 .start_tutorial, .stop_tutorial {
     background:transparent url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0 -240px;
+    background-size: 552px 424px !important;
     cursor:pointer;
     float:left;
     height:38px;
@@ -41246,6 +41311,7 @@ a container that should fully contain a float */
 
 #validateButton {
 	background: url("/img/icons/f5f81e8302aaad56c958c033677fb8.png") 0  -241px;
+    background-size: 552px 424px !important;
 	cursor:pointer;
 	display:block;
 	margin:20px auto;

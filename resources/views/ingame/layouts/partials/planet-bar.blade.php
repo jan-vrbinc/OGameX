@@ -92,13 +92,13 @@
                                     <div class="planetBarSpaceObjectContainer" style="height: 20px">
                                         <div class="planetBarSpaceObjectHighlightContainer" style="width: 16px; height: 16px;"></div>
                                         <img id="planetBarSpaceObjectImg_{{ $moon->getPlanetId() }}"
-                                             src="/img/moons/small/{{ $moon->getPlanetImageType() }}.gif"
+                                             src="/img/moons/small/{{ $moon->getPlanetImageType() }}.png"
                                              width="16" height="16"
                                              alt="Moon"
                                              class="icon-moon">
                                     </div>
                                 @else
-                                    <img src="/img/moons/small/{{ $moon->getPlanetImageType() }}.gif"
+                                    <img src="/img/moons/small/{{ $moon->getPlanetImageType() }}.png"
                                          width="16" height="16"
                                          alt="Moon"
                                          class="icon-moon">
