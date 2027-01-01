@@ -51,12 +51,7 @@ inventoryObj = {
                 aj = getNumberFormatShort(W.amount);
                 V = "amount"
             }
-            var Y;
-            if (ai) {
-                Y = W.imageLarge + "-75x.png"
-            } else {
-                Y = W.imageLarge + "-100x.png"
-            }
+            var Y = W.imageLarge + ".png";
             var X;
             if (W.canBeActivated || W.canBeBoughtAndActivated) {
                 X = "enabled"

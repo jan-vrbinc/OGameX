@@ -27002,13 +27002,7 @@ inventoryObj = {
         amountClass = 'amount';
       }
 
-      var imageName;
-
-      if (small) {
-        imageName = item.imageLarge + '-75x.png';
-      } else {
-        imageName = item.imageLarge + '-100x.png';
-      }
+      var imageName = item.imageLarge + '.png';
 
       var activationClass;
 

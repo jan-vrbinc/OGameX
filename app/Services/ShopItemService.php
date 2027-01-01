@@ -312,7 +312,7 @@ class ShopItemService
         $tooltipParts[] = __('t_ingame.shop.item_in_inventory') . ': ' . $amount;
 
         $tooltip = $name . '|' . implode('<br /><br />', $tooltipParts);
-        $imageUrl = '/img/' . $definition['image_dir'] . '/' . $definition['image_hash'] . '-100x.png';
+        $imageUrl = '/img/' . $definition['image_dir'] . '/' . $definition['image_hash'] . '.png';
 
         $rulesKey = $definition['rules_key'];
         $rulesTooltip = is_string($rulesKey) ? __('t_ingame.shop.' . $rulesKey) : null;
