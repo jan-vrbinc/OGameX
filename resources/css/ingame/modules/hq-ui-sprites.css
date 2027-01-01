@@ -189,3 +189,21 @@ header[data-anchor="technologyDetails"] {
 #highscoreContent #scrollToTop a {
     background-size: 440px 94px !important;
 }
+
+/* /merchant overview, hover quadrants, detail bg (1200x470 -> 2400x940), overlay & back button */
+#traderOverview #planet,
+#traderOverview #planet.detail,
+#traderOverview #planet .resources_link_hover,
+#traderOverview #planet .auctioneer_link_hover,
+#traderOverview #planet .importexport_link_hover,
+#traderOverview #planet .scrap_link_hover {
+    background-size: 1200px 470px !important;
+}
+
+#traderOverview #planet #header_text {
+    background-size: 654px 500px !important;
+}
+
+#traderOverview .back_to_overview {
+    background-size: 120px 298px !important;
+}

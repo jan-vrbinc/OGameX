@@ -27,12 +27,59 @@ class MerchantController extends OGameController
     {
         $this->setBodyId('traderOverview');
 
-        $darkMatter = $player->getUser()->dark_matter;
-        $merchantCost = MerchantService::getCallCost();
+        return view('ingame.merchant.index', [
+            'darkMatter' => $player->getUser()->dark_matter,
+            'merchantCost' => MerchantService::getCallCost(),
+            'initialSection' => null,
+            'initialTitle' => '',
+            'initialBgPosition' => '-273px 0px',
+            'initialBackSide' => 'right',
+            'initialSlotHtml' => null,
+            'initialHtml' => '',
+        ]);
+    }
+
+    /**
+     * Render a merchant subpage either as a lean AJAX fragment or inside the persistent merchant shell.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function renderSection(
+        Request $request,
+        PlayerService $player,
+        string $section,
+        string $title,
+        string $bgPosition,
+        string $backSide,
+        string $partialView,
+        array $data,
+        string|null $slotHtml = null,
+    ): View|JsonResponse {
+        $html = view($partialView, $data)->render();
+
+        if ($request->header('X-OGameX-Merchant-Fragment') === '1') {
+            return response()->json([
+                'section' => $section,
+                'title' => $title,
+                'url' => route('merchant.' . $section),
+                'bgPosition' => $bgPosition,
+                'backSide' => $backSide,
+                'slotHtml' => $slotHtml,
+                'html' => $html,
+            ]);
+        }
+
+        $this->setBodyId('traderOverview');
 
         return view('ingame.merchant.index', [
-            'darkMatter' => $darkMatter,
-            'merchantCost' => $merchantCost,
+            'darkMatter' => $player->getUser()->dark_matter,
+            'merchantCost' => MerchantService::getCallCost(),
+            'initialSection' => $section,
+            'initialTitle' => $title,
+            'initialBgPosition' => $bgPosition,
+            'initialBackSide' => $backSide,
+            'initialSlotHtml' => $slotHtml,
+            'initialHtml' => $html,
         ]);
     }
 
@@ -41,23 +88,40 @@ class MerchantController extends OGameController
      *
      * @param Request $request
      * @param PlayerService $player
-     * @return View
+     * @return View|JsonResponse
      */
-    public function resourceMarket(Request $request, PlayerService $player): View
+    public function resourceMarket(Request $request, PlayerService $player): View|JsonResponse
     {
-        $this->setBodyId('traderOverview');
-
         $darkMatter = $player->getUser()->dark_matter;
         $merchantCost = MerchantService::getCallCost();
 
         // Check if a merchant is already active for this user (check cache for persistence)
         $activeMerchant = cache()->get('active_merchant_' . $player->getId());
 
-        return view('ingame.merchant.resource-market', [
-            'darkMatter' => $darkMatter,
-            'merchantCost' => $merchantCost,
-            'activeMerchant' => $activeMerchant,
-        ]);
+        $slotHtml = null;
+        if ($activeMerchant) {
+            $tradeUrl = route('merchant.market', ['type' => $activeMerchant['type']]) . '?overlay=1';
+            $slotHtml = '<div id="slot01" class="slot">'
+                . '<a href="' . e($tradeUrl) . '" class="overlay tooltipHTML js_hideTipOnMobile" data-overlay-class="traderlayer" title="' . e(__('t_merchant.trade_tooltip')) . '">'
+                . e(__('t_merchant.trade'))
+                . '</a></div>';
+        }
+
+        return $this->renderSection(
+            $request,
+            $player,
+            'resource-market',
+            __('t_merchant.resource_market'),
+            '0px 0px',
+            'right',
+            'ingame.merchant.partials.resource-market-panel',
+            [
+                'darkMatter' => $darkMatter,
+                'merchantCost' => $merchantCost,
+                'activeMerchant' => $activeMerchant,
+            ],
+            $slotHtml,
+        );
     }
 
     /**
@@ -232,10 +296,8 @@ class MerchantController extends OGameController
      * @param PlayerService $player
      * @return View
      */
-    public function scrap(Request $request, PlayerService $player): View
+    public function scrap(Request $request, PlayerService $player): View|JsonResponse
     {
-        $this->setBodyId('traderOverview');
-
         $planet = $player->planets->current();
         $user = $player->getUser();
 
@@ -330,17 +392,26 @@ class MerchantController extends OGameController
             'deuterium' => (int)floor($planet->deuterium()->get()),
         ];
 
-        return view('ingame.merchant.scrap', [
-            'offerPercentage' => $scrapSession['offer_percentage'],
-            'bargainCount' => $scrapSession['bargain_count'],
-            'bargainCost' => $bargainCost,
-            'bargainStepCost' => $bargainStepCost,
-            'darkMatter' => $user->dark_matter,
-            'ships' => $ships,
-            'defense' => $defense,
-            'storageCapacity' => $storageCapacity,
-            'currentResources' => $currentResources,
-        ]);
+        return $this->renderSection(
+            $request,
+            $player,
+            'scrap',
+            __('t_merchant.scrap_merchant'),
+            '0px -220px',
+            'right',
+            'ingame.merchant.partials.scrap-panel',
+            [
+                'offerPercentage' => $scrapSession['offer_percentage'],
+                'bargainCount' => $scrapSession['bargain_count'],
+                'bargainCost' => $bargainCost,
+                'bargainStepCost' => $bargainStepCost,
+                'darkMatter' => $user->dark_matter,
+                'ships' => $ships,
+                'defense' => $defense,
+                'storageCapacity' => $storageCapacity,
+                'currentResources' => $currentResources,
+            ],
+        );
     }
 
     /**
@@ -616,14 +687,21 @@ class MerchantController extends OGameController
     /**
      * Show the Auctioneer merchant subpage.
      */
-    public function auctioneer(PlayerService $player, AuctionService $auctionService): View
+    public function auctioneer(Request $request, PlayerService $player, AuctionService $auctionService): View|JsonResponse
     {
-        $this->setBodyId('traderOverview');
-
-        return view('ingame.merchant.auctioneer', [
-            'state' => $auctionService->getStatePayload($player, true),
-            'currentPlanetId' => (string) $player->planets->current()->getPlanetId(),
-        ]);
+        return $this->renderSection(
+            $request,
+            $player,
+            'auctioneer',
+            __('t_merchant.auctioneer'),
+            '-546px 0px',
+            'left',
+            'ingame.merchant.partials.auctioneer-panel',
+            [
+                'state' => $auctionService->getStatePayload($player, true),
+                'currentPlanetId' => (string) $player->planets->current()->getPlanetId(),
+            ],
+        );
     }
 
     /**
@@ -652,14 +730,21 @@ class MerchantController extends OGameController
     /**
      * Show the Import / Export merchant subpage.
      */
-    public function importExport(PlayerService $player, ImportExportService $importExportService): View
+    public function importExport(Request $request, PlayerService $player, ImportExportService $importExportService): View|JsonResponse
     {
-        $this->setBodyId('traderOverview');
-
-        return view('ingame.merchant.import-export', [
-            'state' => $importExportService->getViewPayload($player),
-            'currentPlanetId' => (string) $player->planets->current()->getPlanetId(),
-        ]);
+        return $this->renderSection(
+            $request,
+            $player,
+            'import-export',
+            __('t_merchant.import_export'),
+            '-546px -220px',
+            'left',
+            'ingame.merchant.partials.import-export-panel',
+            [
+                'state' => $importExportService->getViewPayload($player),
+                'currentPlanetId' => (string) $player->planets->current()->getPlanetId(),
+            ],
+        );
     }
 
     /**

@@ -254,7 +254,8 @@ class ImportExportService
     }
 
     /**
-     * Spend Dark Matter to exchange the purchased item for a random item exactly one tier higher.
+     * Spend Dark Matter to exchange the purchased item for a different random item,
+     * with a 50% chance to upgrade one rarity tier higher.
      * Disabled when already at Platinum (epic) or after 2 rerolls.
      *
      * @return array<string, mixed>
@@ -263,9 +264,11 @@ class ImportExportService
     {
         $user = $player->getUser();
         $offer = $this->getOrCreateTodayOffer($user);
+        $didUpgrade = false;
+        $newRarityLabel = '';
 
         try {
-            DB::transaction(function () use ($user, $offer): void {
+            DB::transaction(function () use ($user, $offer, &$didUpgrade, &$newRarityLabel): void {
                 $lockedOffer = ImportExportOffer::where('id', $offer->id)->lockForUpdate()->first();
                 if ($lockedOffer === null || $lockedOffer->status !== ImportExportOffer::STATUS_PURCHASED) {
                     throw new RuntimeException(__('t_merchant.error.import.nothing_to_change'));
@@ -291,21 +294,25 @@ class ImportExportService
                     throw new RuntimeException(__('t_merchant.not_enough_dark_matter'));
                 }
 
-                $newItem = $this->poolService->pickRandomItem($nextRarity);
+                $didUpgrade = random_int(1, 100) <= 50;
+                $targetRarity = $didUpgrade ? $nextRarity : $lockedOffer->rarity;
+                $newRarityLabel = $this->getRarityLabel($targetRarity);
+                $newItem = $this->pickReplacementItem($targetRarity, $lockedOffer->item_ref);
 
                 $lockedUser->dark_matter -= $cost;
                 $lockedUser->save();
 
                 $itemSummary = $this->shopItemService->buildMerchantItemSummary((string) $newItem['ref']);
+                $actionLabel = $didUpgrade ? 'upgrade reroll' : 'reroll';
                 $this->transactionService->recordTransaction(
                     $lockedUser,
                     -$cost,
                     DarkMatterTransactionType::IMPORT_EXPORT->value,
-                    "Import / Export upgrade reroll to {$itemSummary['name']} ({$newItem['ref']})",
+                    "Import / Export {$actionLabel} to {$itemSummary['name']} ({$newItem['ref']})",
                     $lockedUser->dark_matter
                 );
 
-                $lockedOffer->rarity = $nextRarity;
+                $lockedOffer->rarity = $targetRarity;
                 $lockedOffer->item_ref = (string) $newItem['ref'];
                 $lockedOffer->bargains_used = (int) $lockedOffer->bargains_used + 1;
                 $lockedOffer->save();
@@ -322,9 +329,31 @@ class ImportExportService
 
         return [
             'error' => false,
-            'message' => __('t_merchant.success.item_changed'),
+            'message' => $didUpgrade
+                ? __('t_merchant.success.item_upgraded', ['tier' => $newRarityLabel])
+                : __('t_merchant.success.item_changed'),
             'state' => $this->getViewPayload($player),
         ];
+    }
+
+    /**
+     * Pick a random item in the target rarity, excluding the current item when alternatives exist.
+     *
+     * @return array<string, mixed>
+     */
+    private function pickReplacementItem(string $targetRarity, string $excludeRef): array
+    {
+        $pool = $this->poolService->getPoolByRarity()[$targetRarity] ?? [];
+        $candidates = array_values(array_filter(
+            $pool,
+            static fn (array $item): bool => (string) $item['ref'] !== $excludeRef
+        ));
+
+        if ($candidates === []) {
+            return $this->poolService->pickRandomItem($targetRarity);
+        }
+
+        return $candidates[random_int(0, count($candidates) - 1)];
     }
 
     /**

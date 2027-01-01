@@ -1,53 +1,4 @@
-@extends('ingame.layouts.main')
-
-@section('content')
-
-    <div id="eventboxContent" style="display: none">
-        <img height="16" width="16" src="/img/icons/3f9884806436537bdec305aa26fc60.gif">
-    </div>
-    <div id="traderOverviewcomponent" class="maincontent">
-        <div id="traderOverview">
-            <div id="inhalt">
-                <div id="planet" style="background-position: 0px 0px; height: 250px;" class="detail">
-                    <div id="detail" class="detail_screen small">
-                        <div id="techDetailLoading"></div>
-                    </div>
-                    <div id="loadingOverlay" class="" style="display: none;">
-                        <img src="/img/icons/4161a64a933a5345d00cb9fdaa25c7.gif" alt="load...">
-                    </div>
-                    <div id="header_text" style="display: block;">
-                        <h2>{{ __('t_merchant.resource_market') }}</h2>
-                        <a class="back_to_overview js_backToOverview tooltip js_hideTipOnMobile right" href="{{ route('merchant.index') }}" data-tooltip-title="{{ __('t_merchant.back') }}" style="display: inline;"></a>
-                        <a class="small_back_to_overview js_backToOverview tooltip js_hideTipOnMobile" href="{{ route('merchant.index') }}" data-tooltip-title="{{ __('t_merchant.back') }}"></a>
-                    </div>
-                    @if($activeMerchant)
-                        <div id="slot01" class="slot">
-                            <a href="{{ route('merchant.market', ['type' => $activeMerchant['type']]) }}?overlay=1"
-                               class="overlay tooltipHTML js_hideTipOnMobile"
-                               data-overlay-class="traderlayer"
-                               data-tooltip-title="{{ __('t_merchant.trade_tooltip') }}">
-                                {{ __('t_merchant.trade') }}
-                            </a>
-                        </div>
-                    @endif
-                    <div id="js_traderResources" class="js_trader trader_link tooltipLeft js_hideTipOnMobile ipiHintable" data-ipi-hint="ipiTraderResources" data-tooltip-title="{{ __('t_merchant.exchange_resources_desc') }}" style="display: none;">
-                        <h2>{{ __('t_merchant.resource_market') }}</h2>
-                    </div>
-                    <div id="js_traderAuctioneer" class="js_trader trader_link tooltipRight js_hideTipOnMobile ipiHintable" data-ipi-hint="ipiTraderAuctioneer" data-tooltip-title="{{ __('t_merchant.auctioneer_desc') }}" style="display: none;">
-                        <h2>{{ __('t_merchant.auctioneer') }}</h2>
-                    </div>
-                    <br>
-                    <div id="js_traderScrap" class="js_trader trader_link tooltipLeft js_hideTipOnMobile ipiHintable" data-ipi-hint="ipiTraderScrap" data-tooltip-title="{{ __('t_merchant.scrap_merchant_desc') }}" style="display: none;">
-                        <h2>{{ __('t_merchant.scrap_merchant') }}</h2>
-                    </div>
-                    <div id="js_traderImportExport" class="js_trader trader_link tooltipRight js_hideTipOnMobile ipiHintable" data-ipi-hint="ipiTraderImportExport" data-tooltip-title="{{ __('t_merchant.import_export_desc') }}" style="display: none;">
-                        <h2>{{ __('t_merchant.import_export') }}</h2>
-                    </div>
-                </div>
-                <div class="c-left c-small" style=""></div>
-                <div class="c-right c-small" style=""></div>
-
-                <!-- Trader Resources Start -->
+﻿                <!-- Trader Resources Start -->
                 <div id="div_traderResources" class="div_trader" style="">
 
                     <div id="boxHeader" class="header">
@@ -173,18 +124,13 @@
                     <div id="boxFooter" class="footer"></div>
                 </div>  <!-- <div id="div_traderResources"> END -->
 
-            </div>
-        </div>
-    </div>
-
-
     <script type="text/javascript">
         $(document).ready(function() {
             var selectedResource = {!! $activeMerchant ? "'" . $activeMerchant['type'] . "'" : 'null' !!};
             var activeMerchantType = {!! $activeMerchant ? "'" . $activeMerchant['type'] . "'" : 'null' !!};
 
             // When clicking the trade button, immediately change highlight from blue to green
-            $(document).on('click', '#js_tradeBtn', function() {
+            $(document).on('click.merchantPanel', '#js_tradeBtn', function() {
                 if (activeMerchantType) {
                     setTimeout(function() {
                         $('.js_selectResource').removeClass('active');
@@ -325,7 +271,7 @@
                             // Update the trade link in the planet div
                             if ($('#slot01').length === 0) {
                                 var headerTradeLink = '<div id="slot01" class="slot"><a href="' + tradeUrl + '" class="overlay tooltipHTML js_hideTipOnMobile" data-overlay-class="traderlayer" data-tooltip-title="{{ __('t_merchant.trade_tooltip') }}">{{ __('t_merchant.trade') }}</a></div>';
-                                $('#planet').append(headerTradeLink);
+                                $('#merchantSlotHost').html(headerTradeLink);
                             } else {
                                 // Update existing trade link
                                 $('#slot01 a').attr('href', tradeUrl);
@@ -360,4 +306,4 @@
         });
     </script>
 
-@endsection
+

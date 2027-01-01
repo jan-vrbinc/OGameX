@@ -148,4 +148,28 @@ class MerchantAuctioneerTest extends IsolatedAccountTestCase
         $response->assertStatus(422);
         $response->assertJsonPath('error', true);
     }
+
+    public function testAuctioneerSupportsFullPagePartialAndMerchantFragmentModes(): void
+    {
+        Date::setTestNow(Date::create(2027, 1, 2, 12, 10, 0, MerchantItemPoolService::TIMEZONE));
+
+        $full = $this->get('/merchant/auctioneer');
+        $full->assertStatus(200);
+        $full->assertSee('id="div_traderAuctioneer"', false);
+        $full->assertSee('height: 250px;', false);
+
+        $fragment = $this->withHeaders(['X-OGameX-Merchant-Fragment' => '1'])
+            ->getJson('/merchant/auctioneer');
+        $fragment->assertStatus(200);
+        $fragment->assertJsonPath('section', 'auctioneer');
+        $fragment->assertJsonPath('bgPosition', '-546px 0px');
+        $fragment->assertJsonPath('backSide', 'left');
+        $this->assertStringContainsString('id="div_traderAuctioneer"', (string) $fragment->json('html'));
+        $this->assertStringNotContainsString('ends_at', (string) $fragment->json('html'));
+
+        $partial = $this->withHeaders(['X-OGameX-Partial' => '1'])
+            ->getJson('/merchant/auctioneer');
+        $partial->assertStatus(200);
+        $this->assertStringContainsString('id="traderOverview"', (string) $partial->json('html'));
+    }
 }

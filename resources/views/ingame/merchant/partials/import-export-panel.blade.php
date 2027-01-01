@@ -1,7 +1,4 @@
-@extends('ingame.layouts.main')
-
-@section('content')
-@php
+﻿@php
     $currentPlanetId = (string) ($currentPlanetId ?? ($state['planetResources'] !== [] ? array_key_first($state['planetResources']) : ''));
     $item = $state['item'];
 @endphp
@@ -91,29 +88,6 @@
         padding: 4px 12px 0;
     }
 </style>
-
-<div id="eventboxContent" style="display: none">
-    <img height="16" width="16" src="/img/icons/3f9884806436537bdec305aa26fc60.gif">
-</div>
-
-<div id="traderOverviewcomponent" class="maincontent">
-    <div id="traderOverview">
-        <div id="inhalt">
-            <div id="planet" style="background-position: -546px -220px; height: 250px;" class="detail">
-                <div id="detail" class="detail_screen small">
-                    <div id="techDetailLoading"></div>
-                </div>
-                <div id="loadingOverlay" style="display: none;">
-                    <img src="/img/icons/4161a64a933a5345d00cb9fdaa25c7.gif" alt="load...">
-                </div>
-                <div id="header_text" style="display: block;">
-                    <h2>{{ __('t_merchant.import_export') }}</h2>
-                    <a class="back_to_overview js_backToOverview tooltip js_hideTipOnMobile left" href="{{ route('merchant.index') }}" title="{{ __('t_merchant.back') }}" style="display: inline;"></a>
-                    <a class="small_back_to_overview js_backToOverview tooltip js_hideTipOnMobile" href="{{ route('merchant.index') }}" title="{{ __('t_merchant.back') }}"></a>
-                </div>
-            </div>
-            <div class="c-left c-small"></div>
-            <div class="c-right c-small"></div>
 
             <div id="div_traderImportExport" class="div_trader">
                 <div class="header">
@@ -236,15 +210,13 @@
                 </div>
                 <div class="footer"></div>
             </div>
-        </div>
-    </div>
-</div>
 
 <script type="text/javascript">
 $(document).ready(function() {
     var state = @json($state);
     var currentPlanetId = @json($currentPlanetId);
     var multipliers = state.multipliers || { metal: 1, crystal: 1.5, deuterium: 3 };
+
     var isBusy = false;
 
     var locaStrings = {
@@ -446,7 +418,7 @@ $(document).ready(function() {
         refreshSourceUI();
     });
 
-    $(document).on('click', function(e) {
+    $(document).on('click.merchantPanel', function(e) {
         if ($(e.target).closest('#div_traderImportExport .selectWrapper').length === 0) {
             $('#js_togglePanelImportExport').hide();
         }
@@ -602,7 +574,7 @@ $(document).ready(function() {
 
     refreshSourceUI();
     updateSummary();
-    initTooltips();
+    initTooltips('#merchantPanelHost');
 });
 </script>
-@endsection
+

@@ -1,7 +1,4 @@
-@extends('ingame.layouts.main')
-
-@section('content')
-@php
+﻿@php
     $currentPlanetId = (string) ($currentPlanetId ?? ($state['planetResources'] !== [] ? array_key_first($state['planetResources']) : ''));
     $item = $state['item'];
     $history = $state['history'] ?? [];
@@ -98,29 +95,6 @@
         padding: 4px 12px 0;
     }
 </style>
-
-<div id="eventboxContent" style="display: none">
-    <img height="16" width="16" src="/img/icons/3f9884806436537bdec305aa26fc60.gif">
-</div>
-
-<div id="traderOverviewcomponent" class="maincontent">
-    <div id="traderOverview">
-        <div id="inhalt">
-            <div id="planet" style="background-position: -546px 0px; height: 250px;" class="detail">
-                <div id="detail" class="detail_screen small">
-                    <div id="techDetailLoading"></div>
-                </div>
-                <div id="loadingOverlay" style="display: none;">
-                    <img src="/img/icons/4161a64a933a5345d00cb9fdaa25c7.gif" alt="load...">
-                </div>
-                <div id="header_text" style="display: block;">
-                    <h2>{{ __('t_merchant.auctioneer') }}</h2>
-                    <a class="back_to_overview js_backToOverview tooltip js_hideTipOnMobile left" href="{{ route('merchant.index') }}" title="{{ __('t_merchant.back') }}" style="display: inline;"></a>
-                    <a class="small_back_to_overview js_backToOverview tooltip js_hideTipOnMobile" href="{{ route('merchant.index') }}" title="{{ __('t_merchant.back') }}"></a>
-                </div>
-            </div>
-            <div class="c-left c-small"></div>
-            <div class="c-right c-small"></div>
 
             <div id="div_traderAuctioneer" class="div_trader">
                 <div class="header">
@@ -273,15 +247,13 @@
                                 [{{ __('t_merchant.show_more') }}]
                             </a>
                             <br class="clearfloat">
+
                         </div>
                         <div class="history_footer"></div>
                     </div>
                 </div>
                 <div class="footer"></div>
             </div>
-        </div>
-    </div>
-</div>
 
 <script type="text/javascript">
 $(document).ready(function() {
@@ -580,7 +552,7 @@ $(document).ready(function() {
         refreshSourceUI();
     });
 
-    $(document).on('click', function(e) {
+    $(document).on('click.merchantPanel', function(e) {
         if ($(e.target).closest('#div_traderAuctioneer .selectWrapper').length === 0) {
             $('#js_togglePanelAuctioneer').hide();
         }
@@ -685,13 +657,12 @@ $(document).ready(function() {
     refreshSourceUI();
     updateSummary();
     startCountdownIfNeeded();
-    initTooltips();
+    initTooltips('#merchantPanelHost');
 
     pollTimer = setInterval(pollState, 12000);
-    $(window).on('beforeunload', function() {
-        if (pollTimer) clearInterval(pollTimer);
-        if (countdownInterval) clearInterval(countdownInterval);
-    });
+    var cleanupAuction = function() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; } };
+    if (window.merchantRouter) { window.merchantRouter.registerCleanup(cleanupAuction); }
+    $(window).on('beforeunload.merchantPanel', cleanupAuction);
 });
 </script>
-@endsection
+

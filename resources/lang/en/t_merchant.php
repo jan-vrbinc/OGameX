@@ -168,7 +168,8 @@ return [
         'trade_completed' => 'Trade completed successfully.',
         'bid_placed' => 'Your bid has been placed.',
         'container_purchased' => 'Container purchased!',
-        'item_changed' => 'Item upgraded successfully!',
+        'item_changed' => 'Item changed!',
+        'item_upgraded' => 'Item upgraded to :tier!',
         'item_taken' => ':item has been added to your inventory.',
     ],
     'no_defensive_structures' => 'No defensive structures available',
@@ -215,7 +216,7 @@ return [
     'show_less' => 'show less',
 
     // Import / Export
-    'import_export_rules' => 'Import / Export Rules|A new mystery container is offered once per day and can be purchased with resources (Metal x1, Crystal x1.5, Deuterium x3). Container prices scale with your score up to standard tier caps. After purchasing, you can use Dark Matter up to 2 times to exchange the item for a random item one tier higher (disabled at Platinum tier).',
+    'import_export_rules' => 'Import / Export Rules|A new mystery container is offered once per day and can be purchased with resources (Metal x1, Crystal x1.5, Deuterium x3). Container prices scale with your score up to standard tier caps. After purchasing, you can use Dark Matter up to 2 times to exchange the item for a different random item, with a 50% chance to upgrade one tier higher (disabled at Platinum tier).',
     'offer_of_the_day' => 'Offer of the day',
     'trade_heading' => 'Trade',
     'price_label' => 'Price:',
@@ -224,11 +225,11 @@ return [
     'container_tooltip' => ':rarity Container|Contains a random :rarity item. Pay the listed Metal-unit value to reveal its contents.',
     'you_bought_item' => 'You bought 1 :item.',
     'no_more_offers_today' => 'There are no more offers today. Please check back tomorrow.',
-    'import_upgrade_hint' => 'You can exchange this item for a random :tier item using Dark Matter (:left changes left), or take it into your inventory.',
+    'import_upgrade_hint' => 'You can exchange this item using Dark Matter for a different item (50% chance to upgrade to :tier, :left changes left), or take it into your inventory.',
     'import_max_tier_hint' => 'This item is already at the highest tier (Platinum) and cannot be changed further.',
     'import_max_tier_badge' => 'Platinum is the maximum tier.',
     'import_no_changes_left' => 'No more changes remaining for today.',
-    'upgrade_to_tier' => 'Upgrade to :tier',
+    'upgrade_to_tier' => '50% chance: :tier',
     'change' => 'Change',
     'take_item' => 'Take item',
 ];

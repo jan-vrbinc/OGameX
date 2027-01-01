@@ -1,6 +1,6 @@
 {
   "resources/css/ingame.css": {
-    "file": "assets/ingame-FGEikLgl.css",
+    "file": "assets/ingame-DoArut_F.css",
     "name": "ingame",
     "names": [
       "ingame.css"
@@ -18,7 +18,7 @@
     "isEntry": true
   },
   "resources/js/ingame.js": {
-    "file": "assets/ingame-2c8685e5.js",
+    "file": "assets/ingame-905dddf8.js",
     "src": "resources/js/ingame.js",
     "isEntry": true
   },

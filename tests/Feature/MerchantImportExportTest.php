@@ -66,20 +66,26 @@ class MerchantImportExportTest extends IsolatedAccountTestCase
         $buy->assertJsonPath('state.status', ImportExportOffer::STATUS_PURCHASED);
         $buy->assertJsonPath('state.rarity', 'common');
 
-        // First reroll: Bronze -> Silver (-500 DM).
+        // First reroll: Bronze stays Bronze or upgrades to Silver (-500 DM) with a different item.
+        $initialRef = $offer->item_ref;
         $reroll1 = $this->postJson('/merchant/import-export/bargain');
         $reroll1->assertStatus(200);
-        $reroll1->assertJsonPath('state.rarity', 'uncommon');
+        $this->assertContains($reroll1->json('state.rarity'), ['common', 'uncommon']);
+        $this->assertNotSame($initialRef, $reroll1->json('state.item.ref'));
         $reroll1->assertJsonPath('state.bargainsLeft', 1);
-        $this->assertSame(9500, (int) $user->fresh()->dark_matter);
+        $dmAfter1 = (int) $user->fresh()->dark_matter;
+        $this->assertSame(9500, $dmAfter1);
 
-        // Second reroll: Silver -> Gold (-1500 DM).
+        // Second reroll charges based on the current tier (500 if Bronze, 1500 if Silver) and ends at same or +1 tier.
+        $tierBefore2 = (string) $reroll1->json('state.rarity');
+        $expectedCost2 = $tierBefore2 === 'common' ? 500 : 1500;
+        $allowedAfter2 = $tierBefore2 === 'common' ? ['common', 'uncommon'] : ['uncommon', 'rare'];
         $reroll2 = $this->postJson('/merchant/import-export/bargain');
         $reroll2->assertStatus(200);
-        $reroll2->assertJsonPath('state.rarity', 'rare');
+        $this->assertContains($reroll2->json('state.rarity'), $allowedAfter2);
         $reroll2->assertJsonPath('state.bargainsLeft', 0);
         $reroll2->assertJsonPath('state.canBargain', false);
-        $this->assertSame(8000, (int) $user->fresh()->dark_matter);
+        $this->assertSame($dmAfter1 - $expectedCost2, (int) $user->fresh()->dark_matter);
 
         // Third reroll rejected (max 2).
         $reroll3 = $this->postJson('/merchant/import-export/bargain');
@@ -123,5 +129,21 @@ class MerchantImportExportTest extends IsolatedAccountTestCase
         $this->get('/merchant/import-export')->assertStatus(200);
 
         $this->assertSame(1, (int) UserItem::where('user_id', $user->id)->where('item_ref', $epicItem['ref'])->value('amount'));
+    }
+
+    public function testImportExportFragmentHidesItemRefPrePurchase(): void
+    {
+        Date::setTestNow(Date::create(2027, 1, 2, 12, 0, 0, MerchantItemPoolService::TIMEZONE));
+
+        $user = User::findOrFail($this->currentUserId);
+        $fragment = $this->withHeaders(['X-OGameX-Merchant-Fragment' => '1'])
+            ->getJson('/merchant/import-export');
+        $fragment->assertStatus(200);
+        $fragment->assertJsonPath('section', 'import-export');
+        $fragment->assertJsonPath('bgPosition', '-546px -220px');
+        $fragment->assertJsonPath('backSide', 'left');
+
+        $offer = ImportExportOffer::where('user_id', $user->id)->firstOrFail();
+        $this->assertStringNotContainsString($offer->item_ref, (string) $fragment->json('html'));
     }
 }

@@ -9,8 +9,8 @@
 (function () {
     'use strict';
 
-    // Phase 1 + Phase 2 allow-list. Explicitly excludes /buddies, /merchant*, /planet-move, and /admin*.
-    var PARTIAL_PATH_RE = /^\/(overview|resources(\/settings)?|facilities|research|shipyard|defense|highscore|rewards|premium|shop|fleet(\/movement)?|galaxy|messages|alliance(\/apply\/\d+)?|options|characterclass|chat)\/?$/;
+    // Phase 1 + Phase 2 allow-list. Explicitly excludes /buddies, /planet-move, and /admin*.
+    var PARTIAL_PATH_RE = /^\/(overview|resources(\/settings)?|facilities|merchant(\/(resource-market|auctioneer|scrap|import-export))?|research|shipyard|defense|highscore|rewards|premium|shop|fleet(\/movement)?|galaxy|messages|alliance(\/apply\/\d+)?|options|characterclass|chat)\/?$/;
     var CONTENT_SELECTOR = '#ogamex-content';
     var PLANET_BAR_SELECTOR = '#planetbarcomponent';
     var LOADING_DELAY_MS = 120;
@@ -192,10 +192,11 @@
         }
         onLeaveCallbacks.length = 0;
 
-        $(document).off('.technologyDetails .spaceDock .galaxy .requestsReady .standardFleet .shop .updateItemDetails .activateItem .changeHash .openDetails');
-        $(window).off('.shop .openBuffBar');
+        $(document).off('.technologyDetails .spaceDock .galaxy .requestsReady .standardFleet .shop .updateItemDetails .activateItem .changeHash .openDetails .merchantPanel');
+        $(window).off('.shop .openBuffBar .merchantPanel');
         $(document.documentElement).off('.galaxy');
         $('body').off('.messagesInit');
+        window.merchantRouter = null;
 
         if (window.inventoryObj) {
             window.inventoryObj.currentPage = null;
@@ -605,6 +606,13 @@
         });
     }
 
+    function syncUrl(url) {
+        var parsed = parseSameOriginUrl(url);
+        if (parsed) {
+            currentPathSearch = parsed.pathname + parsed.search;
+        }
+    }
+
     function softRefreshOrReload() {
         if (canHandle(window.location.href)) {
             navigate(window.location.href, { push: false, preserveScroll: true });
@@ -669,6 +677,11 @@
             return;
         }
         currentPathSearch = nextPathSearch;
+        if (window.merchantRouter && document.getElementById('traderOverview') && window.merchantRouter.canHandle(window.location.href)) {
+            if (window.merchantRouter.handlePopState(window.location.href)) {
+                return;
+            }
+        }
         if (canHandle(window.location.href)) {
             navigate(window.location.href, { push: false });
         } else {
@@ -686,6 +699,7 @@
         applyPartialResponse: applyPartialResponse,
         navigate: navigate,
         softRefreshOrReload: softRefreshOrReload,
+        syncUrl: syncUrl,
         trackInterval: trackInterval,
         trackTimeout: trackTimeout,
         onLeave: onLeave,
