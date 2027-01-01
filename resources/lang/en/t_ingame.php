@@ -1051,6 +1051,8 @@ return [
         'disable_chat_bar'                          => 'Deactivate chat bar:',
         'section_warnings'                          => 'Warnings',
         'disable_outlaw_warning'                    => 'Deactivate Outlaw-Warning on attacks on opponents 5-times stronger:',
+        'section_language'                          => 'Language',
+        'language_label'                            => 'Language:',
 
         // Tab 3 – Display > General
         'section_general_display'                   => 'General',

@@ -5,8 +5,10 @@ namespace OGame\Http\Controllers;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use OGame\Http\Middleware\Locale;
 use OGame\Services\PlayerService;
 
 class OptionsController extends OGameController
@@ -32,6 +34,8 @@ class OptionsController extends OGameController
             'canUpdateUsername' => $canUpdateUsername,
             'player' => $player,
             'espionage_probes_amount' => $player->getEspionageProbesAmount(),
+            'current_locale' => App::getLocale(),
+            'available_locales' => Locale::LOCALE_LABELS,
         ]);
     }
 
@@ -177,6 +181,38 @@ class OptionsController extends OGameController
     }
 
     /**
+     * Process language selection change request.
+     *
+     * @param Request $request
+     * @param PlayerService $player
+     * @return array<string,string>|null
+     */
+    public function processLanguage(Request $request, PlayerService $player): array|null
+    {
+        if (!$request->has('language')) {
+            return null;
+        }
+
+        $lang = (string) $request->input('language');
+        if (!in_array($lang, Locale::SUPPORTED_LOCALES, true)) {
+            return null;
+        }
+
+        $user = $player->getUser();
+        if ($lang === App::getLocale() && $lang === $user->lang) {
+            return null;
+        }
+
+        App::setLocale($lang);
+        session()->put('locale', $lang);
+        $user->lang = $lang;
+        $user->save();
+        session()->save();
+
+        return ['success' => __('t_ingame.options.msg_settings_saved')];
+    }
+
+    /**
      * Save handler for index() form.
      *
      * @param Request $request
@@ -190,11 +226,14 @@ class OptionsController extends OGameController
             'processChangeUsername',
             'processChangePassword',
             'processVacationMode',
-            'processEspionageProbesAmount'
+            'processLanguage',
+            'processEspionageProbesAmount',
         ];
 
-        // Loop through change handlers, execute them and if it triggers
-        // return its message.
+        $successMessage = null;
+
+        // Loop through change handlers and execute each so changes across
+        // sections (e.g. language and espionage probes) are saved together.
         foreach ($change_handlers as $method) {
             $change_handler = $this->{$method}($request, $player);
             if ($change_handler) {
@@ -202,14 +241,18 @@ class OptionsController extends OGameController
                     return redirect()->route('options.index')->with('success_logout', $change_handler['success_logout']);
                 }
 
-                if (!empty($change_handler[ 'success'])) {
-                    return redirect()->route('options.index')->with('success', $change_handler['success']);
-                }
-
-                if (!empty($change_handler[ 'error'])) {
+                if (!empty($change_handler['error'])) {
                     return redirect()->route('options.index')->with('error', $change_handler['error']);
                 }
+
+                if (!empty($change_handler['success']) && $successMessage === null) {
+                    $successMessage = $change_handler['success'];
+                }
             }
+        }
+
+        if ($successMessage !== null) {
+            return redirect()->route('options.index')->with('success', $successMessage);
         }
 
         // No actual change has been detected, return to index page.

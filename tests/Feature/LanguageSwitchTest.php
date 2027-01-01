@@ -39,13 +39,69 @@ class LanguageSwitchTest extends IsolatedAccountTestCase
     }
 
     /**
-     * Ingame layout exposes a French language switcher link.
+     * Ingame footer keeps Server Settings and Rules, and removes Help, Board, Legal, and language links.
      */
-    public function testIngameLayoutShowsFrenchSwitcher(): void
+    public function testIngameFooterOnlyShowsCoreLinks(): void
     {
         $response = $this->get('/overview');
         $response->assertStatus(200);
-        $response->assertSee(route('language.switch', ['lang' => 'fr']), false);
-        $response->assertSee('>FR</a>', false);
+        $response->assertSee(route('serversettings.overlay'), false);
+        $response->assertSee(route('rules.ajax'), false);
+        $response->assertDontSee('http://wiki.ogame.org/', false);
+        $response->assertDontSee(route('legal.ajax'), false);
+        $response->assertDontSee(route('language.switch', ['lang' => 'fr']), false);
+        $response->assertDontSee('>Board</a>', false);
+    }
+
+    /**
+     * Options page exposes the language combobox with all supported native labels.
+     */
+    public function testOptionsPageShowsLanguageCombobox(): void
+    {
+        $response = $this->get(route('options.index'));
+        $response->assertStatus(200);
+        $response->assertSee('id="languageSelect"', false);
+        $response->assertSee('name="language"', false);
+        foreach (Locale::LOCALE_LABELS as $code => $label) {
+            $response->assertSee('value="' . $code . '"', false);
+            $response->assertSee('>' . $label . '</option>', false);
+        }
+    }
+
+    /**
+     * Saving language in options updates session and user preference alongside other General settings.
+     */
+    public function testSavingLanguageInOptionsPersistsPreference(): void
+    {
+        $response = $this->post(route('options.save'), [
+            'language' => 'fr',
+            'espionage_probes_amount' => '7',
+        ]);
+
+        $response->assertRedirect(route('options.index'));
+        $this->assertSame('fr', session('locale'));
+
+        $user = User::findOrFail($this->currentUserId);
+        $this->assertSame('fr', $user->lang);
+        $this->assertSame(7, $user->espionage_probes_amount);
+    }
+
+    /**
+     * Unsupported language submitted to options is ignored and keeps the current locale.
+     */
+    public function testSavingUnsupportedLanguageInOptionsIsIgnored(): void
+    {
+        $user = User::findOrFail($this->currentUserId);
+        $user->lang = 'fr';
+        $user->save();
+        session()->put('locale', 'fr');
+
+        $response = $this->post(route('options.save'), [
+            'language' => 'xx',
+        ]);
+
+        $response->assertRedirect(route('options.index'));
+        $this->assertSame('fr', session('locale'));
+        $this->assertSame('fr', User::findOrFail($this->currentUserId)->lang);
     }
 }

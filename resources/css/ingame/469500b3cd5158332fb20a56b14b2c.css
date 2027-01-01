@@ -5766,12 +5766,14 @@ div#onet a img {
 
 .planetMoveIcons {
     background-image: url("/img/icons/1bcb107d4cdd48d0878fe850157e46.png");
+    background-size: 187px 17px;
     background-repeat: no-repeat;
     width: 17px;
     height: 17px;
 }
 .planetDiscoverIcons {
     background-image: url("/img/icons/1bcb107d4cdd48d0878fe850157e46.png");
+    background-size: 187px 17px;
     background-repeat: no-repeat;
     width: 17px;
     height: 17px;

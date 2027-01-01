@@ -227,6 +227,24 @@
                                                 </div>
                                             </div>
                                         </div>
+
+                                        <div class="category fieldwrapper alt bar">
+                                            <label class="styled textBeefy" data-element="language">
+                                                {{ __('t_ingame.options.section_language') }}
+                                            </label>
+                                        </div>
+                                        <div class="group bborder" style="display: none;">
+                                            <div class="fieldwrapper">
+                                                <label class="styled textBeefy" for="languageSelect">{{ __('t_ingame.options.language_label') }}</label>
+                                                <div class="thefield">
+                                                    <select id="languageSelect" name="language" class="w200">
+                                                        @foreach ($available_locales as $code => $label)
+                                                            <option value="{{ $code }}" @if ($current_locale === $code) selected="selected" @endif>{{ $label }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <div id="three" class="wrap ui-tabs-panel ui-widget-content ui-corner-bottom" aria-labelledby="tabRepresentation" role="tabpanel" aria-hidden="true" style="display: none;">
@@ -563,6 +581,9 @@
                 'vacationModeQuestion' => __('t_ingame.options.js_vacation_question'),
             ]) !!};
             initPreferences();
+            if (typeof $.fn.ogameDropDown === 'function') {
+                $('#languageSelect').ogameDropDown();
+            }
 
             // Show fadeBox for vacation mode success messages
             @if (session('success') == __('t_ingame.options.msg_vacation_activated'))

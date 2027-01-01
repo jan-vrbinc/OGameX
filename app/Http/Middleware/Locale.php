@@ -13,6 +13,15 @@ class Locale
     /** Supported application locales. */
     public const SUPPORTED_LOCALES = ['en', 'it', 'nl', 'fr', 'zh-TW'];
 
+    /** Supported application locales mapped to their native display names. */
+    public const LOCALE_LABELS = [
+        'en' => 'English',
+        'it' => 'Italiano',
+        'nl' => 'Nederlands',
+        'fr' => 'Français',
+        'zh-TW' => '繁體中文',
+    ];
+
     /**
      * Handle an incoming request.
      *
