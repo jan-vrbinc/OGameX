@@ -1288,7 +1288,7 @@ return [
         'info_commanding_staff'      => 'Maggiori informazioni su: Stato Maggiore',
         'hire_commander_tooltip'     => 'Assumi comandante|+40 preferiti, coda costruzione, scorciatoie, scanner trasporto, senza pubblicità* <span style=\'font-size: 10px; line-height: 10px\'>(*esclusi: riferimenti relativi al gioco)</span>',
         'hire_admiral_tooltip'       => "Assumi ammiraglio|Slot flotta max +2,\nSpedizioni max +1,\nTasso fuga flotta migliorato,\nSlot salvataggio simulazione combattimento +20",
-        'hire_engineer_tooltip'      => 'Assumi ingegnere|Dimezza le perdite nelle difese, +10% produzione energia',
+        'hire_engineer_tooltip'      => 'Assumi ingegnere|Dimezza le perdite nelle difese, +15% produzione energia',
         'hire_geologist_tooltip'     => 'Assumi geologo|+10% produzione miniere',
         'hire_technocrat_tooltip'    => 'Assumi tecnocrate|+2 livelli spionaggio, 25% meno tempo di ricerca',
         'remaining_officers'         => ':current di :max',

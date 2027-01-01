@@ -13,7 +13,11 @@ class QueueListViewModel
         /**
          * List of queue items.
          */
-        public array $queue
+        public array $queue,
+        /**
+         * Maximum total items allowed in the queue (active + waiting).
+         */
+        public int $maxItemsInQueue = 2,
     ) {
     }
 
@@ -28,15 +32,12 @@ class QueueListViewModel
     }
 
     /**
-     * Get amount of items in the queue.
+     * Determine whether the queue has reached its maximum capacity.
      *
      * @return bool
      */
     public function isQueueFull(): bool
     {
-        // Max items is 1 currently building + 4 in queue = 5.
-        // TODO: refactor into global/constant setting configurable by admin.
-        $maxItemsInQueue = 5;
-        return count($this->queue) >= $maxItemsInQueue;
+        return count($this->queue) >= $this->maxItemsInQueue;
     }
 }

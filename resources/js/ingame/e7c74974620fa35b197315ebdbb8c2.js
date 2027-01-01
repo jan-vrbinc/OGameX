@@ -39412,7 +39412,10 @@ Missile.prototype.onDestroyMissiles = function (response) {
 };
 $(function () {
   $('.slideIn').on('click', function () {
-    loadDetails($(this).data('type'));
+    var type = $(this).data('type');
+    if (typeof type !== 'undefined') {
+      loadDetails(type);
+    }
   });
   $('#detail').on('click', '.close_details', function () {
     $('#detail').hide();

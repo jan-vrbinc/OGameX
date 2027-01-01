@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Exception;
 use OGame\Models\BuildingQueue;
 use OGame\Models\Resources;
+use OGame\Models\User;
 use OGame\Services\ObjectService;
 use OGame\Services\SettingsService;
 use Tests\IsolatedAccountTestCase;
@@ -200,6 +201,9 @@ class BuildQueueTest extends IsolatedAccountTestCase
      */
     public function testBuildQueueFacilitiesShipyardQueuedRequirements(): void
     {
+        // Enable Commander so 3 facilities can be queued.
+        User::where('id', $this->currentUserId)->update(['commander_until' => now()->addDays(7)]);
+
         // Add resource to build required facilities to planet
         $this->planetAddResources(new Resources(5000, 5000, 5000, 0));
 

@@ -291,6 +291,10 @@ trait ObjectAjaxTrait
             'build_active' => $build_queue->count(),
             'build_active_current' => $build_active_current,
             'build_queue_max' => $build_queue_max,
+            'queue_officer_detail_id' => $object->type === GameObjectType::Research ? 6 : 2,
+            'queue_officer_info' => $object->type === GameObjectType::Research
+                ? __('t_ingame.premium.technocrat_queue_info')
+                : __('t_ingame.ajax_object.commander_queue_info'),
             'storage' => $storage,
             'current_storage' => $current_storage,
             'max_storage' => $max_storage,

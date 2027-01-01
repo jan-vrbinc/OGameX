@@ -151,6 +151,7 @@
         window.planetMoveInProgress = false;
         window.scheduleBuildListEntryUrl = undefined;
         window.cancelBuildListEntryUrl = undefined;
+        window.detailUrl = undefined;
         window.buildListActionCalled = false;
         window.speedingUpBuildListEntry = false;
         window.currentIndex = 0;

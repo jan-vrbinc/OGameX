@@ -704,9 +704,6 @@ class ShopItemService
             if ($grant['total'] <= 0) {
                 return $this->invalid(__('t_ingame.shop.tooltip_no_production'));
             }
-            if (!$this->hasStorageForResourcePack($planet, $grant)) {
-                return $this->invalid(__('t_ingame.shop.tooltip_not_enough_storage'));
-            }
 
             return $this->valid();
         }
@@ -1109,7 +1106,7 @@ class ShopItemService
     }
 
     /**
-     * Grant one full day (24h) of empire resource production if storage permits.
+     * Grant one full day (24h) of empire resource production, allowing storage overflow.
      *
      * @throws Exception
      */
@@ -1123,10 +1120,6 @@ class ShopItemService
         $grant = $this->calculateResourcePackGrant($lockedUser, $planet, $resource);
         if ($grant['total'] <= 0) {
             throw new Exception(__('t_ingame.shop.tooltip_no_production'));
-        }
-
-        if (!$this->hasStorageForResourcePack($planet, $grant)) {
-            throw new Exception(__('t_ingame.shop.tooltip_not_enough_storage'));
         }
 
         $planet->addResources(new Resources($grant['metal'], $grant['crystal'], $grant['deuterium'], 0));
@@ -1180,30 +1173,6 @@ class ShopItemService
             'deuterium' => $deuterium,
             'total' => $metal + $crystal + $deuterium,
         ];
-    }
-
-    /**
-     * Check whether the target planet has enough free storage for the full pack.
-     *
-     * @param array{metal: int, crystal: int, deuterium: int, total: int} $grant
-     */
-    private function hasStorageForResourcePack(PlanetService $planet, array $grant): bool
-    {
-        $freeMetal = max(0, $planet->metalStorage()->get() - $planet->metal()->get());
-        $freeCrystal = max(0, $planet->crystalStorage()->get() - $planet->crystal()->get());
-        $freeDeuterium = max(0, $planet->deuteriumStorage()->get() - $planet->deuterium()->get());
-
-        if ($grant['metal'] > 0 && $grant['metal'] > $freeMetal) {
-            return false;
-        }
-        if ($grant['crystal'] > 0 && $grant['crystal'] > $freeCrystal) {
-            return false;
-        }
-        if ($grant['deuterium'] > 0 && $grant['deuterium'] > $freeDeuterium) {
-            return false;
-        }
-
-        return true;
     }
 
     /**

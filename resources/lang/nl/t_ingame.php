@@ -1288,7 +1288,7 @@ return [
         'info_commanding_staff'      => 'Meer informatie over: Commandostaf',
         'hire_commander_tooltip'     => 'Commandant inhuren|+40 favorieten, bouwrij, snelkoppelingen, transportscanner, reclamevrij* <span style=\'font-size: 10px; line-height: 10px\'>(*uitgezonderd: spelgerelateerde referenties)</span>',
         'hire_admiral_tooltip'       => "Admiraal inhuren|Max. vlootslots +2,\nMax. expedities +1,\nVerbeterde vluchtsnelheid vloot,\nOpslagslots gevechtssimulatie +20",
-        'hire_engineer_tooltip'      => 'Ingenieur inhuren|Halveert verliezen bij verdedigingen, +10% energieproductie',
+        'hire_engineer_tooltip'      => 'Ingenieur inhuren|Halveert verliezen bij verdedigingen, +15% energieproductie',
         'hire_geologist_tooltip'     => 'Geoloog inhuren|+10% mijnproductie',
         'hire_technocrat_tooltip'    => 'Technocraat inhuren|+2 spionageniveaus, 25% minder onderzoekstijd',
         'remaining_officers'         => ':current van :max',

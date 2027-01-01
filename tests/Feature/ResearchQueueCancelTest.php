@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Exception;
 use Illuminate\Testing\TestResponse;
 use OGame\Models\Resources;
+use OGame\Models\User;
 use Tests\IsolatedAccountTestCase;
 
 /**
@@ -21,6 +22,9 @@ class ResearchQueueCancelTest extends IsolatedAccountTestCase
      */
     public function testResearchQueueCancelMultiple(): void
     {
+        // Enable Technocrat so up to 5 research items can be queued.
+        User::where('id', $this->currentUserId)->update(['technocrat_until' => now()->addDays(7)]);
+
         $this->planetAddResources(new Resources(0, 10000, 5000, 0));
         $this->planetSetObjectLevel('research_lab', 1);
 

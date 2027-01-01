@@ -315,23 +315,23 @@
                 </a>
             </div>
             <div id="officers" class="  fright">
-                <a href="#TODO_=premium&amp;openDetail=2" class="tooltipHTML   commander js_hideTipOnMobile "
+                <a href="{{ route('premium.index', ['openDetail' => 2]) }}" class="tooltipHTML   commander {{ $currentPlayer->hasCommander() ? 'on' : '' }} js_hideTipOnMobile "
                    title="{!! __('t_ingame.premium.hire_commander_tooltip') !!}">
                     <img src="/img/layout/pixel.gif" width="30" height="30">
                 </a>
-                <a href="#TODO_page=premium&amp;openDetail=3" class="tooltipHTML    admiral js_hideTipOnMobile "
+                <a href="{{ route('premium.index', ['openDetail' => 3]) }}" class="tooltipHTML    admiral {{ $currentPlayer->hasAdmiral() ? 'on' : '' }} js_hideTipOnMobile "
                    title="{!! __('t_ingame.premium.hire_admiral_tooltip') !!}">
                     <img src="/img/layout/pixel.gif" width="30" height="30">
                 </a>
-                <a href="#TODO_page=premium&amp;openDetail=4" class="tooltipHTML    engineer js_hideTipOnMobile "
+                <a href="{{ route('premium.index', ['openDetail' => 4]) }}" class="tooltipHTML    engineer {{ $currentPlayer->hasEngineer() ? 'on' : '' }} js_hideTipOnMobile "
                    title="{!! __('t_ingame.premium.hire_engineer_tooltip') !!}">
                     <img src="/img/layout/pixel.gif" width="30" height="30">
                 </a>
-                <a href="#TODO_page=premium&amp;openDetail=5" class="tooltipHTML    geologist js_hideTipOnMobile "
+                <a href="{{ route('premium.index', ['openDetail' => 5]) }}" class="tooltipHTML    geologist {{ $currentPlayer->hasGeologist() ? 'on' : '' }} js_hideTipOnMobile "
                    title="{!! __('t_ingame.premium.hire_geologist_tooltip') !!}">
                     <img src="/img/layout/pixel.gif" width="30" height="30">
                 </a>
-                <a href="#TODO_page=premium&amp;openDetail=6" class="tooltipHTML    technocrat js_hideTipOnMobile "
+                <a href="{{ route('premium.index', ['openDetail' => 6]) }}" class="tooltipHTML    technocrat {{ $currentPlayer->hasTechnocrat() ? 'on' : '' }} js_hideTipOnMobile "
                    title="{!! __('t_ingame.premium.hire_technocrat_tooltip') !!}">
                     <img src="/img/layout/pixel.gif" width="30" height="30">
                 </a>

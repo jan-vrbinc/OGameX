@@ -54,6 +54,11 @@ class FleetEventRowViewModel
     public Resources $resources;
 
     /**
+     * @var bool Whether shipment resources should be shown in the event tooltip (foreign transports require Commander).
+     */
+    public bool $show_resources = true;
+
+    /**
      * @var bool Whether this fleet can open the federation (union) overlay.
      * True for attack missions (type 1 to create, type 2 to edit).
      */

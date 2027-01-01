@@ -1146,7 +1146,7 @@ return [
         'info_commanding_staff'      => '更多關於：指揮參謀的資訊',
         'hire_commander_tooltip'     => '僱用指揮官|+40 個最愛、建築佇列、快捷方式、運輸掃描器、無廣告* <span style=\'font-size: 10px; line-height: 10px\'>(*排除：遊戲相關參考)</span>',
         'hire_admiral_tooltip'       => "僱用上將|最大艦隊欄位 +2、\n最大遠征 +1、\n改進艦隊逃脫率、\n戰鬥模擬儲存欄位 +20",
-        'hire_engineer_tooltip'      => '僱用工程師|防禦損失減半、+10% 能量產量',
+        'hire_engineer_tooltip'      => '僱用工程師|防禦損失減半、+15% 能量產量',
         'hire_geologist_tooltip'     => '僱用地質學家|+10% 礦井產量',
         'hire_technocrat_tooltip'    => '僱用技術專家|+2 間諜等級、研究時間減少 25%',
         'remaining_officers'         => ':current / :max',

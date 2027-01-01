@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Exception;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use OGame\Models\Resources;
+use OGame\Models\User;
 use Tests\IsolatedAccountTestCase;
 
 /**
@@ -19,8 +20,11 @@ class BuildQueueCancelTest extends IsolatedAccountTestCase
      */
     public function testBuildQueueCancelMultiple(): void
     {
+        // Enable Commander so up to 5 buildings can be queued.
+        User::where('id', $this->currentUserId)->update(['commander_until' => now()->addDays(7)]);
+
         // ---
-        // Step 1: Issue a request to build three metal mines
+        // Step 1: Issue a request to build four metal mines
         // ---
         for ($i = 0; $i <= 3; $i++) {
             $this->addResourceBuildRequest('metal_mine');
@@ -170,6 +174,9 @@ class BuildQueueCancelTest extends IsolatedAccountTestCase
      */
     public function testCancelObjectMissingRequirements(): void
     {
+        // Enable Commander so 3 facilities can be queued.
+        User::where('id', $this->currentUserId)->update(['commander_until' => now()->addDays(7)]);
+
         // Assert that build queue is empty
         $response = $this->get('/facilities');
         $response->assertStatus(200);

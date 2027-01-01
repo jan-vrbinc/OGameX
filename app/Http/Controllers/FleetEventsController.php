@@ -263,6 +263,8 @@ class FleetEventsController extends OGameController
             $eventRowViewModel->fleet_unit_count = $fleetMissionService->getFleetUnitCount($row);
             $eventRowViewModel->fleet_units = $fleetMissionService->getFleetUnits($row);
             $eventRowViewModel->resources = $fleetMissionService->getResources($row);
+            $isForeignTransport = ($row->user_id !== $player->getId() && $row->mission_type === 3);
+            $eventRowViewModel->show_resources = !$isForeignTransport || $player->hasCommander();
 
             $eventRowViewModel->time_departure = $row->time_departure;
             $eventRowViewModel->active_recall_time = time() + (time() - $row->time_departure);

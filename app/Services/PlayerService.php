@@ -7,6 +7,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use OGame\Enums\Officer;
 use OGame\GameObjects\Models\Calculations\CalculationType;
 use OGame\Models\BuildingQueue;
 use OGame\Models\FleetMission;
@@ -577,7 +578,10 @@ class PlayerService
         // Add active shop Fleet Slot booster bonus
         $fleet_slots_item_bonus = app(ShopItemService::class)->getActiveFleetSlotBonus($user);
 
-        return $fleet_slots_from_research + $fleet_slots_bonus + $fleet_slots_item_bonus;
+        // Add Admiral (+2) and Commanding Staff (+1) officer bonuses
+        $fleet_slots_officer_bonus = ($this->hasAdmiral() ? 2 : 0) + ($this->hasCommandingStaff() ? 1 : 0);
+
+        return $fleet_slots_from_research + $fleet_slots_bonus + $fleet_slots_item_bonus + $fleet_slots_officer_bonus;
     }
 
     /**
@@ -625,7 +629,10 @@ class PlayerService
         // Add active shop Expedition Slot booster bonus
         $expedition_slots_item_bonus = app(ShopItemService::class)->getActiveExpeditionSlotBonus($user);
 
-        return $expedition_slots_from_research + $bonus_slots + $expedition_slots_bonus + $expedition_slots_item_bonus;
+        // Add Admiral (+1) officer bonus
+        $expedition_slots_officer_bonus = $this->hasAdmiral() ? 1 : 0;
+
+        return $expedition_slots_from_research + $bonus_slots + $expedition_slots_bonus + $expedition_slots_item_bonus + $expedition_slots_officer_bonus;
     }
 
     /**
@@ -991,32 +998,27 @@ class PlayerService
 
     public function hasCommander(): bool
     {
-        // TODO: add logic
-        return false;
+        return app(OfficerService::class)->isActive($this->user, Officer::COMMANDER);
     }
 
     public function hasAdmiral(): bool
     {
-        // TODO: add logic
-        return false;
+        return app(OfficerService::class)->isActive($this->user, Officer::ADMIRAL);
     }
 
     public function hasEngineer(): bool
     {
-        // TODO: add logic
-        return false;
+        return app(OfficerService::class)->isActive($this->user, Officer::ENGINEER);
     }
 
     public function hasGeologist(): bool
     {
-        // TODO: add logic
-        return false;
+        return app(OfficerService::class)->isActive($this->user, Officer::GEOLOGIST);
     }
 
     public function hasTechnocrat(): bool
     {
-        // TODO: add logic
-        return false;
+        return app(OfficerService::class)->isActive($this->user, Officer::TECHNOCRAT);
     }
 
     public function hasCommandingStaff(): bool
@@ -1026,6 +1028,32 @@ class PlayerService
             && $this->hasEngineer()
             && $this->hasGeologist()
             && $this->hasTechnocrat();
+    }
+
+    /**
+     * Effective espionage technology level including Technocrat (+2) and Commanding Staff (+1).
+     */
+    public function getEffectiveEspionageLevel(): int
+    {
+        return $this->getResearchLevel('espionage_technology')
+            + ($this->hasTechnocrat() ? 2 : 0)
+            + ($this->hasCommandingStaff() ? 1 : 0);
+    }
+
+    /**
+     * Maximum total items allowed in the building queue (active + waiting).
+     */
+    public function getMaxBuildingQueueItems(): int
+    {
+        return $this->hasCommander() ? 5 : 2;
+    }
+
+    /**
+     * Maximum total items allowed in the research queue (active + waiting).
+     */
+    public function getMaxResearchQueueItems(): int
+    {
+        return $this->hasTechnocrat() ? 5 : 2;
     }
 
     public function getDarkMatter(): int

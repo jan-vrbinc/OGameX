@@ -221,6 +221,8 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/alliance/text/update', [AllianceController::class, 'updateAllianceText'])->name('alliance.text.update');
 
     Route::get('/premium', [PremiumController::class, 'index'])->name('premium.index');
+    Route::get('/premium/detail', [PremiumController::class, 'detail'])->name('premium.detail');
+    Route::post('/premium/hire', [PremiumController::class, 'hire'])->name('premium.hire');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
     Route::get('/shop/detail', [ShopController::class, 'detail'])->name('shop.detail');
     Route::post('/shop/buy/{ref}', [ShopController::class, 'buy'])->name('shop.buy');

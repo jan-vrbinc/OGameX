@@ -371,8 +371,8 @@
 
     $(".build-it_disabled:not(.isWorking)")
         .click(function () {
-            errorBoxDecision(@json(__('t_ingame.ajax_object.error')), @json(__('t_ingame.ajax_object.commander_queue_info')), @json(__('t_ingame.shared.yes')), @json(__('t_ingame.shared.no')), function () {
-                window.location.href = '{{ route('premium.index', ['openDetail' => 2]) }}'
+            errorBoxDecision(@json(__('t_ingame.ajax_object.error')), @json($queue_officer_info ?? __('t_ingame.ajax_object.commander_queue_info')), @json(__('t_ingame.shared.yes')), @json(__('t_ingame.shared.no')), function () {
+                window.location.href = '{{ route('premium.index', ['openDetail' => $queue_officer_detail_id ?? 2]) }}'
             });
         });
 
@@ -381,7 +381,7 @@
         loca,
         {
             'allError': @json(__('t_ingame.ajax_object.error')),
-            'infoBuildlist': @json(__('t_ingame.ajax_object.commander_queue_info')),
+            'infoBuildlist': @json($queue_officer_info ?? __('t_ingame.ajax_object.commander_queue_info')),
             'allYes': @json(__('t_ingame.shared.yes')),
             'allNo': @json(__('t_ingame.shared.no')),
             'allOk': 'Ok',

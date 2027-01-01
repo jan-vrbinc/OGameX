@@ -239,7 +239,7 @@ class ResearchQueueService
             $list[] = $viewModel;
         }
 
-        return new ResearchQueueListViewModel($list);
+        return new ResearchQueueListViewModel($list, $player->getMaxResearchQueueItems());
     }
 
     /**
@@ -291,7 +291,7 @@ class ResearchQueueService
             $list[] = $viewModel;
         }
 
-        return new ResearchQueueListViewModel($list);
+        return new ResearchQueueListViewModel($list, $player->getMaxResearchQueueItems());
     }
 
     /**

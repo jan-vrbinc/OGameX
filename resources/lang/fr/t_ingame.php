@@ -1035,7 +1035,7 @@ return [
 Max. expéditions +1,
 Taux d\'évasion de la flotte amélioré,
 Emplacements de sauvegarde de simulation de combat +20',
-        'hire_engineer_tooltip' => 'Embaucher un ingénieur|Réduit de moitié les pertes dans les défenses, +10 % de production d\'énergie',
+        'hire_engineer_tooltip' => 'Embaucher un ingénieur|Réduit de moitié les pertes dans les défenses, +15 % de production d\'énergie',
         'hire_geologist_tooltip' => 'Embaucher un géologue|+10 % de production minière',
         'hire_technocrat_tooltip' => 'Embaucher un technocrate|+2 niveaux d\'espionnage, 25 % de temps de recherche en moins',
         'remaining_officers' => ':current sur :max',

@@ -62,6 +62,7 @@
                 &lt;/tr&gt;
             @endforeach
 
+            @if ($fleet_event_row->show_resources)
                 &lt;tr&gt;
                     &lt;th colspan=&quot;3&quot;&gt;&nbsp;&lt;/th&gt;
                 &lt;/tr&gt;
@@ -83,6 +84,7 @@
                     &lt;td colspan=&quot;2&quot;&gt;@lang('Deuterium'):&lt;/td&gt;
                     &lt;td class=&quot;value&quot;&gt;{{ $fleet_event_row->resources->deuterium->getFormattedLong() }}&lt;/td&gt;
                 &lt;/tr&gt;
+            @endif
             &lt;/table&gt;
     &lt;/div&gt;
 ">
@@ -187,6 +189,7 @@
                 &lt;/tr&gt;
             @endforeach
 
+            @if ($fleet_event_row->show_resources)
                 &lt;tr&gt;
                     &lt;th colspan=&quot;3&quot;&gt;&nbsp;&lt;/th&gt;
                 &lt;/tr&gt;
@@ -208,6 +211,7 @@
                     &lt;td colspan=&quot;2&quot;&gt;@lang('Deuterium'):&lt;/td&gt;
                     &lt;td class=&quot;value&quot;&gt;{{ $fleet_event_row->resources->deuterium->getFormattedLong() }}&lt;/td&gt;
                 &lt;/tr&gt;
+            @endif
             &lt;/table&gt;
     &lt;/div&gt;
 ">

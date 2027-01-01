@@ -63,6 +63,7 @@ class ResearchController extends OGameController
         // Get character class bonus for combat research
         $characterClassService = app(CharacterClassService::class);
         $combatResearchBonus = $characterClassService->getAdditionalCombatResearchLevels($player->getUser());
+        $espionageResearchBonus = ($player->hasTechnocrat() ? 2 : 0) + ($player->hasCommandingStaff() ? 1 : 0);
 
         $count = 0;
 
@@ -103,6 +104,8 @@ class ResearchController extends OGameController
                 // Apply combat research bonus if applicable
                 if (in_array($object->machine_name, $combat_research)) {
                     $view_model->bonus_level = $combatResearchBonus;
+                } elseif ($object->machine_name === 'espionage_technology' && $espionageResearchBonus > 0) {
+                    $view_model->bonus_level = $espionageResearchBonus;
                 }
 
                 $research[$key_row][$object->id] = $view_model;

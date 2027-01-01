@@ -254,7 +254,7 @@ class GameObjectProduction
         // do not apply bonus to consumption
         if ($productionIndex->mine->energy->get() > 0) {
             $productionIndex->engineer->energy->set(
-                floor($productionIndex->mine->energy->get() * 0.1)
+                floor($productionIndex->mine->energy->get() * 0.15)
             );
         }
     }
@@ -484,7 +484,18 @@ class GameObjectProduction
         $crystalMineLevel = $this->planetService->getObjectLevel('crystal_mine');
         $deuteriumMineLevel = $this->planetService->getObjectLevel('deuterium_synthesizer');
 
-        return ($metalMineLevel + $crystalMineLevel + $deuteriumMineLevel) * 8;
+        $baseMax = ($metalMineLevel + $crystalMineLevel + $deuteriumMineLevel) * 8;
+
+        // Collector + Geologist synergy grants +10% more usable Crawlers.
+        if (
+            $this->characterClassService !== null
+            && $this->characterClassService->isCollector($this->playerService->getUser())
+            && $this->playerService->hasGeologist()
+        ) {
+            return (int) floor($baseMax * 1.1);
+        }
+
+        return $baseMax;
     }
 
     /**
@@ -504,7 +515,7 @@ class GameObjectProduction
             $productionIndex->commanding_staff->metal->set(
                 floor(
                     ($productionIndex->mine->metal->get() + $productionIndex->planet_slot->metal->get())
-                    * 0.02
+                    * 0.05
                 )
             );
         }
@@ -513,7 +524,7 @@ class GameObjectProduction
             $productionIndex->commanding_staff->crystal->set(
                 floor(
                     ($productionIndex->mine->crystal->get() + $productionIndex->planet_slot->crystal->get())
-                    * 0.02
+                    * 0.05
                 )
             );
         }
@@ -522,14 +533,14 @@ class GameObjectProduction
             $productionIndex->commanding_staff->deuterium->set(
                 floor(
                     ($productionIndex->mine->deuterium->get() + $productionIndex->planet_slot->deuterium->get())
-                    * 0.02
+                    * 0.05
                 )
             );
         }
 
         if ($productionIndex->mine->energy->get() > 0) {
             $productionIndex->commanding_staff->energy->set(
-                floor($productionIndex->mine->energy->get() * 0.02)
+                floor($productionIndex->mine->energy->get() * 0.05)
             );
         }
     }

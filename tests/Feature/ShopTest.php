@@ -28,7 +28,10 @@ class ShopTest extends IsolatedAccountTestCase
     private const REF_METAL_BOOSTER_SILVER_7D = 'ba85cc2b8a5d986bbfba6954e2164ef71af95d4a';
     private const REF_METAL_BOOSTER_GOLD_7D = '05294270032e5dc968672425ab5611998c409166';
     private const REF_ENERGY_BOOSTER_SILVER_7D = 'c2bad58fcec374d709099d11d0549e59ea7e233e';
+    private const REF_COMPLETE_RESOURCE_PACK = 'c1d0232604872f899ea15a9772baf76880f55c5f';
     private const REF_METAL_PACK = '859d82d316b83848f7365d21949b3e1e63c7841f';
+    private const REF_CRYSTAL_PACK = 'bb2f6843226ef598f0b567b92c51b283de90aa48';
+    private const REF_DEUTERIUM_PACK = 'cb72ed207dd871832a850ee29f1c1f83aa3f4f36';
     private const REF_PLANET_FIELDS_SILVER = '0e41524dc46225dca21c9119f2fb735fd7ea5cb3';
     private const REF_PLANET_FIELDS_GOLD = '04e58444d6d0beb57b3e998edc34c60f8318825a';
     private const REF_LUNAR_FIELDS_BRONZE = 'be67e009a5894f19bbf3b0c9d9b072d49040a2cc';
@@ -398,33 +401,87 @@ class ShopTest extends IsolatedAccountTestCase
         $this->assertSame($baseMaxFields + 15, $this->planetService->getPlanetFieldMax());
     }
 
-    public function testResourcePackChecksStorageAndGrantsDailyProduction(): void
+    public function testResourcePacksAllowOverflowAndGrantDailyProduction(): void
     {
-        $this->setUserDarkMatter(200000);
-        $this->planetSetObjectLevel('metal_mine', 5);
-        $this->planetSetObjectLevel('solar_plant', 8);
-        $this->planetService->updateResourceProductionStats();
+        $now = Date::now()->startOfSecond();
+        Date::setTestNow($now);
 
-        $expectedMetal = (int) floor($this->planetService->getMetalProductionPerHour() * 24);
-        if ($this->secondPlanetService !== null) {
-            $expectedMetal += (int) floor($this->secondPlanetService->getMetalProductionPerHour() * 24);
+        try {
+            $this->setUserDarkMatter(1000000);
+            $this->planetSetObjectLevel('metal_mine', 5);
+            $this->planetSetObjectLevel('crystal_mine', 5);
+            $this->planetSetObjectLevel('deuterium_synthesizer', 5);
+            $this->planetSetObjectLevel('solar_plant', 12);
+            $this->planetService->updateResourceProductionStats();
+
+            $expectedMetal = (int) floor($this->planetService->getMetalProductionPerHour() * 24);
+            $expectedCrystal = (int) floor($this->planetService->getCrystalProductionPerHour() * 24);
+            $expectedDeuterium = (int) floor($this->planetService->getDeuteriumProductionPerHour() * 24);
+
+            if ($this->secondPlanetService !== null) {
+                $expectedMetal += (int) floor($this->secondPlanetService->getMetalProductionPerHour() * 24);
+                $expectedCrystal += (int) floor($this->secondPlanetService->getCrystalProductionPerHour() * 24);
+                $expectedDeuterium += (int) floor($this->secondPlanetService->getDeuteriumProductionPerHour() * 24);
+            }
+
+            $metalStorage = $this->planetService->metalStorage()->get();
+            $crystalStorage = $this->planetService->crystalStorage()->get();
+            $deuteriumStorage = $this->planetService->deuteriumStorage()->get();
+
+            // Fill all storages to capacity so every package overflows storage.
+            $this->planetAddResources(new Resources(
+                max(0, $metalStorage - $this->planetService->metal()->get()),
+                max(0, $crystalStorage - $this->planetService->crystal()->get()),
+                max(0, $deuteriumStorage - $this->planetService->deuterium()->get()),
+                0
+            ));
+            $this->planetService->reloadPlanet();
+            $startMetal = $this->planetService->metal()->get();
+            $startCrystal = $this->planetService->crystal()->get();
+            $startDeuterium = $this->planetService->deuterium()->get();
+
+            $this->assertGreaterThanOrEqual($metalStorage, $startMetal);
+            $this->assertGreaterThanOrEqual($crystalStorage, $startCrystal);
+            $this->assertGreaterThanOrEqual($deuteriumStorage, $startDeuterium);
+
+            $metalRes = $this->post('/shop/buy-and-activate/' . self::REF_METAL_PACK, ['_token' => csrf_token()]);
+            $metalRes->assertStatus(200);
+            $this->assertFalse($metalRes->json('error'));
+            $this->assertTrue($metalRes->json('item.canBeBoughtAndActivated'));
+
+            $crystalRes = $this->post('/shop/buy-and-activate/' . self::REF_CRYSTAL_PACK, ['_token' => csrf_token()]);
+            $crystalRes->assertStatus(200);
+            $this->assertFalse($crystalRes->json('error'));
+            $this->assertTrue($crystalRes->json('item.canBeBoughtAndActivated'));
+
+            $deuteriumRes = $this->post('/shop/buy-and-activate/' . self::REF_DEUTERIUM_PACK, ['_token' => csrf_token()]);
+            $deuteriumRes->assertStatus(200);
+            $this->assertFalse($deuteriumRes->json('error'));
+            $this->assertTrue($deuteriumRes->json('item.canBeBoughtAndActivated'));
+
+            $this->planetService->reloadPlanet();
+            $this->assertEqualsWithDelta($startMetal + $expectedMetal, $this->planetService->metal()->get(), 5.0);
+            $this->assertEqualsWithDelta($startCrystal + $expectedCrystal, $this->planetService->crystal()->get(), 5.0);
+            $this->assertEqualsWithDelta($startDeuterium + $expectedDeuterium, $this->planetService->deuterium()->get(), 5.0);
+
+            // Also verify inventory activation while all three storages are already overflowing.
+            $buyComplete = $this->post('/shop/buy/' . self::REF_COMPLETE_RESOURCE_PACK, ['_token' => csrf_token()]);
+            $buyComplete->assertStatus(200);
+            $this->assertFalse($buyComplete->json('error'));
+            $this->assertTrue($buyComplete->json('item.canBeActivated'));
+
+            $activateComplete = $this->post('/shop/activate/' . self::REF_COMPLETE_RESOURCE_PACK, ['_token' => csrf_token()]);
+            $activateComplete->assertStatus(200);
+            $this->assertFalse($activateComplete->json('error'));
+
+            $this->planetService->reloadPlanet();
+            $this->assertEqualsWithDelta($startMetal + ($expectedMetal * 2), $this->planetService->metal()->get(), 5.0);
+            $this->assertEqualsWithDelta($startCrystal + ($expectedCrystal * 2), $this->planetService->crystal()->get(), 5.0);
+            $this->assertEqualsWithDelta($startDeuterium + ($expectedDeuterium * 2), $this->planetService->deuterium()->get(), 5.0);
+            $this->assertSame(1000000 - (60000 + 120000 + 180000 + 360000), $this->findCurrentUser()->dark_matter);
+        } finally {
+            Date::setTestNow();
         }
-
-        // Fill metal storage so pack is blocked
-        $this->planetService->setMetal($this->planetService->metalStorage()->get());
-        $blocked = $this->post('/shop/buy-and-activate/' . self::REF_METAL_PACK, ['_token' => csrf_token()]);
-        $blocked->assertStatus(200);
-        $this->assertTrue($blocked->json('error'));
-        $this->assertSame(200000, $this->findCurrentUser()->dark_matter);
-
-        // Upgrade storage so full daily pack fits
-        $this->planetSetObjectLevel('metal_store', 10);
-        $this->planetService->setMetal(0);
-        $ok = $this->post('/shop/buy-and-activate/' . self::REF_METAL_PACK, ['_token' => csrf_token()]);
-        $ok->assertStatus(200);
-        $this->assertFalse($ok->json('error'));
-        $this->planetService->reloadPlanet();
-        $this->assertEqualsWithDelta($expectedMetal, $this->planetService->metal()->get(), 5.0);
     }
 
     public function testCharacterClassItemDoesNotDoubleChargeDarkMatter(): void

@@ -342,7 +342,7 @@
                             </td>
                             <td>
                                 <div class="tooltipCustom smallOfficer engineer {{ $officers['engineer'] ? '' : 'grayscale' }}"
-                                     title="+10% {{ __('t_ingame.resource_settings.energy_production') }}">
+                                     title="+15% {{ __('t_ingame.resource_settings.energy_production') }}">
                                     <img src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif" width="25" height="25">
                                 </div>
                             </td>
@@ -377,7 +377,7 @@
                                 @php
                                     $userClass = $currentPlayer->getUser()->getCharacterClassEnum();
                                     $hasClass = $userClass !== null;
-                                    $classIcon = $hasClass ? $userClass->getMachineName() : 'noclass';
+                                    $classIcon = $hasClass ? $userClass->getMachineName() : 'none';
                                     $classTooltip = $hasClass ? $userClass->getName() : 'No class selected';
                                 @endphp
                                 <div class="tooltipCustom sprite characterclass small {{ $classIcon }} {{ $hasClass ? '' : 'grayscale' }}"
@@ -413,7 +413,7 @@
                             </td>
                             <td>
                                 <div class="tooltipCustom smallOfficer stab {{ $officers['commanding_staff'] ? '' : 'grayscale' }}"
-                                     title="+2% mine production<br>+2% energy production">
+                                     title="{{ __('t_ingame.resource_settings.commanding_staff_tooltip') }}">
                                     <img src="/img/icons/3e567d6f16d040326c7a0ea29a4f41.gif" width="25" height="25">
                                 </div>
                             </td>
