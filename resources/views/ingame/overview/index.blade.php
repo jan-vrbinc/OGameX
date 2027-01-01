@@ -83,6 +83,9 @@
         $(document).ready(function () {
             gfSlider = new GFSlider(getElementByIdWithCache('detailWrapper'));
             initType();
+            if (typeof initBuffBar === 'function') {
+                initBuffBar();
+            }
             @if (!empty($ship_active))
             // Countdown for inline ship element (pusher)
             new shipCountdown(getElementByIdWithCache('shipAllCountdown'), getElementByIdWithCache('shipCountdown'), getElementByIdWithCache('shipSumCount'), {{ $ship_active->time_countdown }}, {{ $ship_active->time_countdown_object_next }}, {{ $ship_queue_time_countdown }}, {{ $ship_active->object_amount_remaining }}, "{{ route('shipyard.index') }}");
@@ -257,11 +260,25 @@
 
             <div id="buffBar" class="sliderWrapper">
                 <div data-uuid="" data-id="" class="add_item">
-                    <a class="activate_item border3px" href="javascript:void(0);" ref="1"></a>
+                    <a class="activate_item border3px" href="{{ route('shop.index') }}#page=inventory" ref="1"></a>
                 </div>
 
                 <ul class="active_items hidden">
                     <li>
+                        @foreach ($active_buffs ?? [] as $buff)
+                            <div data-uuid="{{ $buff['ref'] }}" data-id="{{ $buff['id'] }}">
+                                @if ($buff['time_left'] !== null)
+                                    <div class="js_duration" style="display: none;" data-total-duration="{{ $buff['total_duration'] }}">{{ $buff['time_left'] }}</div>
+                                @endif
+                                <a href="{{ route('shop.index') }}#page=inventory&amp;item={{ $buff['ref'] }}"
+                                   ref="{{ $buff['ref'] }}"
+                                   class="active_item r_{{ $buff['rarity'] }} border3px tooltipHTML"
+                                   title="{{ $buff['tooltip'] }}">
+                                    <div class="pusher" style="height: 0%;"></div>
+                                    <img src="{{ $buff['image_url'] }}" alt="">
+                                </a>
+                            </div>
+                        @endforeach
                     </li>
                 </ul>
             </div>

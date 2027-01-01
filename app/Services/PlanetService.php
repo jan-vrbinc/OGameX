@@ -726,7 +726,7 @@ class PlanetService
             $extra_fields += $this->planet->lunar_base * 3;
         }
 
-        return $extra_fields + $this->planet->field_max;
+        return $extra_fields + $this->planet->field_max + (int) ($this->planet->field_bonus ?? 0);
     }
 
     /**
@@ -2423,10 +2423,13 @@ class PlanetService
      * @param bool $force_factor
      * Optional parameter use to force/simulate the production at 100%
      *
+     * @param bool $include_items
+     * Optional parameter to include active shop item bonuses in the total.
+     *
      * @return Resources
      * @throws Exception
      */
-    public function getObjectProduction(string $machine_name, int|null $object_level = null, bool $force_factor = false): Resources
+    public function getObjectProduction(string $machine_name, int|null $object_level = null, bool $force_factor = false, bool $include_items = true): Resources
     {
         $gameObject = ObjectService::getGameObjectsWithProductionByMachineName($machine_name);
 
@@ -2434,15 +2437,25 @@ class PlanetService
 
         $productionIndex = $this->getObjectProductionIndex($gameObject, $object_level, $force_factor);
 
+        $resources = $productionIndex->total;
+        if (!$include_items) {
+            $resources = new Resources(
+                $productionIndex->total->metal->get() - $productionIndex->items->metal->get(),
+                $productionIndex->total->crystal->get() - $productionIndex->items->crystal->get(),
+                $productionIndex->total->deuterium->get() - $productionIndex->items->deuterium->get(),
+                $productionIndex->total->energy->get() - $productionIndex->items->energy->get(),
+            );
+        }
+
         // Round down for energy.
         // Round up for positive resources, round down for negative resources.
         // This makes resource production better, and energy consumption worse.
-        $productionIndex->total->metal->set(ceil($productionIndex->total->metal->get()));
-        $productionIndex->total->crystal->set(ceil($productionIndex->total->crystal->get()));
-        $productionIndex->total->deuterium->set(ceil($productionIndex->total->deuterium->get()));
-        $productionIndex->total->energy->set(floor($productionIndex->total->energy->get()));
+        $resources->metal->set(ceil($resources->metal->get()));
+        $resources->crystal->set(ceil($resources->crystal->get()));
+        $resources->deuterium->set(ceil($resources->deuterium->get()));
+        $resources->energy->set(floor($resources->energy->get()));
 
-        return $productionIndex->total;
+        return $resources;
     }
 
     /**

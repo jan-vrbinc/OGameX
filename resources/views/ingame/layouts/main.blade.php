@@ -1351,9 +1351,9 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                 }
 
                 function getAjaxResourcebox(callback) {
-                    $.get("{{ route('overview.index') }}#TODO_page=fetchResources&ajax=1", function (data) {
+                    $.get("{{ route('resources.fetch') }}", function (data) {
                         reloadResources(data, callback);
-                    }, "text");
+                    }, "json");
                 }
 
                 var changeSettingsLink = "#TODO_page=changeSettings";
@@ -1455,6 +1455,9 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                     $.get(url, {type: type}, function (data) {
                         $("#detail").html(data);
                         $("#techDetailLoading").hide();
+                        if (typeof initTooltips === 'function') {
+                            initTooltips('#detail');
+                        }
                         $("input[type='text']:first", document.forms["form"]).focus();
                         $(document).trigger("ajaxShowElement", (typeof techID === 'undefined' ? 0 : techID));
                     });

@@ -151,6 +151,26 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the inventory item stacks owned by the user.
+     *
+     * @return HasMany
+     */
+    public function userItems(): HasMany
+    {
+        return $this->hasMany(UserItem::class);
+    }
+
+    /**
+     * Get the active shop items for the user.
+     *
+     * @return HasMany
+     */
+    public function activeItems(): HasMany
+    {
+        return $this->hasMany(ActiveItem::class);
+    }
+
+    /**
      * Get the highscore record associated with the user.
      *
      * @return HasOne

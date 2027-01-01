@@ -574,7 +574,10 @@ class PlayerService
         $user = $this->getUser();
         $fleet_slots_bonus = $characterClassService->getAdditionalFleetSlots($user);
 
-        return $fleet_slots_from_research + $fleet_slots_bonus;
+        // Add active shop Fleet Slot booster bonus
+        $fleet_slots_item_bonus = app(ShopItemService::class)->getActiveFleetSlotBonus($user);
+
+        return $fleet_slots_from_research + $fleet_slots_bonus + $fleet_slots_item_bonus;
     }
 
     /**
@@ -619,7 +622,10 @@ class PlayerService
         $user = $this->getUser();
         $expedition_slots_bonus = $characterClassService->getExpeditionSlotsBonus($user);
 
-        return $expedition_slots_from_research + $bonus_slots + $expedition_slots_bonus;
+        // Add active shop Expedition Slot booster bonus
+        $expedition_slots_item_bonus = app(ShopItemService::class)->getActiveExpeditionSlotBonus($user);
+
+        return $expedition_slots_from_research + $bonus_slots + $expedition_slots_bonus + $expedition_slots_item_bonus;
     }
 
     /**

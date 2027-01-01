@@ -11,9 +11,11 @@ use OGame\Models\Highscore;
 use OGame\Services\BuildingQueueService;
 use OGame\Services\FleetMissionService;
 use OGame\Services\HighscoreService;
+use OGame\Services\ItemCatalogService;
 use OGame\Services\PlanetMoveService;
 use OGame\Services\PlayerService;
 use OGame\Services\ResearchQueueService;
+use OGame\Services\ShopItemService;
 use OGame\Services\UnitQueueService;
 use OGame\Services\WreckFieldService;
 
@@ -29,7 +31,7 @@ class OverviewController extends OGameController
      * @return View
      * @throws Exception
      */
-    public function index(PlayerService $player, BuildingQueueService $building_queue, ResearchQueueService $research_queue, UnitQueueService $unit_queue, WreckFieldService $wreckFieldService, PlanetMoveService $planetMoveService, FleetMissionService $fleetMissionService): View
+    public function index(PlayerService $player, BuildingQueueService $building_queue, ResearchQueueService $research_queue, UnitQueueService $unit_queue, WreckFieldService $wreckFieldService, PlanetMoveService $planetMoveService, FleetMissionService $fleetMissionService, ShopItemService $shopItemService, ItemCatalogService $itemCatalogService): View
     {
         $this->setBodyId('overview');
 
@@ -105,6 +107,26 @@ class OverviewController extends OGameController
             ? $planetMoveService->getCooldownSecondsForPlanet($planet)
             : 0;
 
+        $activeBuffs = [];
+        $now = (int) Date::now()->timestamp;
+        foreach ($shopItemService->getActiveItems($player->getUser(), $planet->getPlanetId()) as $activeItem) {
+            $definition = $itemCatalogService->find($activeItem->item_ref);
+            if ($definition === null) {
+                continue;
+            }
+            $payload = $shopItemService->buildClientItemPayload($definition, $player->getUser(), $planet);
+            $timeLeft = $activeItem->expires_at !== null ? max(0, $activeItem->expires_at - $now) : null;
+            $activeBuffs[] = [
+                'id' => $activeItem->id,
+                'ref' => $activeItem->item_ref,
+                'rarity' => $payload['rarity'],
+                'image_url' => $payload['imageUrl'],
+                'tooltip' => $payload['toolTip'],
+                'time_left' => $timeLeft,
+                'total_duration' => $activeItem->duration ?? $timeLeft ?? 0,
+            ];
+        }
+
         return view('ingame.overview.index')->with([
             'header_filename' => $planet->isMoon() ? 'moon/' . $planet->getPlanetImageType() : $planet->getPlanetBiomeType(),
             'planet_name' => $planet->getPlanetName(),
@@ -138,6 +160,7 @@ class OverviewController extends OGameController
             'planet_move_target' => $planetMoveTarget,
             'planet_move_blockers' => $planetMoveBlockers,
             'planet_move_cooldown' => $planetMoveCooldown,
+            'active_buffs' => $activeBuffs,
         ]);
     }
 }

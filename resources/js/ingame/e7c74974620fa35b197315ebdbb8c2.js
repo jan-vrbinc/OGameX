@@ -19173,6 +19173,10 @@ function initBuffBar() {
   });
   slider.removeClass('hidden');
   $(window).unbind("hashchange.openBuffBar").bind("hashchange.openBuffBar", function (hash) {
+    if (window.inventoryObj && window.inventoryObj.inShop) {
+      return;
+    }
+
     var url = $.deparam.fragment(hash.fragment);
 
     if (typeof url['item'] != 'undefined') {
@@ -19198,7 +19202,9 @@ function initBuffBar() {
         } else {
           $("#buffBar a[ref='" + url['item'] + "']").addClass('active');
           $activateItem.addClass('active');
-          gfSlider.slideIn(getElementByIdWithCache("detail"), itemUuid);
+          if (typeof gfSlider !== 'undefined' && gfSlider) {
+            gfSlider.slideIn(getElementByIdWithCache("detail"), itemUuid);
+          }
         }
       } else {
         if ($('#activeBuffDetails .detail_button').filter(':first').length === 0) {
@@ -19212,6 +19218,10 @@ function initBuffBar() {
     }
   });
   $(document).undelegate('#buffBar a', 'click.openDetails').delegate('#buffBar a', 'click.openDetails', function () {
+    if (!$("#activeBuffDetails:visible").length) {
+      return;
+    }
+
     if ($(this).hasClass('active')) {
       $.bbq.pushState({
         'item': ''
@@ -19223,6 +19233,10 @@ function initBuffBar() {
     }
   });
   $('#buffBar').unbind('click.openDetails').bind('click.openDetails', function (event) {
+    if (!getElementByIdWithCache("detail") && !$("#activeBuffDetails:visible").length) {
+      return;
+    }
+
     if (!$(event.target).is('#buffBar .activate_item') && !$(event.target).is('.arrow a')) {
       $('#buffBar .activate_item').click();
     }
@@ -27029,16 +27043,24 @@ inventoryObj = {
 
       var birthdayDiv = '';
 
-      if ($.inArray(birthdayCategory, item.category) != -1) {
+      if (typeof birthdayCategory !== 'undefined' && birthdayCategory !== null && $.inArray(birthdayCategory, item.category) != -1) {
         birthdayDiv = '<div class="event_active_hint"></div>';
       }
 
-      $lastSlide.append('<div class="item_img r_' + item.rarity + '" style="background-image: url(/cdn/img/item-images/' + imageName + ');">' + '<div class="item_img_box">' + birthdayDiv + '<div class="activation ' + activationClass + isActiveClass + '"></div>' + '<a href="javascript:void(0);" tabindex="1" title="' + itemTitle + '" class="detail_button ' + titleClass + ' ' + doSlideIn + '" ref="' + item.ref + '">' + saleBadge + '<span class="ecke"><span class="level ' + amountClass + '">' + amount + '</span></span></a></div>' + remainingTime + pusher + '</div>');
+      var imageBgUrl = item.imageUrl ? item.imageUrl : '/img/icons/items/' + imageName;
+      var escapedItemTitle = String(itemTitle).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      $lastSlide.append('<div class="item_img r_' + item.rarity + '" style="background-image: url(' + imageBgUrl + ');">' + '<div class="item_img_box">' + birthdayDiv + '<div class="activation ' + activationClass + isActiveClass + '"></div>' + '<a href="javascript:void(0);" tabindex="1" title="' + escapedItemTitle + '" class="detail_button ' + titleClass + ' ' + doSlideIn + '" ref="' + item.ref + '">' + saleBadge + '<span class="ecke"><span class="level ' + amountClass + '">' + amount + '</span></span></a></div>' + remainingTime + pusher + '</div>');
     }
 
     $('#' + slider + 'Box').prepend($newSlider); //Fill up empty Item Slots:
 
-    if (i % inventoryObj.itemsPerSlide != 0) {
+    if (i === 0) {
+      var $emptySlide = $('<li class="slide_0" />').appendTo($newSlider);
+
+      for (var e = 0; e < inventoryObj.itemsPerSlide; e++) {
+        $emptySlide.append('<div class="item_img"><div class="empty border5px"></div></div>');
+      }
+    } else if (i % inventoryObj.itemsPerSlide != 0) {
       for (var j = i % inventoryObj.itemsPerSlide; j < inventoryObj.itemsPerSlide; j++) {
         $('#' + slider + ' li:last').append('<div class="item_img"><div class="empty border5px"></div></div>');
       }
@@ -27058,7 +27080,7 @@ inventoryObj = {
       resizeContents: true,
       stopAtEnd: true,
       playRtl: isRTLEnabled,
-      hashTags: true,
+      hashTags: false,
       buildNavigation: buildNavigation,
       // Callback when the plugin finished initializing (for IPad Swipe Event)
       onInitialized: function (e, slider) {
@@ -27164,7 +27186,7 @@ inventoryObj = {
       if (typeof url['item'] != 'undefined' && url['item'] != '') {
         var item = inventoryObj.items_shop[url['item']];
 
-        if (item.category.length > 0) {
+        if (item && item.category && item.category.length > 0) {
           pushArray.category = item.category[item.category.length - 1];
         }
       }
@@ -27191,9 +27213,15 @@ inventoryObj = {
       this.updateCategoryAmount();
     }
 
-    if (typeof url["category"] == 'undefined') {
+    var defaultCategory = $(".categoryFilter li:visible:first a").attr('rel') || $(".categoryFilter a:first").attr('rel');
+
+    if ((changePage && url['page'] == 'inventory' && defaultCategory && url['category'] != defaultCategory) || typeof url["category"] == 'undefined' || $(".categoryFilter a[rel='" + url["category"] + "']").closest('li').is(':hidden')) {
+      if (changePage) {
+        this.currentCategory = null;
+      }
+
       $.bbq.pushState({
-        "category": $(".categoryFilter a:first").attr('rel')
+        "category": defaultCategory
       });
       return;
     } else {
@@ -27202,8 +27230,11 @@ inventoryObj = {
       }
     }
 
-    if (typeof url["item"] == 'undefined' || url['item'] == '' && this.currentItem != null) {
-      $('#itemDetails a.close_details').click();
+    if (typeof url["item"] == 'undefined' || url['item'] == '') {
+      if (this.currentItem != null) {
+        $('#itemDetails a.close_details').click();
+      }
+
       $(".planetlink, .moonlink").fragment({
         "item": ""
       });
@@ -27226,7 +27257,11 @@ inventoryObj = {
     var thisObj = this;
     var referrerPage = $.deparam.querystring().page;
     $(document).undelegate('#itemDetails .close_details', 'click').delegate('#itemDetails .close_details', 'click', function () {
-      gfSlider.hide(getElementByIdWithCache("itemDetails"));
+      thisObj.currentItem = null;
+      gfSlider.hide(getElementByIdWithCache("detail"));
+      $.bbq.pushState({
+        'item': ''
+      });
     }).undelegate('#itemDetails a.item.build-it', 'click').delegate('#itemDetails a.item.build-it', 'click', function () {
       $.ajax({
         url: $(this).attr('rel'),
@@ -27390,9 +27425,11 @@ inventoryObj = {
     $(".detail_button[ref='" + uuid + "'] span.amount, " + "#itemDetails[data-uuid='" + uuid + "'] span.amount").html(tsdpkt(itemData.amount));
 
     if (typeof inventoryObj.items_inventory != "undefined") {
-      if (inventoryObj.items_inventory.length == 0) {
+      if (Array.isArray(inventoryObj.items_inventory) && inventoryObj.items_inventory.length == 0) {
         inventoryObj.items_inventory = {};
-      } else if (itemData.amount <= 0) {
+      }
+
+      if (itemData.amount <= 0) {
         delete inventoryObj.items_inventory[uuid];
       } else {
         inventoryObj.items_inventory[uuid] = itemData;
@@ -27649,7 +27686,8 @@ function GFSlider(obj) {
   thisObj.inAction = false;
   thisObj.isOpen = false;
   thisObj.lastObj = false;
-  thisObj.currHeight = obj.offsetHeight;
+  thisObj.timer = null;
+  thisObj.currHeight = obj.offsetHeight || parseInt($(obj).css('height'), 10) || 258;
   thisObj.opacity = 1; // extra funktionalitaet
 
   thisObj.header = document.getElementById('header_text');
@@ -27657,6 +27695,10 @@ function GFSlider(obj) {
   thisObj.areaMap = document.getElementById('transImg');
 
   this.slideIn = function (obj, thisTid, reload) {
+    if (!thisTid) {
+      return;
+    }
+
     if (!thisObj.inAction) {
       thisObj.slideInObj = obj;
 
@@ -27700,13 +27742,17 @@ function GFSlider(obj) {
     if (height < thisObj.currHeight) {
       obj.style.height = height + 'px';
       obj.style.marginTop = thisObj.currHeight - 1 - height + 'px';
-      window.setTimeout(thisObj.slideInStep, thisObj.intervalTime);
+      if (thisObj.timer) {
+        window.clearTimeout(thisObj.timer);
+      }
+      thisObj.timer = window.setTimeout(thisObj.slideInStep, thisObj.intervalTime);
       thisObj.opacity = Math.max(thisObj.opacity - 0.1, 0);
       thisObj.header.style.opacity = thisObj.opacity; //header.style.filter='alpha(opacity='+(this.opacity*100)+')';
 
       thisObj.header.style.filter = 'Alpha(opacity=' + 0.5 * 100 + ')';
     } else {
       // Ajax Call
+      thisObj.timer = null;
       obj.style.height = thisObj.currHeight + 'px';
       obj.style.marginTop = '0px';
       thisObj.inAction = false;
@@ -27729,10 +27775,14 @@ function GFSlider(obj) {
     if (height < thisObj.currHeight) {
       obj.style.height = thisObj.currHeight - 1 - height + 'px';
       obj.style.marginTop = height + 'px';
-      window.setTimeout(thisObj.slideOutStep, thisObj.intervalTime);
+      if (thisObj.timer) {
+        window.clearTimeout(thisObj.timer);
+      }
+      thisObj.timer = window.setTimeout(thisObj.slideOutStep, thisObj.intervalTime);
       thisObj.opacity = Math.max(thisObj.opacity + 0.1, 0);
       thisObj.header.style.opacity = thisObj.opacity;
     } else {
+      thisObj.timer = null;
       obj.style.height = thisObj.currHeight + 'px';
       obj.style.marginTop = '0px';
       thisObj.opacity = 1;
@@ -27759,6 +27809,11 @@ function GFSlider(obj) {
   };
 
   this.hide = function (obj) {
+    if (thisObj.timer) {
+      window.clearTimeout(thisObj.timer);
+      thisObj.timer = null;
+    }
+
     $(".slideIn").removeClass("active");
     thisObj.slideOutObj = obj;
     thisObj.opacity = 1;

@@ -10,6 +10,7 @@ use OGame\Services\{
     CharacterClassService,
     PlanetService,
     PlayerService,
+    ShopItemService,
 };
 
 class GameObjectProduction
@@ -541,8 +542,40 @@ class GameObjectProduction
      */
     private function calculateItems(ProductionIndex $productionIndex): void
     {
-        // TODO: when items are added into the game
-        //   - do items affect officer bonuses? or any other bonuses?
+        $boosters = app(ShopItemService::class)->getActiveResourceBoosterPercents($this->planetService);
+
+        if ($boosters['metal'] > 0 && $productionIndex->mine->metal->get() > 0) {
+            $productionIndex->items->metal->set(
+                floor(
+                    ($productionIndex->mine->metal->get() + $productionIndex->planet_slot->metal->get())
+                    * ($boosters['metal'] / 100)
+                )
+            );
+        }
+
+        if ($boosters['crystal'] > 0 && $productionIndex->mine->crystal->get() > 0) {
+            $productionIndex->items->crystal->set(
+                floor(
+                    ($productionIndex->mine->crystal->get() + $productionIndex->planet_slot->crystal->get())
+                    * ($boosters['crystal'] / 100)
+                )
+            );
+        }
+
+        if ($boosters['deuterium'] > 0 && $productionIndex->mine->deuterium->get() > 0) {
+            $productionIndex->items->deuterium->set(
+                floor(
+                    ($productionIndex->mine->deuterium->get() + $productionIndex->planet_slot->deuterium->get())
+                    * ($boosters['deuterium'] / 100)
+                )
+            );
+        }
+
+        if ($boosters['energy'] > 0 && $productionIndex->mine->energy->get() > 0) {
+            $productionIndex->items->energy->set(
+                floor($productionIndex->mine->energy->get() * ($boosters['energy'] / 100))
+            );
+        }
     }
 
     /**

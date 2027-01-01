@@ -478,4 +478,114 @@ After a battle, there is up to a 70 % chance that failed defensive facilities ca
         'title'       => 'NEWTRON',
         'description' => 'Reduces research time for all research that is currently in progress by <b>:duration</b>.',
     ],
+
+    'complete_resource_pack' => [
+        'title'       => 'Complete Resource Package',
+        'description' => 'You receive a complete daily production of all resources from all your planets.',
+    ],
+
+    'metal_pack' => [
+        'title'       => 'Metal Package',
+        'description' => 'On activation you receive a daily production of metal from all your planets.',
+    ],
+
+    'crystal_pack' => [
+        'title'       => 'Crystal Package',
+        'description' => 'On activation you receive a daily production of crystal from all your planets.',
+    ],
+
+    'deuterium_pack' => [
+        'title'       => 'Deuterium Package',
+        'description' => 'On activation you receive a daily production of deuterium from all your planets.',
+    ],
+
+    'metal_booster' => [
+        'title'       => 'Metal Booster',
+        'description' => '+<b>:percent</b> Metal Mine extraction on one planet.',
+    ],
+
+    'crystal_booster' => [
+        'title'       => 'Crystal Booster',
+        'description' => '+<b>:percent</b> Crystal Mine production on one planet.',
+    ],
+
+    'deuterium_booster' => [
+        'title'       => 'Deuterium Booster',
+        'description' => '+<b>:percent</b> Deuterium Synthesizer harvest on one planet.',
+    ],
+
+    'energy_booster' => [
+        'title'       => 'Energy Booster',
+        'description' => '+<b>:percent</b> higher energy production on one planet.',
+    ],
+
+    'planet_fields' => [
+        'title'       => 'Planet Fields',
+        'description' => '+<b>:amount</b> additional fields on a planet.',
+    ],
+
+    'lunar_fields' => [
+        'title'       => 'Lunar Fields',
+        'description' => '+<b>:amount</b> additional fields on a moon.',
+    ],
+
+    'fleet_slots' => [
+        'title'       => 'Fleet Slots',
+        'description' => '+<b>:amount</b> additional fleet slots.',
+    ],
+
+    'expedition_slots' => [
+        'title'       => 'Expedition Slots',
+        'description' => '+<b>:amount</b> additional expedition slots.',
+    ],
+
+    'moons' => [
+        'title'       => 'M.O.O.N.S.',
+        'description' => 'Starts an attack on your planet to create a moon. Feature coming soon.',
+    ],
+
+    'class_general' => [
+        'title'       => 'General',
+        'description' => 'Changes your character class to General.',
+    ],
+
+    'class_discoverer' => [
+        'title'       => 'Discoverer',
+        'description' => 'Changes your character class to Discoverer.',
+    ],
+
+    'class_collector' => [
+        'title'       => 'Collector',
+        'description' => 'Changes your character class to Collector.',
+    ],
+
+    'alliance_class_researchers' => [
+        'title'       => 'Researchers (Alliance)',
+        'description' => 'Changes your alliance class to Researchers. Feature coming soon.',
+    ],
+
+    'alliance_class_traders' => [
+        'title'       => 'Traders (Alliance)',
+        'description' => 'Changes your alliance class to Traders. Feature coming soon.',
+    ],
+
+    'alliance_class_warriors' => [
+        'title'       => 'Warriors (Alliance)',
+        'description' => 'Changes your alliance class to Warriors. Feature coming soon.',
+    ],
+
+    'buddy_item_metal' => [
+        'title'       => 'Buddy Metal Booster',
+        'description' => 'Buddy Points reward item. Feature coming soon.',
+    ],
+
+    'buddy_item_crystal' => [
+        'title'       => 'Buddy Crystal Booster',
+        'description' => 'Buddy Points reward item. Feature coming soon.',
+    ],
+
+    'buddy_item_deuterium' => [
+        'title'       => 'Buddy Deuterium Booster',
+        'description' => 'Buddy Points reward item. Feature coming soon.',
+    ],
 ];

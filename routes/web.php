@@ -222,6 +222,11 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
 
     Route::get('/premium', [PremiumController::class, 'index'])->name('premium.index');
     Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+    Route::get('/shop/detail', [ShopController::class, 'detail'])->name('shop.detail');
+    Route::post('/shop/buy/{ref}', [ShopController::class, 'buy'])->name('shop.buy');
+    Route::post('/shop/activate/{ref}', [ShopController::class, 'activate'])->name('shop.activate');
+    Route::post('/shop/buy-and-activate/{ref}', [ShopController::class, 'buyAndActivate'])->name('shop.buyAndActivate');
+    Route::get('/ajax/fetch-resources', [ShopController::class, 'fetchResources'])->name('resources.fetch');
 
     // Character Class
     Route::get('/characterclass', [CharacterClassController::class, 'index'])->name('characterclass.index');

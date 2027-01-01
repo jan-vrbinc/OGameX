@@ -136,12 +136,13 @@ class CharacterClassService
      *
      * @param User $user
      * @param CharacterClass $newClass
+     * @param bool $chargeDarkMatter Whether to debit the Dark Matter class change cost
      * @return void
      * @throws Exception
      */
-    public function selectClass(User $user, CharacterClass $newClass): void
+    public function selectClass(User $user, CharacterClass $newClass, bool $chargeDarkMatter = true): void
     {
-        $cost = $this->getChangeCost($user);
+        $cost = $chargeDarkMatter ? $this->getChangeCost($user) : 0;
 
         // Check if user can afford the change
         if ($cost > 0 && !$this->darkMatterService->canAfford($user, $cost)) {

@@ -22,6 +22,7 @@
     var onLeaveCallbacks = [];
     var wreckFieldTimerId = null;
     var currentPlanetId = 0;
+    var currentPathSearch = window.location.pathname + window.location.search;
 
     function isEnabled() {
         return Boolean(
@@ -190,9 +191,18 @@
         }
         onLeaveCallbacks.length = 0;
 
-        $(document).off('.technologyDetails .spaceDock .galaxy .requestsReady .standardFleet');
+        $(document).off('.technologyDetails .spaceDock .galaxy .requestsReady .standardFleet .shop .updateItemDetails .activateItem .changeHash .openDetails');
+        $(window).off('.shop .openBuffBar');
         $(document.documentElement).off('.galaxy');
         $('body').off('.messagesInit');
+
+        if (window.inventoryObj) {
+            window.inventoryObj.currentPage = null;
+            window.inventoryObj.currentCategory = null;
+            window.inventoryObj.currentItem = null;
+            window.inventoryObj.currentItems = null;
+            window.inventoryObj.inShop = false;
+        }
 
         clearPageTimers();
         resetPageGlobals();
@@ -490,6 +500,9 @@
         var preserveScroll = Boolean(opts.preserveScroll);
         var parsed = parseSameOriginUrl(fallbackUrl || window.location.href);
         var targetUrl = (data && data.url) || (parsed ? parsed.href : window.location.href);
+        if (parsed && parsed.hash && targetUrl.indexOf('#') === -1) {
+            targetUrl += parsed.hash;
+        }
 
         if (!data || typeof data.html !== 'string' || !data.chrome) {
             window.location.assign(targetUrl);
@@ -504,6 +517,10 @@
             }
             if (push) {
                 window.history.pushState({ ogamexPartial: true }, '', targetUrl);
+            }
+            var targetParsed = parseSameOriginUrl(targetUrl);
+            if (targetParsed) {
+                currentPathSearch = targetParsed.pathname + targetParsed.search;
             }
             swapContent(data.html);
             reinitContentWidgets();
@@ -621,6 +638,11 @@
             return false;
         }
 
+        var parsed = parseSameOriginUrl(anchor.href);
+        if (parsed && parsed.hash && parsed.pathname === window.location.pathname && parsed.search === window.location.search) {
+            return false;
+        }
+
         return canHandle(anchor.href);
     }
 
@@ -641,6 +663,11 @@
         if (!isEnabled()) {
             return;
         }
+        var nextPathSearch = window.location.pathname + window.location.search;
+        if (nextPathSearch === currentPathSearch) {
+            return;
+        }
+        currentPathSearch = nextPathSearch;
         if (canHandle(window.location.href)) {
             navigate(window.location.href, { push: false });
         } else {
