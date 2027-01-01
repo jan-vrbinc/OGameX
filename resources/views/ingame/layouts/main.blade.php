@@ -366,32 +366,6 @@
                         {{ __('t_ingame.layout.no_fleet_movement') }}
                     </div>
                 </div>
-            @php
-                    // Check for wreck fields on current player's planets
-                    $playerWreckFields = [];
-                    $playerWreckFieldsByPlanetId = [];
-
-                    foreach ($currentPlayer->planets->allPlanets() as $planet) {
-                        $wreckFieldService = new \OGame\Services\WreckFieldService($currentPlayer, app(\OGame\Services\SettingsService::class));
-                        // Load only active or blocked wreck fields (skip repairing ones)
-                        $wreckFieldLoaded = $wreckFieldService->loadActiveOrBlockedForCoordinates($planet->getPlanetCoordinates());
-
-                        if ($wreckFieldLoaded) {
-                            $wreckField = $wreckFieldService->getWreckField();
-                            if ($wreckField && $wreckField->getTotalShips() > 0) {
-                                // Check if THIS planet (where the wreck field is) has a Space Dock
-                                $hasSpaceDock = $planet->getObjectLevel('space_dock') > 0;
-
-                                $playerWreckFields[] = [
-                                    'planet' => $planet,
-                                    'wreckField' => $wreckField,
-                                    'hasSpaceDock' => $hasSpaceDock
-                                ];
-                                $playerWreckFieldsByPlanetId[$planet->getPlanetId()] = $wreckField;
-                            }
-                        }
-                    }
-                @endphp
 
                 <div id="attack_alert" class="@if ($underAttack) soon @elseif (!empty($playerWreckFields) && !$underAttack) wreckField @else noAttack @endif"
                      @if ($underAttack) title="{{ __('t_ingame.layout.under_attack') }}" @endif>

@@ -10,13 +10,18 @@ use Illuminate\Support\Facades\Date;
 use OGame\Facades\AppUtil;
 use OGame\Models\Alliance;
 use OGame\Models\AllianceMember;
+use OGame\Models\BuddyRequest;
+use OGame\Models\User;
+use OGame\Models\WreckField;
 use OGame\Services\BuddyService;
 use OGame\Services\ChatService;
 use OGame\Services\FleetMissionService;
 use OGame\Services\HighscoreService;
 use OGame\Services\MessageService;
+use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
+use OGame\Services\WreckFieldService;
 
 /**
  * Class IngameMainComposer
@@ -120,6 +125,7 @@ class IngameMainComposer
         $isImpersonating = $impersonateManager->isImpersonating();
         $attackBlockUntil = $this->settingsService->attackBlockUntil();
         $attackBlockActive = $this->settingsService->attackBlockActive();
+        [$playerWreckFields, $playerWreckFieldsByPlanetId] = $this->getPlayerWreckFields();
 
         $view->with([
             'underAttack' => $this->fleetMissionService->currentPlayerUnderAttack(),
@@ -127,6 +133,8 @@ class IngameMainComposer
             'buddyRequestCount' => $this->buddyService->getUnreadRequestsCount((int) auth()->id()),
             'onlineBuddiesCount' => $this->getOnlineContactsCount(),
             'unreadChatCount' => $this->chatService->getTotalUnreadMessageCount((int) auth()->id()),
+            'playerWreckFields' => $playerWreckFields,
+            'playerWreckFieldsByPlanetId' => $playerWreckFieldsByPlanetId,
             'resources' => $resources,
             'currentPlayer' => $this->player,
             'currentPlanet' => $this->player->planets->current(),
@@ -148,35 +156,87 @@ class IngameMainComposer
     }
 
     /**
-     * Get the total number of online contacts (buddies + alliance members).
+     * Load active or blocked wreck fields for all of the current player's planets in one query.
+     *
+     * @return array{0: array<int, array{planet: PlanetService, wreckField: WreckField, hasSpaceDock: bool}>, 1: array<int, WreckField>}
+     */
+    private function getPlayerWreckFields(): array
+    {
+        $allPlanets = $this->player->planets->allPlanets();
+        $coordinates = [];
+        foreach ($allPlanets as $planet) {
+            $coordinates[] = $planet->getPlanetCoordinates();
+        }
+
+        $wreckFieldsByCoord = WreckFieldService::getActiveOrBlockedForCoordinatesList($coordinates);
+
+        $playerWreckFields = [];
+        $playerWreckFieldsByPlanetId = [];
+
+        foreach ($allPlanets as $planet) {
+            $coord = $planet->getPlanetCoordinates();
+            $key = $coord->galaxy . ':' . $coord->system . ':' . $coord->position;
+            $wreckField = $wreckFieldsByCoord[$key] ?? null;
+
+            if ($wreckField !== null && $wreckField->getTotalShips() > 0) {
+                $playerWreckFields[] = [
+                    'planet' => $planet,
+                    'wreckField' => $wreckField,
+                    'hasSpaceDock' => $planet->getObjectLevel('space_dock') > 0,
+                ];
+                $playerWreckFieldsByPlanetId[$planet->getPlanetId()] = $wreckField;
+            }
+        }
+
+        return [$playerWreckFields, $playerWreckFieldsByPlanetId];
+    }
+
+    /**
+     * Get the total number of online contacts (buddies + alliance members) without hydrating User models.
      */
     private function getOnlineContactsCount(): int
     {
         $userId = (int) auth()->id();
+        // Matches User::isOnline(): online when last activity timestamp is non-zero and within 15 minutes.
+        $onlineThreshold = time() - 900;
 
-        // Count online buddies
-        $onlineBuddies = $this->buddyService->getOnlineBuddiesCount($userId);
+        $buddyUserIds = BuddyRequest::where('status', BuddyRequest::STATUS_ACCEPTED)
+            ->where(function ($query) use ($userId) {
+                $query->where('sender_user_id', $userId)
+                    ->orWhere('receiver_user_id', $userId);
+            })
+            ->select(['sender_user_id', 'receiver_user_id'])
+            ->get()
+            ->map(function (BuddyRequest $req) use ($userId): int {
+                return $req->sender_user_id === $userId ? $req->receiver_user_id : $req->sender_user_id;
+            })
+            ->unique()
+            ->values()
+            ->all();
+
+        $onlineBuddies = 0;
+        if ($buddyUserIds !== []) {
+            $onlineBuddies = User::whereIn('id', $buddyUserIds)
+                ->whereNotNull('time')
+                ->whereRaw('CAST(time AS UNSIGNED) > 0 AND CAST(time AS UNSIGNED) >= ?', [$onlineThreshold])
+                ->count();
+        }
 
         // Count online alliance members (excluding self and buddies)
         $onlineAllianceMembers = 0;
         $user = $this->player->getUser();
-        if ($user->alliance_id && $user->alliance) {
-            /** @var Alliance $alliance */
-            $alliance = $user->alliance;
-            $buddyUserIds = $this->buddyService->getBuddies($userId)->map(function ($req) use ($userId) {
-                return $req->sender_user_id === $userId ? $req->receiver_user_id : $req->sender_user_id;
-            })->toArray();
+        if ($user->alliance_id) {
+            $query = AllianceMember::where('alliance_members.alliance_id', $user->alliance_id)
+                ->join('users', 'alliance_members.user_id', '=', 'users.id')
+                ->where('alliance_members.user_id', '!=', $userId)
+                ->whereNotNull('users.time')
+                ->whereRaw('CAST(users.time AS UNSIGNED) > 0 AND CAST(users.time AS UNSIGNED) >= ?', [$onlineThreshold]);
 
-            $onlineAllianceMembers = $alliance->members()
-                ->where('user_id', '!=', $userId)
-                ->whereNotIn('user_id', $buddyUserIds)
-                ->with('user')
-                ->get()
-                ->filter(function ($member) {
-                    /** @var AllianceMember $member */
-                    return $member->user && $member->user->isOnline();
-                })
-                ->count();
+            if ($buddyUserIds !== []) {
+                $query->whereNotIn('alliance_members.user_id', $buddyUserIds);
+            }
+
+            $onlineAllianceMembers = $query->count();
         }
 
         return $onlineBuddies + $onlineAllianceMembers;

@@ -50,11 +50,19 @@ class GlobalGame
                 $player->setCurrentPlanetId((int)$request->query('cp'));
             }
 
+            // Check if any research is due before player->update() marks it processed, so the current
+            // planet refreshes production stats even when time_last_update already equals the current second.
+            $researchWasDue = !$player->isInVacationMode()
+                && resolve(ResearchQueueService::class)->retrieveFinishedForUser($player)->isNotEmpty();
+
             // Update player.
             $player->update();
 
-            // Update current planet of player.
-            $player->planets->current()->update();
+            // Update current planet of player when elapsed time, queues, or completed research require it.
+            $currentPlanet = $player->planets->current();
+            if ($researchWasDue || $currentPlanet->needsUpdate()) {
+                $currentPlanet->update();
+            }
 
             // Update all fleet missions of player that are associated with any of the player's planets.
             $player->updateFleetMissions();

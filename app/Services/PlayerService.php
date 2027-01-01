@@ -721,18 +721,28 @@ class PlayerService
      */
     public function updateFleetMissions(): void
     {
-        DB::transaction(function () {
+        $planetIds = $this->planets->allIds();
+        if ($planetIds === []) {
+            return;
+        }
+
+        // Fast path: avoid opening a transaction and locking every player planet when no mission is due.
+        $fleetMissionService = resolve(FleetMissionService::class, ['player' => $this]);
+        if ($fleetMissionService->getArrivedMissionsByPlanetIds($planetIds)->isEmpty()) {
+            return;
+        }
+
+        DB::transaction(function () use ($planetIds, $fleetMissionService) {
             // Attempt to acquire a lock on the row for this planet. This is to prevent
             // race conditions when multiple requests are updating the fleet missions for the
             // same planet and potentially doing double insertions or overwriting each other's changes.
-            $planetIds = $this->planets->allIds();
             $planetMissionUpdateLock = Planet::whereIn('id', $planetIds)
                 ->lockForUpdate()
                 ->get();
 
             if ($planetMissionUpdateLock->count() === count($planetIds)) {
                 try {
-                    $fleetMissionService = resolve(FleetMissionService::class, ['player' => $this]);
+                    // Re-query inside the lock so concurrent requests do not process the same mission twice.
                     $missions = $fleetMissionService->getArrivedMissionsByPlanetIds($planetIds);
 
                     foreach ($missions as $mission) {

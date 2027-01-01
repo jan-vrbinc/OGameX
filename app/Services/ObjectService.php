@@ -33,14 +33,188 @@ use RuntimeException;
 class ObjectService
 {
     /**
+     * Per-locale cached game object definitions and lookup maps.
+     *
+     * @var array<string, array{
+     *     buildings: array<BuildingObject>,
+     *     stations: array<StationObject>,
+     *     research: array<ResearchObject>,
+     *     military_ships: array<ShipObject>,
+     *     civil_ships: array<ShipObject>,
+     *     defense: array<DefenseObject>,
+     *     ships: array<ShipObject>,
+     *     units: array<UnitObject>,
+     *     all: array<GameObject>,
+     *     by_id: array<int, GameObject>,
+     *     by_machine_name: array<string, GameObject>,
+     *     buildings_by_machine_name: array<string, BuildingObject>,
+     *     research_by_id: array<int, ResearchObject>,
+     *     research_by_machine_name: array<string, ResearchObject>,
+     *     ships_by_machine_name: array<string, ShipObject>,
+     *     units_by_id: array<int, UnitObject>,
+     *     units_by_machine_name: array<string, UnitObject>,
+     *     with_production: array<GameObject>,
+     *     with_production_by_machine_name: array<string, GameObject>,
+     *     buildings_with_storage: array<BuildingObject>,
+     * }>
+     */
+    private static array $cache = [];
+
+    /**
+     * Build (once per locale) and return the cached game object registry and lookup maps.
+     *
+     * @return array{
+     *     buildings: array<BuildingObject>,
+     *     stations: array<StationObject>,
+     *     research: array<ResearchObject>,
+     *     military_ships: array<ShipObject>,
+     *     civil_ships: array<ShipObject>,
+     *     defense: array<DefenseObject>,
+     *     ships: array<ShipObject>,
+     *     units: array<UnitObject>,
+     *     all: array<GameObject>,
+     *     by_id: array<int, GameObject>,
+     *     by_machine_name: array<string, GameObject>,
+     *     buildings_by_machine_name: array<string, BuildingObject>,
+     *     research_by_id: array<int, ResearchObject>,
+     *     research_by_machine_name: array<string, ResearchObject>,
+     *     ships_by_machine_name: array<string, ShipObject>,
+     *     units_by_id: array<int, UnitObject>,
+     *     units_by_machine_name: array<string, UnitObject>,
+     *     with_production: array<GameObject>,
+     *     with_production_by_machine_name: array<string, GameObject>,
+     *     buildings_with_storage: array<BuildingObject>,
+     * }
+     */
+    private static function registry(): array
+    {
+        $locale = app()->getLocale();
+        if (isset(self::$cache[$locale])) {
+            return self::$cache[$locale];
+        }
+
+        $buildings = BuildingObjects::get();
+        $stations = StationObjects::get();
+        $research = ResearchObjects::get();
+        $militaryShips = MilitaryShipObjects::get();
+        $civilShips = CivilShipObjects::get();
+        $defense = DefenseObjects::get();
+
+        $ships = [...$militaryShips, ...$civilShips];
+        $units = [...$militaryShips, ...$civilShips, ...$defense];
+        $all = [...$buildings, ...$stations, ...$research, ...$militaryShips, ...$civilShips, ...$defense];
+
+        $byId = [];
+        $byMachineName = [];
+        $withProduction = [];
+        $withProductionByMachineName = [];
+        foreach ($all as $object) {
+            $byId[$object->id] = $object;
+            $byMachineName[$object->machine_name] = $object;
+            if (!empty($object->production)) {
+                $withProduction[] = $object;
+                $withProductionByMachineName[$object->machine_name] = $object;
+            }
+        }
+
+        $buildingsByMachineName = [];
+        $buildingsWithStorage = [];
+        foreach ($buildings as $building) {
+            $buildingsByMachineName[$building->machine_name] = $building;
+            if (!empty($building->storage)) {
+                $buildingsWithStorage[] = $building;
+            }
+        }
+
+        $researchById = [];
+        $researchByMachineName = [];
+        foreach ($research as $item) {
+            $researchById[$item->id] = $item;
+            $researchByMachineName[$item->machine_name] = $item;
+        }
+
+        $shipsByMachineName = [];
+        foreach ($ships as $ship) {
+            $shipsByMachineName[$ship->machine_name] = $ship;
+        }
+
+        $unitsById = [];
+        $unitsByMachineName = [];
+        foreach ($units as $unit) {
+            $unitsById[$unit->id] = $unit;
+            $unitsByMachineName[$unit->machine_name] = $unit;
+        }
+
+        self::$cache[$locale] = [
+            'buildings' => $buildings,
+            'stations' => $stations,
+            'research' => $research,
+            'military_ships' => $militaryShips,
+            'civil_ships' => $civilShips,
+            'defense' => $defense,
+            'ships' => $ships,
+            'units' => $units,
+            'all' => $all,
+            'by_id' => $byId,
+            'by_machine_name' => $byMachineName,
+            'buildings_by_machine_name' => $buildingsByMachineName,
+            'research_by_id' => $researchById,
+            'research_by_machine_name' => $researchByMachineName,
+            'ships_by_machine_name' => $shipsByMachineName,
+            'units_by_id' => $unitsById,
+            'units_by_machine_name' => $unitsByMachineName,
+            'with_production' => $withProduction,
+            'with_production_by_machine_name' => $withProductionByMachineName,
+            'buildings_with_storage' => $buildingsWithStorage,
+        ];
+
+        return self::$cache[$locale];
+    }
+
+    /**
+     * Clone a game object's mutable production calculator so callers cannot leak state into cache.
+     *
+     * @template T of GameObject
+     * @param T $object
+     * @return T
+     */
+    private static function cloneIfMutable(GameObject $object): GameObject
+    {
+        if (!isset($object->production)) {
+            return $object;
+        }
+
+        $clone = clone $object;
+        $clone->production = clone $object->production;
+
+        return $clone;
+    }
+
+    /**
+     * Clone mutable production calculators in a list of game objects.
+     *
+     * @template T of GameObject
+     * @param array<T> $objects
+     * @return array<T>
+     */
+    private static function cloneListIfMutable(array $objects): array
+    {
+        $result = [];
+        foreach ($objects as $key => $object) {
+            $result[$key] = self::cloneIfMutable($object);
+        }
+
+        return $result;
+    }
+
+    /**
      * Get all objects.
      *
      * @return array<GameObject>
      */
     public static function getObjects(): array
     {
-        return [...BuildingObjects::get(), ...StationObjects::get(), ...ResearchObjects::get(),
-                ...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        return self::cloneListIfMutable(self::registry()['all']);
     }
 
     /**
@@ -50,7 +224,7 @@ class ObjectService
      */
     public static function getBuildingObjects(): array
     {
-        return BuildingObjects::get();
+        return self::cloneListIfMutable(self::registry()['buildings']);
     }
 
     /**
@@ -60,7 +234,7 @@ class ObjectService
      */
     public static function getStationObjects(): array
     {
-        return StationObjects::get();
+        return self::registry()['stations'];
     }
 
     /**
@@ -70,7 +244,7 @@ class ObjectService
      */
     public static function getResearchObjects(): array
     {
-        return ResearchObjects::get();
+        return self::registry()['research'];
     }
 
     /**
@@ -80,7 +254,7 @@ class ObjectService
      */
     public static function getUnitObjects(): array
     {
-        return [...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
+        return self::cloneListIfMutable(self::registry()['units']);
     }
 
     /**
@@ -90,7 +264,7 @@ class ObjectService
      */
     public static function getShipObjects(): array
     {
-        return [...MilitaryShipObjects::get(), ...CivilShipObjects::get()];
+        return self::cloneListIfMutable(self::registry()['ships']);
     }
 
     /**
@@ -100,7 +274,7 @@ class ObjectService
      */
     public static function getDefenseObjects(): array
     {
-        return DefenseObjects::get();
+        return self::registry()['defense'];
     }
 
     /**
@@ -110,7 +284,7 @@ class ObjectService
      */
     public static function getMilitaryShipObjects(): array
     {
-        return MilitaryShipObjects::get();
+        return self::registry()['military_ships'];
     }
 
     /**
@@ -120,7 +294,7 @@ class ObjectService
      */
     public static function getCivilShipObjects(): array
     {
-        return CivilShipObjects::get();
+        return self::cloneListIfMutable(self::registry()['civil_ships']);
     }
 
     /**
@@ -131,11 +305,9 @@ class ObjectService
      */
     public static function getBuildingObjectByMachineName(string $machine_name): BuildingObject
     {
-        // Loop through all buildings and return the one with the matching UID
-        foreach (BuildingObjects::get() as $building) {
-            if ($building->machine_name === $machine_name) {
-                return $building;
-            }
+        $registry = self::registry();
+        if (isset($registry['buildings_by_machine_name'][$machine_name])) {
+            return self::cloneIfMutable($registry['buildings_by_machine_name'][$machine_name]);
         }
 
         throw new RuntimeException('Building not found');
@@ -149,12 +321,9 @@ class ObjectService
      */
     public static function getShipObjectByMachineName(string $machine_name): ShipObject
     {
-        $shipObjects = [...MilitaryShipObjects::get(), ...CivilShipObjects::get()];
-        // Loop through all buildings and return the one with the matching UID
-        foreach ($shipObjects as $ship) {
-            if ($ship->machine_name === $machine_name) {
-                return $ship;
-            }
+        $registry = self::registry();
+        if (isset($registry['ships_by_machine_name'][$machine_name])) {
+            return self::cloneIfMutable($registry['ships_by_machine_name'][$machine_name]);
         }
 
         throw new RuntimeException('Ship object not found with machine name: ' . $machine_name);
@@ -168,14 +337,9 @@ class ObjectService
      */
     public static function getObjectById(int $object_id): GameObject
     {
-        $allObjects = [...BuildingObjects::get(), ...StationObjects::get(), ...ResearchObjects::get(),
-                       ...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
-
-        // Loop through all buildings and return the one with the matching UID
-        foreach ($allObjects as $object) {
-            if ($object->id == $object_id) {
-                return $object;
-            }
+        $registry = self::registry();
+        if (isset($registry['by_id'][$object_id])) {
+            return self::cloneIfMutable($registry['by_id'][$object_id]);
         }
 
         throw new RuntimeException('Game object not found with ID: ' . $object_id);
@@ -189,14 +353,9 @@ class ObjectService
      */
     public static function getObjectByMachineName(string $machine_name): GameObject
     {
-        $allObjects = [...BuildingObjects::get(), ...StationObjects::get(), ...ResearchObjects::get(),
-                       ...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
-
-        // Loop through all buildings and return the one with the matching UID
-        foreach ($allObjects as $object) {
-            if ($object->machine_name == $machine_name) {
-                return $object;
-            }
+        $registry = self::registry();
+        if (isset($registry['by_machine_name'][$machine_name])) {
+            return self::cloneIfMutable($registry['by_machine_name'][$machine_name]);
         }
 
         throw new RuntimeException('Game object not found with machine name: ' . $machine_name);
@@ -210,12 +369,9 @@ class ObjectService
      */
     public static function getResearchObjectByMachineName(string $machine_name): ResearchObject
     {
-        // Loop through all buildings and return the one with the matching UID
-        $allObjects = ResearchObjects::get();
-        foreach ($allObjects as $object) {
-            if ($object->machine_name === $machine_name) {
-                return $object;
-            }
+        $registry = self::registry();
+        if (isset($registry['research_by_machine_name'][$machine_name])) {
+            return $registry['research_by_machine_name'][$machine_name];
         }
 
         throw new RuntimeException('Research object not found with machine name: ' . $machine_name);
@@ -229,12 +385,9 @@ class ObjectService
      */
     public static function getResearchObjectById(int $object_id): ResearchObject
     {
-        // Loop through all buildings and return the one with the matching UID
-        $allObjects = ResearchObjects::get();
-        foreach ($allObjects as $object) {
-            if ($object->id === $object_id) {
-                return $object;
-            }
+        $registry = self::registry();
+        if (isset($registry['research_by_id'][$object_id])) {
+            return $registry['research_by_id'][$object_id];
         }
 
         throw new RuntimeException('Unit object not found with object ID: ' . $object_id);
@@ -248,11 +401,9 @@ class ObjectService
      */
     public static function getUnitObjectById(int $object_id): UnitObject
     {
-        $allObjects = [...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
-        foreach ($allObjects as $object) {
-            if ($object->id === $object_id) {
-                return $object;
-            }
+        $registry = self::registry();
+        if (isset($registry['units_by_id'][$object_id])) {
+            return self::cloneIfMutable($registry['units_by_id'][$object_id]);
         }
 
         throw new RuntimeException('Unit object not found with object ID: ' . $object_id);
@@ -266,13 +417,9 @@ class ObjectService
      */
     public static function getUnitObjectByMachineName(string $machine_name): UnitObject
     {
-        $allObjects = [...MilitaryShipObjects::get(), ...CivilShipObjects::get(), ...DefenseObjects::get()];
-
-        // Loop through all buildings and return the one with the matching UID
-        foreach ($allObjects as $object) {
-            if ($object->machine_name === $machine_name) {
-                return $object;
-            }
+        $registry = self::registry();
+        if (isset($registry['units_by_machine_name'][$machine_name])) {
+            return self::cloneIfMutable($registry['units_by_machine_name'][$machine_name]);
         }
 
         throw new RuntimeException('Unit object not found with machine name: ' . $machine_name);
@@ -285,15 +432,7 @@ class ObjectService
      */
     public static function getGameObjectsWithProduction(): array
     {
-        $return = array();
-
-        foreach (self::getObjects() as $value) {
-            if (!empty(($value->production))) {
-                $return[] = $value;
-            }
-        }
-
-        return $return;
+        return self::cloneListIfMutable(self::registry()['with_production']);
     }
 
     /**
@@ -304,10 +443,9 @@ class ObjectService
      */
     public static function getGameObjectsWithProductionByMachineName(string $machine_name): GameObject
     {
-        foreach (self::getObjects() as $object) {
-            if ($object->machine_name === $machine_name && !empty(($object->production))) {
-                return $object;
-            }
+        $registry = self::registry();
+        if (isset($registry['with_production_by_machine_name'][$machine_name])) {
+            return self::cloneIfMutable($registry['with_production_by_machine_name'][$machine_name]);
         }
 
         throw new RuntimeException('Game object not found with production value for machine name: ' . $machine_name);
@@ -320,15 +458,7 @@ class ObjectService
      */
     public static function getBuildingObjectsWithStorage(): array
     {
-        $return = array();
-
-        foreach (BuildingObjects::get() as $value) {
-            if (!empty(($value->storage))) {
-                $return[] = $value;
-            }
-        }
-
-        return $return;
+        return self::registry()['buildings_with_storage'];
     }
 
     /**

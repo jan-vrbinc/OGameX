@@ -138,6 +138,50 @@ class WreckFieldService
     }
 
     /**
+     * Load active or blocked wreck fields for multiple coordinates in a single query.
+     * Prefers active over blocked for each coordinate and skips repairing wreck fields.
+     *
+     * @param array<int, Coordinate> $coordinates
+     * @return array<string, WreckField> Map keyed by "{galaxy}:{system}:{position}".
+     */
+    public static function getActiveOrBlockedForCoordinatesList(array $coordinates): array
+    {
+        if ($coordinates === []) {
+            return [];
+        }
+
+        $uniqueCoordinates = [];
+        foreach ($coordinates as $coordinate) {
+            $key = $coordinate->galaxy . ':' . $coordinate->system . ':' . $coordinate->position;
+            $uniqueCoordinates[$key] = $coordinate;
+        }
+
+        $wreckFields = WreckField::where(function ($query) use ($uniqueCoordinates) {
+            foreach ($uniqueCoordinates as $coordinate) {
+                $query->orWhere(function ($coordQuery) use ($coordinate) {
+                    $coordQuery->where('galaxy', $coordinate->galaxy)
+                        ->where('system', $coordinate->system)
+                        ->where('planet', $coordinate->position);
+                });
+            }
+        })
+            ->whereIn('status', ['active', 'blocked'])
+            ->orderByRaw("FIELD(status, 'active', 'blocked')")
+            ->get();
+
+        $byCoordinate = [];
+        foreach ($wreckFields as $wreckField) {
+            $key = $wreckField->galaxy . ':' . $wreckField->system . ':' . $wreckField->planet;
+            // Results are ordered with 'active' before 'blocked', so keep the first match per coordinate.
+            if (!isset($byCoordinate[$key])) {
+                $byCoordinate[$key] = $wreckField;
+            }
+        }
+
+        return $byCoordinate;
+    }
+
+    /**
      * Get the coordinates of the wreck field.
      */
     public function getCoordinates(): Coordinate

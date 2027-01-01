@@ -1312,6 +1312,32 @@ class PlanetService
     }
 
     /**
+     * Check whether the planet needs a locked update tick on the current request.
+     * Checks time_last_update first to avoid extra queue queries when resources have elapsed.
+     */
+    public function needsUpdate(): bool
+    {
+        if ($this->planet->time_last_update < (int) Date::now()->timestamp) {
+            return true;
+        }
+
+        if (!$this->isDestroyed() && $this->metalStorage()->get() <= 0) {
+            return true;
+        }
+
+        $player = $this->getPlayer();
+        if ($player !== null && $player->isInVacationMode()) {
+            return false;
+        }
+
+        if (resolve(BuildingQueueService::class)->retrieveFinished($this->getPlanetId())->isNotEmpty()) {
+            return true;
+        }
+
+        return resolve(UnitQueueService::class)->retrieveBuilding($this->getPlanetId())->isNotEmpty();
+    }
+
+    /**
      * Update this planet's resources, buildings, shipyard, defenses and research.
      * This should happen on every users page load and every time the planet is touched.
      *
