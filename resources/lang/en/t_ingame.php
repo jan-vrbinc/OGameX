@@ -1203,7 +1203,7 @@ return [
         'menu_fleet'                => 'Fleet',
         'menu_galaxy'               => 'Galaxy',
         'menu_alliance'             => 'Alliance',
-        'menu_officers'             => 'Recruit Officers',
+        'menu_officers'             => 'Officers',
         'menu_shop'                 => 'Shop',
         'menu_directives'           => 'Directives',
 
