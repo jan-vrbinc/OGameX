@@ -15,6 +15,7 @@ use OGame\Models\Enums\PlanetType;
 use OGame\Models\FleetMission;
 use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
+use OGame\Services\DirectiveService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use RuntimeException;
@@ -115,6 +116,7 @@ class ColonisationMission extends GameMission
 
         // Create a new planet at the target coordinates.
         $target_planet = $this->planetServiceFactory->createAdditionalPlanetForPlayer($player, $target_coordinates);
+        DirectiveService::recordEvent($player->getId(), 'planet_colonized');
 
         // Send success message
         $this->messageService->sendSystemMessageToPlayer($player, ColonyEstablished::class, [

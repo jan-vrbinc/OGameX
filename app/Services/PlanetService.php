@@ -1760,6 +1760,15 @@ class PlanetService
                 // already marked processed above, so it will not be retried on the next page load.
                 try {
                     $this->setObjectLevel($item->object_id, $item->object_level_target, $save_planet);
+                    if ($is_downgrade) {
+                        $downgradedObject = ObjectService::getObjectById($item->object_id);
+                        if ($downgradedObject->machine_name === 'fusion_plant') {
+                            $owner = $this->getPlayer();
+                            if ($owner !== null) {
+                                DirectiveService::recordEvent($owner->getId(), 'building_demolished_fusion_plant');
+                            }
+                        }
+                    }
                 } catch (RuntimeException $e) {
                     Log::error('Building queue item skipped due to invalid object type.', [
                         'planet_id' => $this->getPlanetId(),
@@ -1866,6 +1875,7 @@ class PlanetService
                     $item->save();
 
                     $this->addUnit($object->machine_name, $remaining, $save_planet);
+                    DirectiveService::recordUnitProduced($player->getId(), $object->machine_name, $remaining);
                 }
                 continue;
             }
@@ -1908,6 +1918,7 @@ class PlanetService
 
                 // Update planet fleet amount
                 $this->addUnit($object->machine_name, $unit_amount, $save_planet);
+                DirectiveService::recordUnitProduced($player->getId(), $object->machine_name, $unit_amount);
             }
         }
     }

@@ -104,6 +104,8 @@ class AllianceService
             $user->alliance_left_at = null;
             $user->save();
 
+            DirectiveService::recordEvent($userId, 'alliance_joined');
+
             DB::commit();
 
             return $alliance;
@@ -287,6 +289,8 @@ class AllianceService
             $applicant->alliance_id = $application->alliance_id;
             $applicant->alliance_left_at = null;
             $applicant->save();
+
+            DirectiveService::recordEvent($application->user_id, 'alliance_joined');
 
             DB::commit();
         } catch (Exception $e) {

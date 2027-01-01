@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use OGame\Enums\CharacterClass;
 use OGame\Services\CharacterClassService;
+use OGame\Services\DirectiveService;
 
 class CharacterClassController extends OGameController
 {
@@ -90,6 +91,7 @@ class CharacterClassController extends OGameController
 
             // Select the class
             $this->characterClassService->selectClass($user, $newClass);
+            DirectiveService::recordEvent($user->id, 'character_class_selected');
 
             // Refresh user to ensure changes are reflected
             $user->refresh();

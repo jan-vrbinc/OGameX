@@ -341,6 +341,24 @@
         if (onlineEl && window.OGameXConfig && window.OGameXConfig.contactsOnlineTemplate) {
             onlineEl.textContent = window.OGameXConfig.contactsOnlineTemplate.replace('__COUNT__', String(badges.online_contacts));
         }
+
+        if (typeof badges.directives_unclaimed_count !== 'undefined') {
+            var directivesHead = document.querySelector('#ipimenucomponent .ipiMenuHead');
+            if (directivesHead) {
+                var directivesCount = Number(badges.directives_unclaimed_count) || 0;
+                var directivesBadge = directivesHead.querySelector('.ipiHintCollect');
+                if (directivesCount > 0) {
+                    if (!directivesBadge) {
+                        directivesBadge = document.createElement('span');
+                        directivesBadge.className = 'ipiHintCollect';
+                        directivesHead.appendChild(directivesBadge);
+                    }
+                    directivesBadge.textContent = String(directivesCount);
+                } else if (directivesBadge) {
+                    directivesBadge.parentNode.removeChild(directivesBadge);
+                }
+            }
+        }
     }
 
     function applyChrome(chrome, path) {

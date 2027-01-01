@@ -394,12 +394,15 @@
 
     <div id="left">
         <div id="ipimenucomponent" class="">
-            <div id="ipiMenuWrapper" class="ipiMenuTrackedAction ipiHintable " title="" data-ipi-hint="ipiMenu">
+            <div id="ipiMenuWrapper" class="ipiMenuTrackedAction" title="">
                 <div id="ipimenucontent"><a
-                            href="#TODO_page=ajax&amp;component=ipioverview&amp;action=overviewLayer&amp;ajax=1"
+                            href="{{ route('directives.overlay') }}"
                             class="overlay textBeefy" data-overlay-title="" id="ipiInnerMenuContentHolder">
                         <div class="ipiMenuHead">
                             {{ __('t_ingame.layout.menu_directives') }}
+                            @if ($directivesUnclaimedCount > 0)
+                                <span class="ipiHintCollect">{{ $directivesUnclaimedCount }}</span>
+                            @endif
                         </div>
 
                         <div class="ipiMenuBody hidden"></div>

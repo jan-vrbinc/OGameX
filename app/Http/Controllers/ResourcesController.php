@@ -15,6 +15,7 @@ use OGame\Models\{
 };
 use OGame\Services\BuildingQueueService;
 use OGame\Services\CharacterClassService;
+use OGame\Services\DirectiveService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
@@ -237,17 +238,30 @@ class ResourcesController extends AbstractBuildingsController
     {
         $this->planet = $player->planets->current();
 
+        $metalMinePercentUpdated = false;
         foreach ($request->input() as $key => $value) {
             if (stristr($key, 'last')) {
                 $object_id = (int)str_replace('last', '', $key);
                 // Update percentage (in increments of 10)
                 $this->planet->setBuildingPercent($object_id, (int)$value);
+                if ($object_id === 1) {
+                    $metalMinePercentUpdated = true;
+                }
             }
         }
 
         // Recalculate and persist production/energy immediately so same-second requests
         // (and GlobalGame's needsUpdate() fast path) never serve stale resource stats.
         $this->planet->updateResourceProductionStats();
+
+        if ($metalMinePercentUpdated) {
+            $newPercent = $this->planet->getBuildingPercent('metal_mine');
+            if ($newPercent === 9) {
+                DirectiveService::recordEvent($player->getId(), 'metal_mine_percent_90');
+            } elseif ($newPercent === 10) {
+                DirectiveService::recordEvent($player->getId(), 'metal_mine_percent_100');
+            }
+        }
 
         if ((bool) config('app.partial_nav_enabled', true) && $request->header('X-OGameX-Partial') === '1') {
             $request->attributes->set('ogamex_partial', true);

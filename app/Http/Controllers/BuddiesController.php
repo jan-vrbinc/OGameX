@@ -13,6 +13,7 @@ use OGame\Models\AllianceMember;
 use OGame\Models\ChatMessage;
 use OGame\Models\User;
 use OGame\Services\BuddyService;
+use OGame\Services\DirectiveService;
 
 class BuddiesController extends OGameController
 {
@@ -183,6 +184,8 @@ class BuddiesController extends OGameController
                 $request->input('receiver_id'),
                 $request->input('message')
             );
+
+            DirectiveService::recordEvent($userId, 'buddy_request_sent');
 
             return response()->json([
                 'success' => true,

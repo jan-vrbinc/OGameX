@@ -13,6 +13,7 @@ use OGame\Http\Controllers\ChangeNickController;
 use OGame\Http\Controllers\CharacterClassController;
 use OGame\Http\Controllers\ChatController;
 use OGame\Http\Controllers\DefenseController;
+use OGame\Http\Controllers\DirectivesController;
 use OGame\Http\Controllers\FacilitiesController;
 use OGame\Http\Controllers\FleetController;
 use OGame\Http\Controllers\FleetEventsController;
@@ -262,6 +263,11 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/buddies/unignore', [BuddiesController::class, 'unignorePlayer'])->name('buddies.unignore');
 
     Route::get('/rewards', [RewardsController::class, 'index'])->name('rewards.index');
+
+    // Directives (IPI)
+    Route::get('/overlay/directives', [DirectivesController::class, 'overlay'])->name('directives.overlay');
+    Route::post('/ajax/directives/collect-task', [DirectivesController::class, 'collectTask'])->name('directives.collect-task');
+    Route::post('/ajax/directives/collect-chapter', [DirectivesController::class, 'collectChapter'])->name('directives.collect-chapter');
     Route::get('/planet-move', [PlanetMoveController::class, 'index'])->name('planetMove.index');
     Route::post('/ajax/planet-move', [PlanetMoveController::class, 'move'])->name('planetMove.move');
     Route::get('/ajax/planet-move/cancel', [PlanetMoveController::class, 'cancel'])->name('planetMove.cancel');

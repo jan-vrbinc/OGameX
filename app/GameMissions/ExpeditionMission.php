@@ -39,6 +39,7 @@ use OGame\Models\User;
 use OGame\Services\CharacterClassService;
 use OGame\Services\DarkMatterService;
 use OGame\Services\DebrisFieldService;
+use OGame\Services\DirectiveService;
 use OGame\Services\MerchantService;
 use OGame\Services\NPCFleetGeneratorService;
 use OGame\Services\NPCPlanetService;
@@ -211,6 +212,10 @@ class ExpeditionMission extends GameMission
         // Mark the arrival mission as processed
         $mission->processed = 1;
         $mission->save();
+
+        if ($mission->small_cargo > 0) {
+            DirectiveService::recordEvent($mission->user_id, 'expedition_completed_small_cargo');
+        }
 
         // Create and start the return mission.
         // Add parent mission resources to any resources found during expedition.

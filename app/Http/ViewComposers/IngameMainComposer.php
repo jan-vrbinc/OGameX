@@ -15,6 +15,7 @@ use OGame\Models\User;
 use OGame\Models\WreckField;
 use OGame\Services\BuddyService;
 use OGame\Services\ChatService;
+use OGame\Services\DirectiveService;
 use OGame\Services\FleetMissionService;
 use OGame\Services\HighscoreService;
 use OGame\Services\MessageService;
@@ -46,7 +47,7 @@ class IngameMainComposer
      * @param HighscoreService $highscoreService
      * @param BuddyService $buddyService
      */
-    public function __construct(private Request $request, private PlayerService $player, private MessageService $messageService, private SettingsService $settingsService, private FleetMissionService $fleetMissionService, private HighscoreService $highscoreService, private BuddyService $buddyService, private ChatService $chatService)
+    public function __construct(private Request $request, private PlayerService $player, private MessageService $messageService, private SettingsService $settingsService, private FleetMissionService $fleetMissionService, private HighscoreService $highscoreService, private BuddyService $buddyService, private ChatService $chatService, private DirectiveService $directiveService)
     {
     }
 
@@ -89,6 +90,7 @@ class IngameMainComposer
         $buddyRequestCount = $this->buddyService->getUnreadRequestsCount((int) auth()->id());
         $onlineBuddiesCount = $this->getOnlineContactsCount();
         $unreadChatCount = $this->chatService->getTotalUnreadMessageCount((int) auth()->id());
+        $directivesUnclaimedCount = $this->directiveService->getUnclaimedCompletedCount($this->player);
 
         $viewData = [
             'underAttack' => $underAttack,
@@ -96,6 +98,7 @@ class IngameMainComposer
             'buddyRequestCount' => $buddyRequestCount,
             'onlineBuddiesCount' => $onlineBuddiesCount,
             'unreadChatCount' => $unreadChatCount,
+            'directivesUnclaimedCount' => $directivesUnclaimedCount,
             'playerWreckFields' => $playerWreckFields,
             'playerWreckFieldsByPlanetId' => $playerWreckFieldsByPlanetId,
             'resources' => $resources,
@@ -139,6 +142,7 @@ class IngameMainComposer
                     'unread_chat' => $unreadChatCount,
                     'online_contacts' => $onlineBuddiesCount,
                     'under_attack' => $underAttack,
+                    'directives_unclaimed_count' => $directivesUnclaimedCount,
                 ],
                 'resources' => $this->buildResourcesBarPayload($resources),
                 'attack_alert_html' => view('ingame.layouts.partials.attack-alert', [

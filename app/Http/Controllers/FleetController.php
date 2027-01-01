@@ -23,6 +23,7 @@ use OGame\Models\Resources;
 use OGame\Models\User;
 use OGame\Services\CharacterClassService;
 use OGame\Services\CoordinateDistanceCalculator;
+use OGame\Services\DirectiveService;
 use OGame\Services\FleetMissionService;
 use OGame\Services\FleetUnionService;
 use OGame\Services\MessageService;
@@ -621,6 +622,10 @@ class FleetController extends OGameController
                 $fleetUnionService->joinUnion($union, $fleetMission);
             }
 
+            if ($resources->any()) {
+                DirectiveService::recordEvent($player->getId(), 'fleet_sent_with_resources');
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Your fleet has been successfully sent.',
@@ -839,6 +844,11 @@ class FleetController extends OGameController
 
         // Recall the fleet mission
         $fleetMissionService->cancelMission($fleetMission);
+        $fleetMission->refresh();
+
+        if ($fleetMission->canceled) {
+            DirectiveService::recordEvent($player->getId(), 'fleet_recalled');
+        }
 
         return response()->json([
             'components' => [],

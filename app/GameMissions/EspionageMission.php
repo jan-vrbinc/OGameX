@@ -22,6 +22,7 @@ use OGame\Models\Planet\Coordinate;
 use OGame\Models\Resources;
 use OGame\Services\CounterEspionageService;
 use OGame\Services\DebrisFieldService;
+use OGame\Services\DirectiveService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
 use RuntimeException;
@@ -176,6 +177,7 @@ class EspionageMission extends GameMission
 
         // Always create espionage report (even if all probes destroyed)
         $reportId = $this->createEspionageReport($mission, $origin_planet, $target_planet, $counterEspionageChance);
+        DirectiveService::recordEvent($originPlayer->getId(), 'espionage_sent');
 
         // --- Defender notification (mirror official OGame "you were spied" message)
         // Defender is the owner of the target planet

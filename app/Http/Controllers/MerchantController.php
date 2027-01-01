@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use OGame\Models\Resources;
 use OGame\Services\AuctionService;
 use OGame\Services\DarkMatterService;
+use OGame\Services\DirectiveService;
 use OGame\Services\ImportExportService;
 use OGame\Services\MerchantService;
 use OGame\Services\ObjectService;
@@ -189,6 +190,8 @@ class MerchantController extends OGameController
                     'trade_rates' => $result['tradeRates'] ?? [],
                     'called_at' => time(),
                 ]);
+
+                DirectiveService::recordEvent($player->getId(), 'merchant_called');
             }
 
             return response()->json($result);
