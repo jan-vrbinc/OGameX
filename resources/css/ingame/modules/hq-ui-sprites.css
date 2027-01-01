@@ -142,3 +142,10 @@ header[data-anchor="technologyDetails"] {
 #ticket div#planet {
     background-size: 100% 100% !important;
 }
+
+/* Upscaled 2x animated Dark Matter GIF (401d1a91...gif: 48x32 -> 96x64) */
+#darkmatter_box a > img,
+.resource_tile.darkmatter img {
+    width: 48px;
+    height: 32px;
+}
