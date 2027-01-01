@@ -70,6 +70,10 @@
 </div>
 <div class="technology-fullrow" style="z-index: 2 !important;">
     <server-settings-icon sq28 bordered class="darkmatter_bonus"></server-settings-icon>
+    <span>{{ __('t_ingame.serversettings_overlay.dm_price_multiplier') }} x{{ $dark_matter_price_multiplier }}</span>
+</div>
+<div class="technology-fullrow" style="z-index: 2 !important;">
+    <server-settings-icon sq28 bordered class="darkmatter_bonus"></server-settings-icon>
     <span>{{ __('t_ingame.serversettings_overlay.dm_regen_enabled') }}</span>
     <div class="emoji {{ $dark_matter_regen_enabled ? 'activated' : 'deactivated' }}"></div>
 </div>

@@ -145,7 +145,7 @@ class PlanetMoveService
             return false;
         }
         $user = $planetPlayer->getUser();
-        $cost = (int) $settingsService->get('planet_relocation_cost', 240000);
+        $cost = $settingsService->scaleDarkMatterPrice((int) $settingsService->get('planet_relocation_cost', 240000));
         if (!$darkMatterService->canAfford($user, $cost)) {
             $this->cancelMove($move);
             return false;

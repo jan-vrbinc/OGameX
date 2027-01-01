@@ -22,7 +22,7 @@ class ServerSettingsController extends OGameController
             'economy_speed' => $settingsService->economySpeed(),
             'research_speed' => $settingsService->researchSpeed(),
             'planet_fields_bonus' => $settingsService->planetFieldsBonus(),
-            'dark_matter_bonus' => $settingsService->darkMatterBonus(),
+            'dark_matter_bonus' => $settingsService->scaledDarkMatterBonus(),
             'alliance_combat_system_on' => $settingsService->allianceCombatSystemOn(),
             'debris_field_from_ships' => $settingsService->debrisFieldFromShips(),
             'debris_field_from_defense' => $settingsService->debrisFieldFromDefense(),
@@ -34,6 +34,7 @@ class ServerSettingsController extends OGameController
             'dark_matter_regen_enabled' => (bool)$settingsService->get('dark_matter_regen_enabled', 0),
             'dark_matter_regen_amount' => (int)$settingsService->get('dark_matter_regen_amount', 150000),
             'dark_matter_regen_period' => (int)$settingsService->get('dark_matter_regen_period', 604800),
+            'dark_matter_price_multiplier' => $settingsService->darkMatterPriceMultiplier(),
         ]);
     }
 }

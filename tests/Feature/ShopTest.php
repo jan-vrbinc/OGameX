@@ -14,6 +14,7 @@ use OGame\Models\UnitQueue;
 use OGame\Models\User;
 use OGame\Models\UserItem;
 use OGame\Services\ItemCatalogService;
+use OGame\Services\SettingsService;
 use Tests\IsolatedAccountTestCase;
 
 /**
@@ -37,6 +38,13 @@ class ShopTest extends IsolatedAccountTestCase
     private const REF_MOONS_BRONZE = '485a6d5624d9de836d3eb52b181b13423f795770';
     private const REF_ALLIANCE_RESEARCHERS = '1aa36213cb676fd5baad5edc2bee4fbe117a778b';
     private const REF_BUDDY_PLACEHOLDER = 'b000000000000000000000000000000000000001';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        app(SettingsService::class)->set('dark_matter_price_multiplier', '1.0');
+    }
 
     private function findCurrentUser(): User
     {
@@ -450,5 +458,28 @@ class ShopTest extends IsolatedAccountTestCase
         $res->assertStatus(200);
         $this->assertTrue($res->json('error'));
         $this->assertSame(50000, $this->findCurrentUser()->dark_matter);
+    }
+
+    public function testDarkMatterPriceMultiplierScalingAndRounding(): void
+    {
+        $settings = app(SettingsService::class);
+        $settings->set('dark_matter_price_multiplier', '0.01');
+
+        $this->assertSame(0, $settings->scaleDarkMatterPrice(0));
+        $this->assertSame(1, $settings->scaleDarkMatterPrice(15));
+        $this->assertSame(1, $settings->scaleDarkMatterPrice(99));
+        $this->assertSame(1, $settings->scaleDarkMatterPrice(100));
+        $this->assertSame(2, $settings->scaleDarkMatterPrice(150));
+        $this->assertSame(7, $settings->scaleDarkMatterPrice(700));
+        $this->assertSame(8, $settings->scaleDarkMatterPrice(750));
+        $this->assertSame(563, $settings->scaleDarkMatterPrice(56250));
+        $this->assertSame(5000, $settings->scaleDarkMatterPrice(500000));
+
+        $this->setUserDarkMatter(100);
+        $buy = $this->post('/shop/buy/' . self::REF_KRAKEN_BRONZE, ['_token' => csrf_token()]);
+        $buy->assertStatus(200);
+        $this->assertFalse($buy->json('error'));
+        $this->assertSame(7, $buy->json('item.costs'));
+        $this->assertSame(93, $this->findCurrentUser()->dark_matter);
     }
 }

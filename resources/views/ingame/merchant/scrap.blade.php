@@ -72,7 +72,7 @@
                 </div>
                 <div class="content">
                     <p class="stimulus clearfix">
-                        <a href="javascript:void(0);" class="tooltipHTML help rules" data-tooltip-title="{{ __('t_merchant.scrap_rules') }}"></a>
+                        <a href="javascript:void(0);" class="tooltipHTML help rules" data-tooltip-title="{{ __('t_merchant.scrap_rules', ['step' => number_format($bargainStepCost)]) }}"></a>
                         {{ __('t_merchant.scrap_merchant_desc') }}
                     </p>
 

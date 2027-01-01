@@ -11,6 +11,7 @@ use OGame\Services\DarkMatterService;
 use OGame\Services\MerchantService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlayerService;
+use OGame\Services\SettingsService;
 
 class MerchantController extends OGameController
 {
@@ -25,7 +26,7 @@ class MerchantController extends OGameController
         $this->setBodyId('traderOverview');
 
         $darkMatter = $player->getUser()->dark_matter;
-        $merchantCost = MerchantService::DARK_MATTER_COST;
+        $merchantCost = MerchantService::getCallCost();
 
         return view('ingame.merchant.index', [
             'darkMatter' => $darkMatter,
@@ -45,7 +46,7 @@ class MerchantController extends OGameController
         $this->setBodyId('traderOverview');
 
         $darkMatter = $player->getUser()->dark_matter;
-        $merchantCost = MerchantService::DARK_MATTER_COST;
+        $merchantCost = MerchantService::getCallCost();
 
         // Check if a merchant is already active for this user (check cache for persistence)
         $activeMerchant = cache()->get('active_merchant_' . $player->getId());
@@ -79,6 +80,7 @@ class MerchantController extends OGameController
 
         // Check if this is an overlay request
         $isOverlay = $request->has('overlay') || $request->ajax();
+        $merchantCost = MerchantService::getCallCost();
 
         if ($isOverlay) {
             // Return the overlay view with no layout
@@ -86,6 +88,7 @@ class MerchantController extends OGameController
                 'merchantType' => $type,
                 'planet' => $planet,
                 'activeMerchant' => $activeMerchant,
+                'merchantCost' => $merchantCost,
             ]);
         }
 
@@ -95,6 +98,7 @@ class MerchantController extends OGameController
             'merchantType' => $type,
             'planet' => $planet,
             'activeMerchant' => $activeMerchant,
+            'merchantCost' => $merchantCost,
         ]);
     }
 
@@ -239,8 +243,10 @@ class MerchantController extends OGameController
             'bargain_count' => 0,
         ]);
 
-        // Calculate bargain cost (increases by 2000 each time: 4000, 6000, 8000, etc.)
-        $bargainCost = 2000 + ($scrapSession['bargain_count'] * 2000);
+        // Calculate bargain cost (base increases by 2000 each time: 2000, 4000, 6000, ...)
+        $settingsService = resolve(SettingsService::class);
+        $bargainStepCost = $settingsService->scaleDarkMatterPrice(2000);
+        $bargainCost = $settingsService->scaleDarkMatterPrice(2000 + ($scrapSession['bargain_count'] * 2000));
 
         // Get all ships and defense from planet with their costs
         $objectService = resolve(ObjectService::class);
@@ -326,6 +332,7 @@ class MerchantController extends OGameController
             'offerPercentage' => $scrapSession['offer_percentage'],
             'bargainCount' => $scrapSession['bargain_count'],
             'bargainCost' => $bargainCost,
+            'bargainStepCost' => $bargainStepCost,
             'darkMatter' => $user->dark_matter,
             'ships' => $ships,
             'defense' => $defense,
@@ -361,7 +368,8 @@ class MerchantController extends OGameController
         }
 
         // Calculate cost
-        $bargainCost = 2000 + ($scrapSession['bargain_count'] * 2000);
+        $settingsService = resolve(SettingsService::class);
+        $bargainCost = $settingsService->scaleDarkMatterPrice(2000 + ($scrapSession['bargain_count'] * 2000));
 
         // Check dark matter
         if ($user->dark_matter < $bargainCost) {
@@ -392,7 +400,7 @@ class MerchantController extends OGameController
         cache()->forever('scrap_merchant_' . $planet->getPlanetId(), $scrapSession);
 
         // Calculate new cost for next bargain
-        $newCost = 2000 + ($scrapSession['bargain_count'] * 2000);
+        $newCost = $settingsService->scaleDarkMatterPrice(2000 + ($scrapSession['bargain_count'] * 2000));
 
         // Refresh user to get updated dark matter balance after deduction
         $user->refresh();

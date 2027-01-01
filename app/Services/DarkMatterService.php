@@ -243,7 +243,7 @@ class DarkMatterService
         }
 
         $baseReward = rand($min, $max);
-        return (int)($baseReward * $multiplier);
+        return $this->settingsService->scaleDarkMatterPrice($baseReward * $multiplier);
     }
 
     /**

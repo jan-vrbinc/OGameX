@@ -14,6 +14,7 @@ use OGame\Services\BuildingQueueService;
 use OGame\Services\DarkMatterTransactionService;
 use OGame\Services\HalvingService;
 use OGame\Services\ObjectService;
+use OGame\Services\SettingsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\IsolatedAccountTestCase;
 
@@ -24,6 +25,8 @@ class HalvingServiceTest extends IsolatedAccountTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        app(SettingsService::class)->set('dark_matter_price_multiplier', '1.0');
 
         $transactionService = app(DarkMatterTransactionService::class);
         $this->halvingService = new HalvingService($transactionService);

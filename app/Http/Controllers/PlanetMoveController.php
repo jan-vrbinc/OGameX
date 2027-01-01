@@ -61,7 +61,7 @@ class PlanetMoveController extends OGameController
         }
 
         // Validate the player can afford the relocation cost (check only, don't deduct yet).
-        $cost = (int) $settingsService->get('planet_relocation_cost', 240000);
+        $cost = $settingsService->scaleDarkMatterPrice((int) $settingsService->get('planet_relocation_cost', 240000));
         if (!$darkMatterService->canAfford($user, $cost)) {
             return response()->json(['error' => 'Insufficient Dark Matter. You need ' . number_format($cost) . ' DM.']);
         }

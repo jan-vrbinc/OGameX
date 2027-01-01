@@ -38,7 +38,18 @@ class ShopItemService
         private BuildingQueueService $buildingQueueService,
         private ResearchQueueService $researchQueueService,
         private CharacterClassService $characterClassService,
+        private SettingsService $settingsService,
     ) {
+    }
+
+    /**
+     * Return the scaled Dark Matter price for a catalog item definition.
+     *
+     * @param array<string, mixed> $definition
+     */
+    private function getItemPrice(array $definition): int
+    {
+        return $this->settingsService->scaleDarkMatterPrice((int) $definition['price']);
     }
 
     /**
@@ -240,7 +251,7 @@ class ShopItemService
         $description = $this->getItemDescription($definition);
         $durationText = __('t_ingame.shop.' . $definition['duration_label_key']);
         $currency = (string) $definition['currency'];
-        $price = (int) $definition['price'];
+        $price = $this->getItemPrice($definition);
         $buyable = (bool) $definition['buyable'];
         $comingSoon = (bool) $definition['coming_soon'];
         $hasEnoughCurrency = $buyable && $currency === 'dm' && $user->dark_matter >= $price;
@@ -367,7 +378,7 @@ class ShopItemService
             return $this->failureResponse($message, $this->buildClientItemPayload($definition, $user, $planet));
         }
 
-        $price = (int) $definition['price'];
+        $price = $this->getItemPrice($definition);
         $itemName = $this->getItemName($definition);
 
         try {
@@ -515,7 +526,7 @@ class ShopItemService
             return $this->failureResponse($message, $this->buildClientItemPayload($definition, $user, $planet));
         }
 
-        $price = (int) $definition['price'];
+        $price = $this->getItemPrice($definition);
         $itemName = $this->getItemName($definition);
         $message = '';
 

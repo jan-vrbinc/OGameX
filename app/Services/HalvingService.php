@@ -27,12 +27,16 @@ class HalvingService
     private const MAX_COST_UNIT = 72000;
     private const COST_PER_30_MINUTES = 750;
 
+    private SettingsService $settingsService;
+
     /**
      * HalvingService constructor.
      */
     public function __construct(
-        private DarkMatterTransactionService $transactionService
+        private DarkMatterTransactionService $transactionService,
+        SettingsService|null $settingsService = null
     ) {
+        $this->settingsService = $settingsService ?? resolve(SettingsService::class);
     }
 
     /**
@@ -64,7 +68,9 @@ class HalvingService
             default => self::MAX_COST_BUILDING,
         };
 
-        return min($cost, $maxCost);
+        $baseCost = min($cost, $maxCost);
+
+        return $this->settingsService->scaleDarkMatterPrice($baseCost);
     }
 
     /**

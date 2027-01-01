@@ -53,6 +53,7 @@ class ServerSettingsController extends OGameController
             'dark_matter_regen_enabled' => (bool)$settingsService->get('dark_matter_regen_enabled', 0),
             'dark_matter_regen_amount' => (int)$settingsService->get('dark_matter_regen_amount', 150000),
             'dark_matter_regen_period' => (int)$settingsService->get('dark_matter_regen_period', 604800),
+            'dark_matter_price_multiplier' => $settingsService->darkMatterPriceMultiplier(),
             'planet_relocation_cost' => (int)$settingsService->get('planet_relocation_cost', 240000),
             'planet_relocation_duration' => (int)$settingsService->get('planet_relocation_duration', 86400),
             'bonus_expedition_slots' => $settingsService->bonusExpeditionSlots(),
@@ -120,6 +121,10 @@ class ServerSettingsController extends OGameController
         $settingsService->set('dark_matter_regen_enabled', request('dark_matter_regen_enabled', 0));
         $settingsService->set('dark_matter_regen_amount', request('dark_matter_regen_amount', 150000));
         $settingsService->set('dark_matter_regen_period', request('dark_matter_regen_period', 604800));
+        $rawPriceMultiplier = request('dark_matter_price_multiplier', $settingsService->darkMatterPriceMultiplier());
+        if (is_numeric($rawPriceMultiplier) && (float) $rawPriceMultiplier > 0) {
+            $settingsService->set('dark_matter_price_multiplier', trim((string) $rawPriceMultiplier));
+        }
         $settingsService->set('planet_relocation_cost', request('planet_relocation_cost', 240000));
         $settingsService->set('planet_relocation_duration', request('planet_relocation_duration', 86400));
 

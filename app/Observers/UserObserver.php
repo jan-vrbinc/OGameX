@@ -29,8 +29,8 @@ class UserObserver
      */
     public function created(User $user): void
     {
-        // Credit initial Dark Matter amount
-        $initialAmount = (int)$this->settingsService->get('dark_matter_initial', 8000);
+        // Credit initial Dark Matter amount (uses dark_matter_bonus scaled by dark_matter_price_multiplier)
+        $initialAmount = $this->settingsService->scaledDarkMatterBonus();
 
         if ($initialAmount > 0) {
             $this->darkMatterService->credit(

@@ -20,9 +20,17 @@ use RuntimeException;
 class MerchantService
 {
     /**
-     * Dark matter cost to call a merchant.
+     * Dark matter base cost to call a merchant (before price multiplier).
      */
     public const DARK_MATTER_COST = 3500;
+
+    /**
+     * Get the scaled Dark Matter cost to call a merchant.
+     */
+    public static function getCallCost(): int
+    {
+        return resolve(SettingsService::class)->scaleDarkMatterPrice(self::DARK_MATTER_COST);
+    }
 
     /**
      * Call a merchant.
@@ -41,21 +49,22 @@ class MerchantService
 
         // Check if player has enough dark matter
         $user = $player->getUser();
-        if ($user->dark_matter < self::DARK_MATTER_COST) {
+        $cost = self::getCallCost();
+        if ($user->dark_matter < $cost) {
             return [
                 'success' => false,
-                'message' => __('t_merchant.error.trade.insufficient_dark_matter', ['cost' => number_format(self::DARK_MATTER_COST)]),
+                'message' => __('t_merchant.error.trade.insufficient_dark_matter', ['cost' => number_format($cost)]),
             ];
         }
 
         // Deduct dark matter cost atomically using DarkMatterService to prevent race conditions
         try {
             $darkMatterService = resolve(DarkMatterService::class);
-            $darkMatterService->debit($user, self::DARK_MATTER_COST, 'merchant_call', 'Called ' . $merchantType . ' merchant');
+            $darkMatterService->debit($user, $cost, 'merchant_call', 'Called ' . $merchantType . ' merchant');
         } catch (Exception $e) {
             return [
                 'success' => false,
-                'message' => __('t_merchant.error.trade.insufficient_dark_matter', ['cost' => number_format(self::DARK_MATTER_COST)]),
+                'message' => __('t_merchant.error.trade.insufficient_dark_matter', ['cost' => number_format($cost)]),
             ];
         }
 

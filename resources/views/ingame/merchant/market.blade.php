@@ -120,7 +120,7 @@
                                             {{ __('t_merchant.new_exchange_rate') }}
                                         </a>
                                         {{ __('t_merchant.costs') }}
-                                        3,500 {{ __('t_merchant.dark_matter') }}
+                                        {{ number_format($merchantCost) }} {{ __('t_merchant.dark_matter') }}
                                     </td>
                                 </tr>
                 </table>
@@ -269,7 +269,7 @@
                                             {{ __('t_merchant.new_exchange_rate') }}
                                         </a>
                                         {{ __('t_merchant.costs') }}
-                                        3,500 {{ __('t_merchant.dark_matter') }}
+                                        {{ number_format($merchantCost) }} {{ __('t_merchant.dark_matter') }}
                                     </td>
                                 </tr>
                             </table>
@@ -531,7 +531,7 @@
         function callTrader() {
             errorBoxDecision(
                 @json(__('t_ingame.shared.caution')),
-                @json(__('t_merchant.new_rate_confirmation')),
+                @json(__('t_merchant.new_rate_confirmation', ['cost' => number_format($merchantCost)])),
                 LocalizationStrings.yes,
                 LocalizationStrings.no,
                 function() {

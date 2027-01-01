@@ -7,6 +7,7 @@ use OGame\Models\Resources;
 use OGame\Services\MerchantService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlayerService;
+use OGame\Services\SettingsService;
 use Tests\IsolatedAccountTestCase;
 
 /**
@@ -15,6 +16,13 @@ use Tests\IsolatedAccountTestCase;
  */
 class MerchantTest extends IsolatedAccountTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        app(SettingsService::class)->set('dark_matter_price_multiplier', '1.0');
+    }
+
     /**
      * Get the current player, failing the test if it is null.
      */

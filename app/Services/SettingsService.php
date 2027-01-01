@@ -235,13 +235,62 @@ class SettingsService
     }
 
     /**
-     * Returns the amount of dark matter given for a new player.
+     * Returns the base amount of dark matter given for a new player (before multiplier scaling).
      *
      * @return int
      */
     public function darkMatterBonus(): int
     {
-        return (int)$this->get('dark_matter_bonus', 8000);
+        return (int)$this->get('dark_matter_bonus', 30000);
+    }
+
+    /**
+     * Returns the scaled initial Dark Matter bonus granted to a new player.
+     *
+     * @return int
+     */
+    public function scaledDarkMatterBonus(): int
+    {
+        return $this->scaleDarkMatterPrice($this->darkMatterBonus());
+    }
+
+    /**
+     * Returns the global multiplier applied to all Dark Matter prices.
+     *
+     * @return float
+     */
+    public function darkMatterPriceMultiplier(): float
+    {
+        $raw = $this->get('dark_matter_price_multiplier', '0.01');
+        if (!is_numeric($raw)) {
+            return 0.01;
+        }
+
+        $value = (float) $raw;
+
+        return $value > 0 ? $value : 0.01;
+    }
+
+    /**
+     * Scale a base Dark Matter price by the configured multiplier.
+     * Zero or negative base prices remain 0; positive values below 1 round up to 1;
+     * values >= 1 use standard half-up integer rounding.
+     *
+     * @param int|float $basePrice
+     * @return int
+     */
+    public function scaleDarkMatterPrice(int|float $basePrice): int
+    {
+        if ($basePrice <= 0) {
+            return 0;
+        }
+
+        $scaled = $basePrice * $this->darkMatterPriceMultiplier();
+        if ($scaled < 1.0) {
+            return 1;
+        }
+
+        return (int) round($scaled, 0, PHP_ROUND_HALF_UP);
     }
 
     /**

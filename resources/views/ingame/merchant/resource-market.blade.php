@@ -126,19 +126,19 @@
                                     <p class="step_info">{{ __('t_merchant.step_one_exchange') }}</p>
                                     <ul class="resource_list">
                                         <li class="resource_elem">
-                                            <a role="button" class="tooltipHTML resource_link metal_img js_selectResource {!! $activeMerchant && $activeMerchant['type'] === 'metal' ? 'active oldTraderActive' : '' !!}" data-resource-id="1" data-resource-type="metal" data-tooltip-title="{{ __('t_merchant.sell_metal_tooltip') }}">
+                                            <a role="button" class="tooltipHTML resource_link metal_img js_selectResource {!! $activeMerchant && $activeMerchant['type'] === 'metal' ? 'active oldTraderActive' : '' !!}" data-resource-id="1" data-resource-type="metal" data-tooltip-title="{{ __('t_merchant.sell_metal_tooltip', ['cost' => number_format($merchantCost)]) }}">
                                                 <div class="selected_premium"></div>
                                                 <p class="res_txt">{{ __('t_merchant.metal') }}</p>
                                             </a>
                                         </li>
                                         <li class="resource_elem">
-                                            <a role="button" class="tooltipHTML resource_link crystal_img js_selectResource {!! $activeMerchant && $activeMerchant['type'] === 'crystal' ? 'active oldTraderActive' : '' !!}" data-resource-id="2" data-resource-type="crystal" data-tooltip-title="{{ __('t_merchant.sell_crystal_tooltip') }}">
+                                            <a role="button" class="tooltipHTML resource_link crystal_img js_selectResource {!! $activeMerchant && $activeMerchant['type'] === 'crystal' ? 'active oldTraderActive' : '' !!}" data-resource-id="2" data-resource-type="crystal" data-tooltip-title="{{ __('t_merchant.sell_crystal_tooltip', ['cost' => number_format($merchantCost)]) }}">
                                                 <div class="selected_premium"></div>
                                                 <p class="res_txt">{{ __('t_merchant.crystal') }}</p>
                                             </a>
                                         </li>
                                         <li class="resource_elem">
-                                            <a role="button" class="tooltipHTML resource_link deuterium_img js_selectResource {!! $activeMerchant && $activeMerchant['type'] === 'deuterium' ? 'active oldTraderActive' : '' !!}" data-resource-id="3" data-resource-type="deuterium" data-tooltip-title="{{ __('t_merchant.sell_deuterium_tooltip') }}">
+                                            <a role="button" class="tooltipHTML resource_link deuterium_img js_selectResource {!! $activeMerchant && $activeMerchant['type'] === 'deuterium' ? 'active oldTraderActive' : '' !!}" data-resource-id="3" data-resource-type="deuterium" data-tooltip-title="{{ __('t_merchant.sell_deuterium_tooltip', ['cost' => number_format($merchantCost)]) }}">
                                                 <div class="selected_premium"></div>
                                                 <p class="res_txt">{{ __('t_merchant.deuterium') }}</p>
                                             </a>

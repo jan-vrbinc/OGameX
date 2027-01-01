@@ -79,7 +79,7 @@ class GalaxyController extends OGameController
             'max_slots' => $player->getFleetSlotsMax(),
             'max_galaxies' => $settingsService->numberOfGalaxies(),
             'is_in_vacation_mode' => $player->isInVacationMode(),
-            'planet_relocation_cost' => (int)$settingsService->get('planet_relocation_cost', 240000),
+            'planet_relocation_cost' => $settingsService->scaleDarkMatterPrice((int)$settingsService->get('planet_relocation_cost', 240000)),
         ]);
     }
 

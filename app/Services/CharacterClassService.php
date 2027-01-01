@@ -110,7 +110,7 @@ class CharacterClassService
             return 0;
         }
 
-        return 500000;
+        return $this->settingsService->scaleDarkMatterPrice(CharacterClass::COLLECTOR->getChangeCost());
     }
 
     /**
