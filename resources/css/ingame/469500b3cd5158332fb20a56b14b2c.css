@@ -844,6 +844,7 @@ a.btn_premium:active {
 }
 .scroll_to_top .arrow {
     background: url(/img/icons/d03835718066a5a592a6426736e019.png) no-repeat 0 -736px;
+    background-size: 31px 960px;
     display: block;
     height: 18px;
     width: 24px;
@@ -996,7 +997,7 @@ body.ogame.showOldDropdowns select {
 
 .dropdown.currentlySelected,
 .dropdown.currentlySelected:before,
-.dropdown.currentlySelected>a { background-image: url("/img/icons/d03835718066a5a592a6426736e019.png"); }
+.dropdown.currentlySelected>a { background-image: url("/img/icons/d03835718066a5a592a6426736e019.png"); background-size: 31px 960px; }
 
 .dropdown.currentlySelected {
     background-repeat: repeat-x;
@@ -1425,6 +1426,7 @@ textarea:focus {
 .subtabs .first .txt_link,
 .subtabs {
     background-image:  url("/img/icons/d03835718066a5a592a6426736e019.png");
+    background-size: 31px 960px;
 }
 
 .subtabs {
@@ -2196,6 +2198,7 @@ div.content-box-s .header h3 {
 #tutorial #planet.shortHeader { background-image: url("/img/icons/4641cd55cd998ab2f71757c7c0fd9d.jpg"); }
 #tutorial #planet.header {
     background-image: url("/img/icons/c327b61947d90cd101150fa9143341.jpg");
+    background-size: 100% 100%;
     height: 250px;
 }
 #netz #planet.shortHeader { background-image: url("/img/icons/29ebfe0c3f1c5000219cdd3325bed4.jpg"); }
@@ -7345,6 +7348,7 @@ span.time {
 
 .msg_status:before {
     background-image: url("/img/icons/d03835718066a5a592a6426736e019.png");
+    background-size: 31px 960px;
     background-position: -16px -634px;
     display: block;
     content: "";
@@ -7525,6 +7529,7 @@ ul.chat_bar_list .newMsgMarker {
     height: 76px;
     margin-top: 1px;
     background: url("/img/icons/5681003b4f1fcb30edc5d0e62382a2.png") no-repeat 0 0;
+    background-size: 800px 314px;
     float: left;
     margin-right: 3px;
 }
@@ -8144,6 +8149,7 @@ div#promotionCountdownBox a.build-it span {
 
 #allianceclassselection #planet.header {
     background-image: url(/img/icons/7a8f00fc22aae3e3355d09de037655.jpg);
+    background-size: 100% 100%;
     height: 250px;
 }
 
@@ -8192,6 +8198,7 @@ div#promotionCountdownBox a.build-it span {
 
 #alliancecomponent #netz #planet {
     background: url(/img/icons/6dafcd306b27d77508ef115722b6b0.jpg) no-repeat;
+    background-size: 100% 100%;
     height: 250px;
 }
 
@@ -8434,6 +8441,7 @@ div.anythingSlider .arrow {
 }
 div.anythingSlider .arrow a {
 	background: url("/img/icons/f49f4260ff20f815d0a6470ed55ad3.png") no-repeat;
+    background-size: 180px 460px;
 	display: block;
 	height: 180px;
 	margin: -90px 0 0 0; /* half height of image */
@@ -9680,6 +9688,7 @@ div#buddyCopyOverlay .code {
 
 #characterclassselection #planet.header {
     background-image: url(/img/icons/7a8f00fc22aae3e3355d09de037655.jpg);
+    background-size: 100% 100%;
     height: 250px;
 }
 
@@ -10072,6 +10081,7 @@ div#buddyCopyOverlay .code {
 .chat_bar_list_item {
     background-color: rgba(0,0,0,0.01);
     background-image: url("/img/icons/d03835718066a5a592a6426736e019.png");
+    background-size: 31px 960px;
     background-repeat: repeat-x;
 }
 
@@ -13624,6 +13634,7 @@ notification notification-progress.active:before {
     height: 250px;
     margin: 0 auto 8px;
     background: url("/img/icons/90f5ba1a698a8c5a6155717f3072df.jpg");
+    background-size: 100% 100%;
 }
 
 #defense header::after {
@@ -14464,6 +14475,7 @@ table.fleetinfo td.value { padding-left:5px; text-align:right;}
     width: 654px;
     height: 250px;
     background: url("/img/icons/505a4e2bfa28586bc525a891e5b043.jpg");
+    background-size: 100% 100%;
     margin: 0 auto;
 }
 
@@ -15188,8 +15200,8 @@ table.fleetinfo td.value { padding-left:5px; text-align:right;}
     margin: 0 auto 3px;
 }
 
-#fleet2 #planet {background-image:url("/img/icons/260bd2d0f00df0dc483087f430bcfe.jpg");}
-#fleetdispatchcomponent #planet {background-image:url("/img/icons/914bfb88ef92ee476420e282108544.jpg");}
+#fleet2 #planet {background-image:url("/img/icons/260bd2d0f00df0dc483087f430bcfe.jpg"); background-size: 100% 100%;}
+#fleetdispatchcomponent #planet {background-image:url("/img/icons/914bfb88ef92ee476420e282108544.jpg"); background-size: 100% 100%;}
 
 /* shortHeader - kurze */
 
@@ -15508,7 +15520,7 @@ ul.fleetBriefing { width: 290px;}
 #fleet2 #buttonz ul#missions li.on a,
 .no-touch #fleet2 #buttonz ul#missions li.on a:hover,
 #fleet2 #buttonz ul#missions li.on a.active,
-#fleet2 #buttonz ul#missions li.off a {background: url("/img/icons/f45a18b5e55d2d38e7bdc3151b1fee.jpg") no-repeat;}
+#fleet2 #buttonz ul#missions li.off a {background: url("/img/icons/f45a18b5e55d2d38e7bdc3151b1fee.jpg") no-repeat; background-size: 594px 214px;}
 
 
 #fleet2 #buttonz ul#missions li {
@@ -17281,6 +17293,7 @@ td#fleetstatusrow div {
     font-weight:700;
     padding:5px 5px 7px 5px;
     background: url(/img/icons/d03835718066a5a592a6426736e019.png) 0 -29px repeat-x;
+    background-size: 31px 960px;
     height: 13px;
 }
 
@@ -18374,6 +18387,7 @@ td#fleetstatusrow div {
     width: 654px;
     height: 250px;
     background: url("/img/icons/505a4e2bfa28586bc525a891e5b043.jpg");
+    background-size: 100% 100%;
     margin: 0 auto;
 }
 
@@ -19461,6 +19475,7 @@ body.no-commander #pageContent {
 
 .ship_list_28 .defenseimg {
     background-image: url("/img/icons/f558e785801d91bd366b6423150266.png");
+    background-size: 308px 84px;
     background-repeat: no-repeat;
     height: 28px;
     width: 28px;
@@ -21808,6 +21823,7 @@ yx-axis
 .ui-accordion .ui-accordion-header,
 .ui-accordion .ui-accordion-header .ui-icon {
     background-image:url(/img/icons/d03835718066a5a592a6426736e019.png);
+    background-size: 31px 960px;
     background-repeat: repeat-x;
 }
 
@@ -23435,6 +23451,7 @@ header div.lfSlot a:hover::before {
 #lfoverviewcomponent #netz #planet,
 #lfsettingscomponent #netz #planet {
     background: url(/img/icons/6dafcd306b27d77508ef115722b6b0.jpg) no-repeat;
+    background-size: 100% 100%;
     height: 250px;
 }
 
@@ -23661,6 +23678,7 @@ header div.lfSlot a:hover::before {
 
 .lifeform-item-icon {
     background: url("/img/icons/5681003b4f1fcb30edc5d0e62382a2.png") no-repeat 0 0;
+    background-size: 800px 314px;
 }
 
 .lifeform-item-icon.small {
@@ -26512,6 +26530,7 @@ li.text-pulsing > a > span {
     width: 654px;
     height: 250px;
     background: url('/img/icons/6c755dea7ee23b6f34051de949ff55.jpg');
+    background-size: 100% 100%;
     margin: 0 auto;
 }
 
@@ -27294,6 +27313,7 @@ a.og-button {
     flex-grow: 0;
 
     background:url(/img/icons/d03835718066a5a592a6426736e019.png);
+    background-size: 31px 960px;
 }
 .og-sortable.inactive > .icon {
     background-position-x: -11px;
@@ -27405,6 +27425,7 @@ a.og-button {
 .detail_msg .c-left,
 .detail_msg .c-right {
     background-image: url("/img/icons/d03835718066a5a592a6426736e019.png");
+    background-size: 31px 960px;
     background-position: 0 0;
     background-repeat: repeat-x;
 }
@@ -27437,6 +27458,7 @@ a.og-button {
 
 .msg_status:before {
     background-image: url("/img/icons/d03835718066a5a592a6426736e019.png");
+    background-size: 31px 960px;
     background-position: -16px -634px;
     display: block;
     content: "";
@@ -28243,6 +28265,7 @@ span.rewardbutton {
     height: 76px;
     margin-top: 1px;
     background: url("/img/icons/5681003b4f1fcb30edc5d0e62382a2.png") no-repeat 0 0;
+    background-size: 800px 314px;
 }
 .lifeform-item-icon.lifeform1,
 .lifeform-item-icon.lifeform2,
@@ -28325,6 +28348,7 @@ Movement
 #movementcomponent #planet {
     background-repeat: no-repeat;
     background-image:url("/img/icons/80bdc7676520797a4b3dfb3cbcd537.jpg");
+    background-size: 100% 100%;
     height: 250px;
     margin: 0 auto;
     position: relative;
@@ -29099,6 +29123,7 @@ span.reload { margin-left:7px;}
 
 #netz #planet {
 	background: url("/img/icons/6dafcd306b27d77508ef115722b6b0.jpg") no-repeat;
+    background-size: 100% 100%;
 	height: 250px;
 /*	position: relative;
 	width: 654px;
@@ -30688,6 +30713,7 @@ li.espionageReport a.shareReport, li.espionageReport a.hideReport {
 #activeBuffDetails .sale_badge.disabled,
 #buffBar .activate_item {
     background: url("/img/icons/f49f4260ff20f815d0a6470ed55ad3.png") no-repeat;
+    background-size: 180px 460px;
 }
 
 #buffBar {
@@ -30889,6 +30915,7 @@ ul.og-paginatable li.active {
     height:100%;
 
     background-image: url(/img/icons/d03835718066a5a592a6426736e019.png);
+    background-size: 31px 960px;
     background-position: 0px -561px;
 
     border-radius: 5px;
@@ -32149,6 +32176,7 @@ gradient-button .custom_btn.showPlanetProdOverviewBtn {
 
 #repairlayer .ships {
     background: #000000 url('/img/icons/c87ca034cccf5a16875c5a05239118.png');
+    background-size: 1360px 240px;
     background-repeat: no-repeat;
     margin-right: 10px;
     margin-bottom: 10px;
@@ -32254,6 +32282,7 @@ gradient-button .custom_btn.showPlanetProdOverviewBtn {
     height: 250px;
     margin: 0 auto 8px;
     background: url("/img/icons/dbeeb7b3b30e09448a6b0064288e7c.jpg");
+    background-size: 100% 100%;
 }
 
 #research header::after {
@@ -32752,6 +32781,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
     width: 654px;
     height: 250px;
     background: url('/img/icons/2df2040407a656a1dbc23bdea0014e.png');
+    background-size: 100% 100%;
     margin: 0 auto;
 }
 
@@ -33424,6 +33454,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
     height: 250px;
     margin: 0 auto 8px;
     background: url("/img/icons/4a2248baf2d19850da97bf3e69f2f0.jpg");
+    background-size: 100% 100%;
 }
 
 #shipyard header::after {
@@ -33574,6 +33605,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 /* Ships small */
 .sprite.ship.small {
     background-image: url('/img/icons/c87ca034cccf5a16875c5a05239118.png');
+    background-size: 1360px 240px;
     background-repeat: no-repeat;
     width:80px;
     height:80px;
@@ -33663,6 +33695,7 @@ div#resourcesettingscomponent .listOfResourceSettingsPerPlanet {width:315px;}
 /* Defenses small */
 .sprite.defense.small {
     background-image: url('/img/icons/8ca8bdbf47953336d3c915a50fd5d4.png');
+    background-size: 880px 240px;
     background-repeat: no-repeat;
     width:80px;
     height:80px;
@@ -39978,6 +40011,7 @@ Equipment
 #activeBuffDetails .sale_badge.disabled,
 #buffBar .activate_item {
     background: url("/img/icons/f49f4260ff20f815d0a6470ed55ad3.png") no-repeat;
+    background-size: 180px 460px;
 }
 
 
@@ -40771,6 +40805,7 @@ div.values .equipment .item_img a.timeLink span.time {left: 1px;}
 
 #tutorial #planet.header {
     background-image: url(/img/icons/7a8f00fc22aae3e3355d09de037655.jpg);
+    background-size: 100% 100%;
 }
 
 #tutorial #inhalt .shortCorner {top:4px;}

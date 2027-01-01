@@ -947,6 +947,7 @@
 
 .ui-accordion .ui-accordion-header:after,.ui-accordion .ui-accordion-header,.ui-accordion .ui-accordion-header .ui-icon {
     background-image: url(/img/icons/d03835718066a5a592a6426736e019.png);
+    background-size: 31px 960px;
     background-repeat: repeat-x
 }
 
