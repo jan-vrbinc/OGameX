@@ -1,0 +1,576 @@
+/* Individual 400x400 HQ WebP tiles (4xNomos8kSC) replacing the giant sprite sheet for instant decode & minimal GPU RAM. */
+.sprite_before.metalMine::before,
+.sprite_after.metalMine::after,
+.sprite.metalMine,
+technology-icon[regular][metalmine],
+.sprite.building.large.building1 {
+    background-image: url('/img/objects/hq/metalMine.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.crystalMine::before,
+.sprite_after.crystalMine::after,
+.sprite.crystalMine,
+technology-icon[regular][crystalmine],
+.sprite.building.large.building2 {
+    background-image: url('/img/objects/hq/crystalMine.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.deuteriumSynthesizer::before,
+.sprite_after.deuteriumSynthesizer::after,
+.sprite.deuteriumSynthesizer,
+technology-icon[regular][deuteriumsynthesizer],
+.sprite.building.large.building3 {
+    background-image: url('/img/objects/hq/deuteriumSynthesizer.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.solarPlant::before,
+.sprite_after.solarPlant::after,
+.sprite.solarPlant,
+technology-icon[regular][solarplant],
+.sprite.building.large.building4 {
+    background-image: url('/img/objects/hq/solarPlant.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.fusionPlant::before,
+.sprite_after.fusionPlant::after,
+.sprite.fusionPlant,
+technology-icon[regular][fusionplant],
+.sprite.building.large.building5 {
+    background-image: url('/img/objects/hq/fusionPlant.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.solarSatellite::before,
+.sprite_after.solarSatellite::after,
+.sprite.solarSatellite,
+technology-icon[regular][solarsatellite] {
+    background-image: url('/img/objects/hq/solarSatellite.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.metalStorage::before,
+.sprite_after.metalStorage::after,
+.sprite.metalStorage,
+technology-icon[regular][metalstorage],
+.sprite.building.large.building22 {
+    background-image: url('/img/objects/hq/metalStorage.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.crystalStorage::before,
+.sprite_after.crystalStorage::after,
+.sprite.crystalStorage,
+technology-icon[regular][crystalstorage],
+.sprite.building.large.building23 {
+    background-image: url('/img/objects/hq/crystalStorage.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.deuteriumStorage::before,
+.sprite_after.deuteriumStorage::after,
+.sprite.deuteriumStorage,
+technology-icon[regular][deuteriumstorage],
+.sprite.building.large.building24 {
+    background-image: url('/img/objects/hq/deuteriumStorage.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.roboticsFactory::before,
+.sprite_after.roboticsFactory::after,
+.sprite.roboticsFactory,
+technology-icon[regular][roboticsfactory],
+.sprite.building.large.building14 {
+    background-image: url('/img/objects/hq/roboticsFactory.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.shipyard::before,
+.sprite_after.shipyard::after,
+.sprite.shipyard,
+technology-icon[regular][shipyard],
+.sprite.building.large.building21 {
+    background-image: url('/img/objects/hq/shipyard.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.researchLaboratory::before,
+.sprite_after.researchLaboratory::after,
+.sprite.researchLaboratory,
+technology-icon[regular][researchlaboratory],
+.sprite.building.large.building31 {
+    background-image: url('/img/objects/hq/researchLaboratory.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.allianceDepot::before,
+.sprite_after.allianceDepot::after,
+.sprite.allianceDepot,
+technology-icon[regular][alliancedepot],
+.sprite.building.large.building34 {
+    background-image: url('/img/objects/hq/allianceDepot.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.missileSilo::before,
+.sprite_after.missileSilo::after,
+.sprite.missileSilo,
+technology-icon[regular][missilesilo],
+.sprite.building.large.building44 {
+    background-image: url('/img/objects/hq/missileSilo.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.naniteFactory::before,
+.sprite_after.naniteFactory::after,
+.sprite.naniteFactory,
+technology-icon[regular][nanitefactory],
+.sprite.building.large.building15 {
+    background-image: url('/img/objects/hq/naniteFactory.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.terraformer::before,
+.sprite_after.terraformer::after,
+.sprite.terraformer,
+technology-icon[regular][terraformer],
+.sprite.building.large.building33 {
+    background-image: url('/img/objects/hq/terraformer.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.moonbase::before,
+.sprite_after.moonbase::after,
+.sprite.moonbase,
+technology-icon[regular][moonbase] {
+    background-image: url('/img/objects/hq/moonbase.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.sensorPhalanx::before,
+.sprite_after.sensorPhalanx::after,
+.sprite.sensorPhalanx,
+technology-icon[regular][sensorphalanx] {
+    background-image: url('/img/objects/hq/sensorPhalanx.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.jumpGate::before,
+.sprite_after.jumpGate::after,
+.sprite.jumpGate,
+technology-icon[regular][jumpgate] {
+    background-image: url('/img/objects/hq/jumpGate.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.repairDock::before,
+.sprite_after.repairDock::after,
+.sprite.repairDock,
+technology-icon[regular][repairdock],
+.sprite.building.large.building36 {
+    background-image: url('/img/objects/hq/repairDock.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.rocketLauncher::before,
+.sprite_after.rocketLauncher::after,
+.sprite.rocketLauncher,
+technology-icon[regular][rocketlauncher],
+.sprite.defense.large.defense401 {
+    background-image: url('/img/objects/hq/rocketLauncher.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.laserCannonLight::before,
+.sprite_after.laserCannonLight::after,
+.sprite.laserCannonLight,
+technology-icon[regular][lasercannonlight] {
+    background-image: url('/img/objects/hq/laserCannonLight.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.laserCannonHeavy::before,
+.sprite_after.laserCannonHeavy::after,
+.sprite.laserCannonHeavy,
+technology-icon[regular][lasercannonheavy] {
+    background-image: url('/img/objects/hq/laserCannonHeavy.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.gaussCannon::before,
+.sprite_after.gaussCannon::after,
+.sprite.gaussCannon,
+technology-icon[regular][gausscannon] {
+    background-image: url('/img/objects/hq/gaussCannon.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.ionCannon::before,
+.sprite_after.ionCannon::after,
+.sprite.ionCannon,
+technology-icon[regular][ioncannon] {
+    background-image: url('/img/objects/hq/ionCannon.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.plasmaCannon::before,
+.sprite_after.plasmaCannon::after,
+.sprite.plasmaCannon,
+technology-icon[regular][plasmacannon] {
+    background-image: url('/img/objects/hq/plasmaCannon.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.shieldDomeSmall::before,
+.sprite_after.shieldDomeSmall::after,
+.sprite.shieldDomeSmall,
+technology-icon[regular][shielddomesmall] {
+    background-image: url('/img/objects/hq/shieldDomeSmall.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.shieldDomeLarge::before,
+.sprite_after.shieldDomeLarge::after,
+.sprite.shieldDomeLarge,
+technology-icon[regular][shielddomelarge] {
+    background-image: url('/img/objects/hq/shieldDomeLarge.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.missileInterceptor::before,
+.sprite_after.missileInterceptor::after,
+.sprite.missileInterceptor,
+technology-icon[regular][missileinterceptor] {
+    background-image: url('/img/objects/hq/missileInterceptor.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.missileInterplanetary::before,
+.sprite_after.missileInterplanetary::after,
+.sprite.missileInterplanetary,
+technology-icon[regular][missileinterplanetary] {
+    background-image: url('/img/objects/hq/missileInterplanetary.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.fighterLight::before,
+.sprite_after.fighterLight::after,
+.sprite.fighterLight,
+technology-icon[regular][fighterlight] {
+    background-image: url('/img/objects/hq/fighterLight.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.fighterHeavy::before,
+.sprite_after.fighterHeavy::after,
+.sprite.fighterHeavy,
+technology-icon[regular][fighterheavy] {
+    background-image: url('/img/objects/hq/fighterHeavy.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.cruiser::before,
+.sprite_after.cruiser::after,
+.sprite.cruiser,
+technology-icon[regular][cruiser] {
+    background-image: url('/img/objects/hq/cruiser.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.battleship::before,
+.sprite_after.battleship::after,
+.sprite.battleship,
+technology-icon[regular][battleship] {
+    background-image: url('/img/objects/hq/battleship.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.interceptor::before,
+.sprite_after.interceptor::after,
+.sprite.interceptor,
+technology-icon[regular][interceptor] {
+    background-image: url('/img/objects/hq/interceptor.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.bomber::before,
+.sprite_after.bomber::after,
+.sprite.bomber,
+technology-icon[regular][bomber] {
+    background-image: url('/img/objects/hq/bomber.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.destroyer::before,
+.sprite_after.destroyer::after,
+.sprite.destroyer,
+technology-icon[regular][destroyer] {
+    background-image: url('/img/objects/hq/destroyer.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.deathstar::before,
+.sprite_after.deathstar::after,
+.sprite.deathstar,
+technology-icon[regular][deathstar] {
+    background-image: url('/img/objects/hq/deathstar.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.transporterSmall::before,
+.sprite_after.transporterSmall::after,
+.sprite.transporterSmall,
+technology-icon[regular][transportersmall] {
+    background-image: url('/img/objects/hq/transporterSmall.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.transporterLarge::before,
+.sprite_after.transporterLarge::after,
+.sprite.transporterLarge,
+technology-icon[regular][transporterlarge] {
+    background-image: url('/img/objects/hq/transporterLarge.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.colonyShip::before,
+.sprite_after.colonyShip::after,
+.sprite.colonyShip,
+technology-icon[regular][colonyship] {
+    background-image: url('/img/objects/hq/colonyShip.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.recycler::before,
+.sprite_after.recycler::after,
+.sprite.recycler,
+technology-icon[regular][recycler] {
+    background-image: url('/img/objects/hq/recycler.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.espionageProbe::before,
+.sprite_after.espionageProbe::after,
+.sprite.espionageProbe,
+technology-icon[regular][espionageprobe] {
+    background-image: url('/img/objects/hq/espionageProbe.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.reaper::before,
+.sprite_after.reaper::after,
+.sprite.reaper,
+technology-icon[regular][reaper] {
+    background-image: url('/img/objects/hq/reaper.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.explorer::before,
+.sprite_after.explorer::after,
+.sprite.explorer:not(.characterclass):not(.allianceclass),
+technology-icon[regular][explorer] {
+    background-image: url('/img/objects/hq/explorer.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.resbuggy::before,
+.sprite_after.resbuggy::after,
+.sprite.resbuggy,
+technology-icon[regular][resbuggy] {
+    background-image: url('/img/objects/hq/resbuggy.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.energyTechnology::before,
+.sprite_after.energyTechnology::after,
+.sprite.energyTechnology,
+technology-icon[regular][energytechnology] {
+    background-image: url('/img/objects/hq/energyTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.laserTechnology::before,
+.sprite_after.laserTechnology::after,
+.sprite.laserTechnology,
+technology-icon[regular][lasertechnology] {
+    background-image: url('/img/objects/hq/laserTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.ionTechnology::before,
+.sprite_after.ionTechnology::after,
+.sprite.ionTechnology,
+technology-icon[regular][iontechnology] {
+    background-image: url('/img/objects/hq/ionTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.hyperspaceTechnology::before,
+.sprite_after.hyperspaceTechnology::after,
+.sprite.hyperspaceTechnology,
+technology-icon[regular][hyperspacetechnology] {
+    background-image: url('/img/objects/hq/hyperspaceTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.plasmaTechnology::before,
+.sprite_after.plasmaTechnology::after,
+.sprite.plasmaTechnology,
+technology-icon[regular][plasmatechnology] {
+    background-image: url('/img/objects/hq/plasmaTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.combustionDriveTechnology::before,
+.sprite_after.combustionDriveTechnology::after,
+.sprite.combustionDriveTechnology,
+technology-icon[regular][combustiondrivetechnology] {
+    background-image: url('/img/objects/hq/combustionDriveTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.impulseDriveTechnology::before,
+.sprite_after.impulseDriveTechnology::after,
+.sprite.impulseDriveTechnology,
+technology-icon[regular][impulsedrivetechnology] {
+    background-image: url('/img/objects/hq/impulseDriveTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.hyperspaceDriveTechnology::before,
+.sprite_after.hyperspaceDriveTechnology::after,
+.sprite.hyperspaceDriveTechnology,
+technology-icon[regular][hyperspacedrivetechnology] {
+    background-image: url('/img/objects/hq/hyperspaceDriveTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.espionageTechnology::before,
+.sprite_after.espionageTechnology::after,
+.sprite.espionageTechnology,
+technology-icon[regular][espionagetechnology] {
+    background-image: url('/img/objects/hq/espionageTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.computerTechnology::before,
+.sprite_after.computerTechnology::after,
+.sprite.computerTechnology,
+technology-icon[regular][computertechnology] {
+    background-image: url('/img/objects/hq/computerTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.astrophysicsTechnology::before,
+.sprite_after.astrophysicsTechnology::after,
+.sprite.astrophysicsTechnology,
+technology-icon[regular][astrophysicstechnology] {
+    background-image: url('/img/objects/hq/astrophysicsTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.researchNetworkTechnology::before,
+.sprite_after.researchNetworkTechnology::after,
+.sprite.researchNetworkTechnology,
+technology-icon[regular][researchnetworktechnology] {
+    background-image: url('/img/objects/hq/researchNetworkTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.gravitonTechnology::before,
+.sprite_after.gravitonTechnology::after,
+.sprite.gravitonTechnology,
+technology-icon[regular][gravitontechnology] {
+    background-image: url('/img/objects/hq/gravitonTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.armorTechnology::before,
+.sprite_after.armorTechnology::after,
+.sprite.armorTechnology,
+technology-icon[regular][armortechnology] {
+    background-image: url('/img/objects/hq/armorTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.weaponsTechnology::before,
+.sprite_after.weaponsTechnology::after,
+.sprite.weaponsTechnology,
+technology-icon[regular][weaponstechnology] {
+    background-image: url('/img/objects/hq/weaponsTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
+.sprite_before.shieldingTechnology::before,
+.sprite_after.shieldingTechnology::after,
+.sprite.shieldingTechnology,
+technology-icon[regular][shieldingtechnology] {
+    background-image: url('/img/objects/hq/shieldingTechnology.webp') !important;
+    background-position: center !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat;
+}
