@@ -439,7 +439,8 @@ ogame.messages = {
         $("#contentWrapper #buttonz div.js_tabs.tabs_wrap.ui-tabs").on("click", "ul li.list_item", function () {
             var a = ogame.messages.getCurrentMessageTab()
         });
-        $("body").on("click", ".msg_actions .icon_not_favorited", function (d) {
+        $("body").off(".messagesInit");
+        $("body").on("click.messagesInit", ".msg_actions .icon_not_favorited", function (d) {
             var a = $(this).parents("li.msg").data("msg-id") || $(this).parents("div.detail_msg").data("msg-id");
             $.ajax({
                 type: "POST",
@@ -463,7 +464,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".msg_actions .icon_favorited", function (d) {
+        }).on("click.messagesInit", ".msg_actions .icon_favorited", function (d) {
             var a = $(this).parents("li.msg").data("msg-id") || $(this).parents("div.detail_msg").data("msg-id");
             $.ajax({
                 type: "POST",
@@ -487,7 +488,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".js_actionKill", function (d) {
+        }).on("click.messagesInit", ".js_actionKill", function (d) {
             var a = $(this).parents("li.msg").data("msg-id");
             console.log(a);
             console.log('this is the message id');
@@ -506,7 +507,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".js_actionKillAll", function (a) {
+        }).on("click.messagesInit", ".js_actionKillAll", function (a) {
             console.log(ogame.messages.getCurrentMessageTab());
             return;
             $.ajax({
@@ -529,7 +530,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".js_actionKillDetail", function (d) {
+        }).on("click.messagesInit", ".js_actionKillDetail", function (d) {
             var a = $(".overlayDiv .detail_msg").data("msg-id");
             $.ajax({
                 type: "POST",
@@ -546,7 +547,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".js_actionRevive", function (d) {
+        }).on("click.messagesInit", ".js_actionRevive", function (d) {
             var a = $(this).parents("li.msg").data("msg-id");
             if (a === undefined) {
                 a = $(this).parents("div.detail_msg").data("msg-id")
@@ -568,7 +569,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".js_actionReviveAll", function (a) {
+        }).on("click.messagesInit", ".js_actionReviveAll", function (a) {
             $.ajax({
                 type: "POST",
                 url: "?page=messages",
@@ -589,7 +590,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".js_actionDelete", function (d) {
+        }).on("click.messagesInit", ".js_actionDelete", function (d) {
             var a = $(this).parents("li.msg").data("msg-id");
             $.ajax({
                 type: "POST",
@@ -606,7 +607,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".js_actionDeleteAll", function (d) {
+        }).on("click.messagesInit", ".js_actionDeleteAll", function (d) {
             var a = $(this).parents("li.msg").data("msg-id");
             $.ajax({
                 type: "POST",
@@ -628,7 +629,7 @@ ogame.messages = {
                 error: function () {
                 }
             })
-        }).on("click", ".paginator", function (h) {
+        }).on("click.messagesInit", ".paginator", function (h) {
             // Skip if pagination button is disabled
             if ($(this).hasClass('disabled')) {
                 return false;
@@ -666,7 +667,7 @@ ogame.messages = {
                     }
                 })
             }
-        }).on("click", ".jumpToAllianceApplications", function (a) {
+        }).on("click.messagesInit", ".jumpToAllianceApplications", function (a) {
             location.href = "index.php?page=alliance&tab=applications"
         })
     }, selectCurrentMessageTab: function () {

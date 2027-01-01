@@ -97,9 +97,14 @@
                     .then(data => {
                         if (data.status === 'success') {
                             fadeBox('Character class selected successfully!', false);
-                            setTimeout(function() {
-                                location.reload();
+                            var selectReloadTimer = setTimeout(function() {
+                                if (window.OGameXShell) {
+                                    window.OGameXShell.softRefreshOrReload();
+                                } else {
+                                    location.reload();
+                                }
                             }, 1000);
+                            if (window.OGameXShell) { window.OGameXShell.trackTimeout(selectReloadTimer); }
                         } else if (data.lackingDM) {
                             errorBoxDecision(
                                 'Not enough Dark Matter',
@@ -107,7 +112,11 @@
                                 'Buy Dark Matter',
                                 'Cancel',
                                 function() {
-                                    window.location.href = '/premium';
+                                    if (window.OGameXShell && window.OGameXShell.canHandle('/premium')) {
+                                        window.OGameXShell.navigate('/premium');
+                                    } else {
+                                        window.location.href = '/premium';
+                                    }
                                 }
                             );
                         } else {
@@ -140,9 +149,14 @@
                     .then(data => {
                         if (data.status === 'success') {
                             fadeBox('Character class deactivated successfully!', false);
-                            setTimeout(function() {
-                                location.reload();
+                            var deselectReloadTimer = setTimeout(function() {
+                                if (window.OGameXShell) {
+                                    window.OGameXShell.softRefreshOrReload();
+                                } else {
+                                    location.reload();
+                                }
                             }, 1000);
+                            if (window.OGameXShell) { window.OGameXShell.trackTimeout(deselectReloadTimer); }
                         } else {
                             fadeBox(data.message, true);
                         }

@@ -154,7 +154,7 @@
                 return ids.length ? Math.max.apply(null, ids) : 0;
             }
 
-            setInterval(function() {
+            var chatPollInterval = setInterval(function() {
                 $.ajax({
                     url: '{{ route("chat.history") }}',
                     type: 'POST',
@@ -179,6 +179,7 @@
                     }
                 });
             }, 5000);
+            if (window.OGameXShell) { window.OGameXShell.trackInterval(chatPollInterval); }
         });
         </script>
     @elseif(isset($chatAllianceId) && $chatAllianceId)
@@ -320,7 +321,7 @@
                 return ids.length ? Math.max.apply(null, ids) : 0;
             }
 
-            setInterval(function() {
+            var allianceChatPollInterval = setInterval(function() {
                 $.ajax({
                     url: '{{ route("chat.history") }}',
                     type: 'POST',
@@ -344,6 +345,7 @@
                     }
                 });
             }, 5000);
+            if (window.OGameXShell) { window.OGameXShell.trackInterval(allianceChatPollInterval); }
         });
         </script>
     @else

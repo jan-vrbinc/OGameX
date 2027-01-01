@@ -9,7 +9,8 @@
 (function () {
     'use strict';
 
-    var PHASE1_PATH_RE = /^\/(overview|resources(\/settings)?|facilities|research|shipyard|defense|highscore|rewards|premium|shop)\/?$/;
+    // Phase 1 + Phase 2 allow-list. Explicitly excludes /buddies, /merchant*, /planet-move, and /admin*.
+    var PARTIAL_PATH_RE = /^\/(overview|resources(\/settings)?|facilities|research|shipyard|defense|highscore|rewards|premium|shop|fleet(\/movement)?|galaxy|messages|alliance(\/apply\/\d+)?|options|characterclass|chat)\/?$/;
     var CONTENT_SELECTOR = '#ogamex-content';
     var PLANET_BAR_SELECTOR = '#planetbarcomponent';
     var LOADING_DELAY_MS = 120;
@@ -65,7 +66,7 @@
             return false;
         }
 
-        return PHASE1_PATH_RE.test(parsed.pathname);
+        return PARTIAL_PATH_RE.test(parsed.pathname);
     }
 
     function trackInterval(id) {
@@ -154,6 +155,19 @@
         window.currentIndex = 0;
         window.currentChar = 0;
         window.linetwo = 0;
+        window.fadingDivs = [];
+        window.alliance = null;
+        if (window.fleetDispatcher) {
+            if (window.fleetDispatcher.timerTimes) {
+                clearInterval(window.fleetDispatcher.timerTimes);
+                window.fleetDispatcher.timerTimes = null;
+            }
+            if (window.fleetDispatcher.fetchTargetPlayerDataTimeout) {
+                clearTimeout(window.fleetDispatcher.fetchTargetPlayerDataTimeout);
+                window.fleetDispatcher.fetchTargetPlayerDataTimeout = null;
+            }
+            window.fleetDispatcher = null;
+        }
     }
 
     function cleanup() {
@@ -176,7 +190,9 @@
         }
         onLeaveCallbacks.length = 0;
 
-        $(document).off('.technologyDetails .spaceDock');
+        $(document).off('.technologyDetails .spaceDock .galaxy .requestsReady .standardFleet');
+        $(document.documentElement).off('.galaxy');
+        $('body').off('.messagesInit');
 
         clearPageTimers();
         resetPageGlobals();
@@ -209,7 +225,7 @@
             { href: '/defense', icon: '.menuImage.defense', button: isRoute('defense'), iconHighlight: isRoute('defense') },
             { href: '/fleet', icon: '.menuImage.fleet1', button: isRoute('fleet*'), iconHighlight: isRoute('fleet*') },
             { href: '/galaxy', icon: '.menuImage.galaxy', button: isRoute('galaxy'), iconHighlight: isRoute('galaxy') },
-            { href: '/alliance', icon: '.menuImage.alliance', button: isRoute('alliance'), iconHighlight: isRoute('alliance') },
+            { href: '/alliance', icon: '.menuImage.alliance', button: isRoute('alliance*'), iconHighlight: isRoute('alliance*') },
             { href: '/premium', icon: '.menuImage.premium', button: isRoute('premium'), iconHighlight: isRoute('premium') },
             { href: '/shop', icon: '.menuImage.shop', button: isRoute('shop'), iconHighlight: isRoute('shop') }
         ];

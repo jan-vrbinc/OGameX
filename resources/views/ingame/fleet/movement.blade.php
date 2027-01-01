@@ -63,7 +63,11 @@
 
             function reloadPage()
             {
-                openParentLocation("{{ route('fleet.movement') }}");
+                if (window.OGameXShell) {
+                    window.OGameXShell.softRefreshOrReload();
+                } else {
+                    openParentLocation("{{ route('fleet.movement') }}");
+                }
             }
 
             var currentMovementTabExtensionStates = {!! json_encode(collect($fleet_events)->mapWithKeys(fn($e) => [$e->id => [1, $e->mission_time_arrival]])) !!};

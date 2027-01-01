@@ -237,8 +237,13 @@
             function doExpedition()
             {
                 let expeditionLink = "{{ route('fleet.index') }}";
+                var url = expeditionLink + "?mission=15&galaxy=" + galaxy + "&system=" + system + "&position=16&type=1";
 
-                location.href = expeditionLink + "?mission=15&galaxy=" + galaxy + "&system=" + system + "&position=16&type=1";
+                if (window.OGameXShell && window.OGameXShell.canHandle(url)) {
+                    window.OGameXShell.navigate(url);
+                } else {
+                    location.href = url;
+                }
             }
 
         </script>
@@ -750,8 +755,8 @@
             var buildListCountdowns = new Array();
             (function($){
                 initGalaxyNew();
-                $(document.documentElement).off( "keyup" );
-                $(document.documentElement).on( "keyup", keyevent );
+                $(document.documentElement).off("keyup.galaxy");
+                $(document.documentElement).on("keyup.galaxy", keyevent);
             })(jQuery)
 
             // Initialize buddy dialog after it loads
@@ -885,7 +890,8 @@
             };
 
             // Handle buddy request button clicks in galaxy (using event delegation for dynamically loaded content)
-            $(document).on('click', '.buddyrequest, .sendBuddyRequestLink', function(e) {
+            $(document).off('.galaxy');
+            $(document).on('click.galaxy', '.buddyrequest, .sendBuddyRequestLink', function(e) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 // Extract player info from data attributes
@@ -899,7 +905,7 @@
             });
 
             // Handle ignore player button clicks
-            $(document).on('click', '.ignorePlayerLink', function(e) {
+            $(document).on('click.galaxy', '.ignorePlayerLink', function(e) {
                 e.preventDefault();
                 var playerId = $(this).data('playerid');
                 var playerName = $(this).data('playername');

@@ -14970,10 +14970,11 @@ function reportMessageCallback() {
 }
 
 function requestsReady() {
-  $(document).on('click', '.acceptRequest', acceptRequest);
-  $(document).on('click', '.rejectRequest', rejectRequest);
-  $(document).on('click', '.cancelRequest', cancelRequest);
-  $(document).on('click', '.reportRequest', reportRequest);
+  $(document).off('.requestsReady');
+  $(document).on('click.requestsReady', '.acceptRequest', acceptRequest);
+  $(document).on('click.requestsReady', '.rejectRequest', rejectRequest);
+  $(document).on('click.requestsReady', '.cancelRequest', cancelRequest);
+  $(document).on('click.requestsReady', '.reportRequest', reportRequest);
 }
 
 function initBuddyRequestForm() {
@@ -40898,7 +40899,8 @@ function deleteTemplate(id) {
 
 function initStandardFleet() {
   // Use event delegation on document to catch when the dialog opens
-  $(document).on('dialogopen', '.ui-dialog', function(e) {
+  $(document).off('.standardFleet');
+  $(document).on('dialogopen.standardFleet', '.ui-dialog', function(e) {
     var $dialog = $(e.target);
     if ($dialog.find('#fleetTemplates').length > 0 || $dialog.attr('aria-describedby') === 'zeuch666') {
       // Use cached templates if available for instant display
@@ -40912,7 +40914,7 @@ function initStandardFleet() {
   });
 
   // Handle save button click directly via AJAX
-  $(document).off('click', '.standardFleetSubmit').on('click', '.standardFleetSubmit', function(e) {
+  $(document).off('click.standardFleet', '.standardFleetSubmit').on('click.standardFleet', '.standardFleetSubmit', function(e) {
     e.preventDefault();
     e.stopPropagation();
 

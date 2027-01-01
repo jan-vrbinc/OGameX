@@ -94,6 +94,40 @@ class PartialNavigationTest extends IsolatedAccountTestCase
     }
 
     /**
+     * Phase 2 allow-listed routes also return valid partial JSON envelopes.
+     */
+    public function testPhase2RoutesReturnValidPartialResponses(): void
+    {
+        $routes = [
+            '/fleet',
+            '/galaxy',
+            '/messages',
+            '/alliance',
+            '/options',
+            '/characterclass',
+            '/chat',
+        ];
+
+        foreach ($routes as $route) {
+            $response = $this->withHeaders([
+                'X-OGameX-Partial' => '1',
+            ])->get($route);
+
+            $response->assertStatus(200);
+            $response->assertHeader('Content-Type', 'application/json');
+            $payload = $response->json();
+            $this->assertIsArray($payload);
+            $this->assertStringNotContainsString('<!DOCTYPE html>', $payload['html']);
+            $this->assertArrayHasKey('chrome', $payload);
+        }
+
+        // /fleet/movement redirects to /fleet when no active fleets exist; partial requests must preserve the 302.
+        $this->withHeaders(['X-OGameX-Partial' => '1'])
+            ->get('/fleet/movement')
+            ->assertRedirect('/fleet');
+    }
+
+    /**
      * Disabling app.partial_nav_enabled forces full HTML SSR even when the partial header is sent.
      */
     public function testKillSwitchReturnsFullHtml(): void
