@@ -231,10 +231,10 @@ class ResourcesController extends AbstractBuildingsController
      * @param Request $request
      * @param PlayerService $player
      *
-     * @return RedirectResponse
+     * @return RedirectResponse|JsonResponse
      * @throws Exception
      */
-    public function settingsUpdate(Request $request, PlayerService $player): RedirectResponse
+    public function settingsUpdate(Request $request, PlayerService $player): RedirectResponse|JsonResponse
     {
         $this->planet = $player->planets->current();
 
@@ -246,8 +246,29 @@ class ResourcesController extends AbstractBuildingsController
             }
         }
 
-        // @TODO: add resource recalculation method here when this value will be
-        // cached.
+        // Recalculate and persist production/energy immediately so same-second requests
+        // (and GlobalGame's needsUpdate() fast path) never serve stale resource stats.
+        $this->planet->updateResourceProductionStats();
+
+        if ((bool) config('app.partial_nav_enabled', true) && $request->header('X-OGameX-Partial') === '1') {
+            $request->attributes->set('ogamex_partial', true);
+            $html = $this->settings($request, $player)->render();
+            $chrome = $request->attributes->get('ogamex_chrome');
+
+            if (is_array($chrome)) {
+                return response()->json([
+                    'url' => route('resources.settings'),
+                    'path' => 'resources/settings',
+                    'title' => config('app.name', 'Laravel'),
+                    'body_id' => $chrome['body_id'] ?? 'resourceSettings',
+                    'html' => $html,
+                    'chrome' => $chrome,
+                ])
+                    ->header('Vary', 'X-OGameX-Partial')
+                    ->header('Cache-Control', 'private, no-store, max-age=0');
+            }
+        }
+
         return redirect()->route('resources.settings');
     }
 }

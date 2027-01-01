@@ -484,6 +484,40 @@
         }
     }
 
+    function applyPartialResponse(data, fallbackUrl, options) {
+        var opts = options || {};
+        var push = opts.push !== false;
+        var preserveScroll = Boolean(opts.preserveScroll);
+        var parsed = parseSameOriginUrl(fallbackUrl || window.location.href);
+        var targetUrl = (data && data.url) || (parsed ? parsed.href : window.location.href);
+
+        if (!data || typeof data.html !== 'string' || !data.chrome) {
+            window.location.assign(targetUrl);
+            return false;
+        }
+
+        try {
+            cleanup();
+            applyChrome(data.chrome, data.path || (parsed ? parsed.pathname : window.location.pathname));
+            if (data.title) {
+                document.title = data.title;
+            }
+            if (push) {
+                window.history.pushState({ ogamexPartial: true }, '', targetUrl);
+            }
+            swapContent(data.html);
+            reinitContentWidgets();
+            if (!preserveScroll) {
+                window.scrollTo(0, 0);
+            }
+            return true;
+        } catch (err) {
+            console.error('OGameXShell swap failed, falling back to full load:', err);
+            window.location.assign(targetUrl);
+            return false;
+        }
+    }
+
     function navigate(url, options) {
         var opts = options || {};
         var push = opts.push !== false;
@@ -533,31 +567,10 @@
                     return false;
                 }
 
-                if (!data || typeof data.html !== 'string' || !data.chrome) {
-                    window.location.assign(parsed.href);
-                    return false;
-                }
-
-                try {
-                    cleanup();
-                    applyChrome(data.chrome, data.path || parsed.pathname);
-                    if (data.title) {
-                        document.title = data.title;
-                    }
-                    if (push) {
-                        window.history.pushState({ ogamexPartial: true }, '', data.url || parsed.href);
-                    }
-                    swapContent(data.html);
-                    reinitContentWidgets();
-                    if (!preserveScroll) {
-                        window.scrollTo(0, 0);
-                    }
-                    return true;
-                } catch (err) {
-                    console.error('OGameXShell swap failed, falling back to full load:', err);
-                    window.location.assign(parsed.href);
-                    return false;
-                }
+                return applyPartialResponse(data, parsed.href, {
+                    push: push,
+                    preserveScroll: preserveScroll
+                });
             });
         }).catch(function (err) {
             if (err && err.name === 'AbortError') {
@@ -642,6 +655,7 @@
 
     window.OGameXShell = {
         canHandle: canHandle,
+        applyPartialResponse: applyPartialResponse,
         navigate: navigate,
         softRefreshOrReload: softRefreshOrReload,
         trackInterval: trackInterval,

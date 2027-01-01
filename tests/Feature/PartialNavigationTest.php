@@ -128,6 +128,32 @@ class PartialNavigationTest extends IsolatedAccountTestCase
     }
 
     /**
+     * Updating resource settings recalculates energy/production immediately in the same request
+     * and returns a partial JSON payload when X-OGameX-Partial: 1 is sent.
+     */
+    public function testResourceSettingsUpdateRecalculatesImmediatelyOverPartialAjax(): void
+    {
+        $this->planetSetObjectLevel('metal_mine', 5);
+        $this->planetSetObjectLevel('solar_plant', 5);
+        $this->planetService->updateResourceProductionStats();
+        $energyBefore = $this->planetService->energy()->get();
+
+        $response = $this->withHeaders([
+            'X-OGameX-Partial' => '1',
+        ])->post('/resources/settings', [
+            'saveSettings' => 1,
+            'last1' => 0,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertHeader('Content-Type', 'application/json');
+        $payload = $response->json();
+        $this->assertIsArray($payload);
+        $this->assertSame('resourceSettings', $payload['body_id']);
+        $this->assertGreaterThan($energyBefore, $payload['chrome']['resources']['resources']['energy']['amount']);
+    }
+
+    /**
      * Disabling app.partial_nav_enabled forces full HTML SSR even when the partial header is sent.
      */
     public function testKillSwitchReturnsFullHtml(): void

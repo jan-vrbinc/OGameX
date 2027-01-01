@@ -17,7 +17,7 @@
             <div class="headerRS"><a href="{{ route('resources.index') }}" class="close_details close_ressources"></a>
             </div>
             <div class="mainRS">
-                <form method="POST" action="{{ route('resources.settingsUpdate') }}">
+                <form id="resourceSettingsForm" method="POST" action="{{ route('resources.settingsUpdate') }}">
                     {{ csrf_field() }}
                     <input type="hidden" name="saveSettings" value="1">
                     <input type="hidden" name="token" value="1e31c04875d85148ce663b4eb30d328c">
@@ -549,6 +549,45 @@
                 $(this).addClass('hover');
             }, function () {
                 $(this).removeClass('hover');
+            });
+
+            var $form = $('#resourceSettingsForm');
+            $form.off('submit.resourceSettings').on('submit.resourceSettings', function (e) {
+                if (!window.OGameXShell || !window.OGameXShell.canHandle(window.location.href) || typeof window.fetch !== 'function') {
+                    return;
+                }
+
+                e.preventDefault();
+                var form = this;
+                var $submit = $form.find('input[type="submit"]');
+                $submit.prop('disabled', true);
+
+                window.fetch(form.action, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-OGameX-Partial': '1',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: new FormData(form)
+                }).then(function (response) {
+                    var contentType = (response.headers.get('Content-Type') || '').toLowerCase();
+                    if (!response.ok || response.redirected || contentType.indexOf('application/json') === -1) {
+                        window.location.assign(response.redirected ? response.url : window.location.href);
+                        return;
+                    }
+                    return response.json().then(function (data) {
+                        window.OGameXShell.applyPartialResponse(data, window.location.href, {
+                            push: false,
+                            preserveScroll: true
+                        });
+                    });
+                }).catch(function () {
+                    form.submit();
+                }).finally(function () {
+                    $submit.prop('disabled', false);
+                });
             });
         }
 
