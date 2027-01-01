@@ -29,13 +29,13 @@ fi
 
 if [ "$role" = "scheduler" ]; then
     while true; do
-        php /var/www/artisan schedule:run --verbose --no-interaction
+        su -s /bin/sh -c "php /var/www/artisan schedule:run --verbose --no-interaction" www-data
         sleep 60
     done
 elif [ "$role" = "queue" ]; then
-    php /var/www/artisan queue:work --verbose --no-interaction
+    exec su -s /bin/sh -c "php /var/www/artisan queue:work --verbose --no-interaction" www-data
 elif [ "$role" = "reverb" ]; then
-    php /var/www/artisan reverb:start --host="${REVERB_SERVER_HOST:-0.0.0.0}" --port="${REVERB_SERVER_PORT:-8090}"
+    exec su -s /bin/sh -c "php /var/www/artisan reverb:start --host=${REVERB_SERVER_HOST:-0.0.0.0} --port=${REVERB_SERVER_PORT:-8090}" www-data
 elif [ "$role" = "app" ]; then
     if [ "$is_baked_prod" = true ]; then
         echo "Baked production image detected. Syncing storage and public volumes..."
