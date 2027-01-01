@@ -164,26 +164,30 @@
                     sessionStorage.removeItem('triggerSpaceDock');
 
                     // Use a more direct approach - click the space dock building itself
-                    setTimeout(() => {
+                    var spaceDockInitTimer = setTimeout(() => {
                         const $spaceDock = $('.technology[data-technology="36"]');
                         if ($spaceDock.length > 0) {
                             // Click the space dock building element itself (not the details button)
                             const $buildingContent = $spaceDock.find('span, div').not('.details');
                             if ($buildingContent.length > 0) {
                                 $buildingContent.first().trigger('click');
-                                setTimeout(checkAndLoadWreckField, 1000);
+                                var wfLoadTimer = setTimeout(checkAndLoadWreckField, 1000);
+                                if (window.OGameXShell) { window.OGameXShell.trackTimeout(wfLoadTimer); }
                             } else {
                                 $spaceDock.first().trigger('click');
-                                setTimeout(checkAndLoadWreckField, 1000);
+                                var wfLoadTimerAlt = setTimeout(checkAndLoadWreckField, 1000);
+                                if (window.OGameXShell) { window.OGameXShell.trackTimeout(wfLoadTimerAlt); }
                             }
                         } else {
                             console.error('Space dock element not found');
                         }
                     }, 1000);
+                    if (window.OGameXShell) { window.OGameXShell.trackTimeout(spaceDockInitTimer); }
                 }
 
                 // Handle clicks on space dock technology directly
-                $(document).on('click', '.technology.space_dock, .technology[data-technology="36"]', function(e) {
+                $(document).off('.spaceDock');
+                $(document).on('click.spaceDock', '.technology.space_dock, .technology[data-technology="36"]', function(e) {
 
                     // Don't trigger if clicking the upgrade button or any button
                     if ($(e.target).closest('button').length === 0 && !$(e.target).hasClass('upgrade')) {
@@ -204,10 +208,13 @@
                 checkAndLoadWreckField();
 
                 // Check again after a short delay (since AJAX might be loading)
-                setTimeout(checkAndLoadWreckField, 500);
-
+                var sdCheck1 = setTimeout(checkAndLoadWreckField, 500);
                 // Check one more time after a longer delay
-                setTimeout(checkAndLoadWreckField, 1500);
+                var sdCheck2 = setTimeout(checkAndLoadWreckField, 1500);
+                if (window.OGameXShell) {
+                    window.OGameXShell.trackTimeout(sdCheck1);
+                    window.OGameXShell.trackTimeout(sdCheck2);
+                }
             }
 
             function checkAndLoadWreckField() {
@@ -335,9 +342,14 @@
                         }
                         // Auto-refresh page with space dock open
                         sessionStorage.setItem('triggerSpaceDock', 'true');
-                        setTimeout(function() {
-                            window.location.reload();
+                        var collectRefreshTimer = setTimeout(function() {
+                            if (window.OGameXShell) {
+                                window.OGameXShell.softRefreshOrReload();
+                            } else {
+                                window.location.reload();
+                            }
                         }, 2000); // 2 second delay to let user see the message
+                        if (window.OGameXShell) { window.OGameXShell.trackTimeout(collectRefreshTimer); }
                     } else {
                         if (window.errorBox) {
                             errorBoxDecision('Error', response.message || 'Error collecting ships', 'OK', null, null);
@@ -587,6 +599,7 @@
 
                                 // Store the interval reference
                                 $countdown.data('countdownInterval', interval);
+                                if (window.OGameXShell) { window.OGameXShell.trackInterval(interval); }
                             }
                         },
                         close: function() {
@@ -773,30 +786,33 @@
                     $wreckfieldBtns.append($detailsBtn);
 
                     // Aggressive CSS override to force text clickability
-                    setTimeout(function() {
-                        // Add very aggressive CSS rules
-                        $('<style>')
-                            .prop('type', 'text/css')
-                            .html('\
-                                .btn.btn_dark.undermark.fright, \
-                                button.recomission { \
-                                    pointer-events: auto !important; \
-                                    position: relative !important; \
-                                    z-index: 1000 !important; \
-                                } \
-                                .btn.btn_dark.undermark.fright:before, \
-                                .btn.btn_dark.undermark.fright:after, \
-                                button.recomission:before, \
-                                button.recomission:after { \
-                                    pointer-events: none !important; \
-                                } \
-                                .btn.btn_dark.undermark.fright *, \
-                                button.recomission * { \
-                                    pointer-events: auto !important; \
-                                    position: relative !important; \
-                                    z-index: 1001 !important; \
-                                }')
-                            .appendTo('head');
+                    var styleTimer = setTimeout(function() {
+                        if ($('#wreckfield-dynamic-style').length === 0) {
+                            // Add very aggressive CSS rules
+                            $('<style>')
+                                .attr('id', 'wreckfield-dynamic-style')
+                                .prop('type', 'text/css')
+                                .html('\
+                                    .btn.btn_dark.undermark.fright, \
+                                    button.recomission { \
+                                        pointer-events: auto !important; \
+                                        position: relative !important; \
+                                        z-index: 1000 !important; \
+                                    } \
+                                    .btn.btn_dark.undermark.fright:before, \
+                                    .btn.btn_dark.undermark.fright:after, \
+                                    button.recomission:before, \
+                                    button.recomission:after { \
+                                        pointer-events: none !important; \
+                                    } \
+                                    .btn.btn_dark.undermark.fright *, \
+                                    button.recomission * { \
+                                        pointer-events: auto !important; \
+                                        position: relative !important; \
+                                        z-index: 1001 !important; \
+                                    }')
+                                .appendTo('head');
+                        }
 
                         // Force inline styles on the button
                         $detailsBtn.css({
@@ -918,6 +934,7 @@
                             $repairTimer.text(`${hours}h ${minutes}m ${seconds}s`);
                             duration--;
                         }, 1000);
+                        if (window.OGameXShell) { window.OGameXShell.trackInterval(repairTimerInterval); }
                     }
                 }
             }
@@ -954,6 +971,7 @@
                         loadWreckFieldDataForSpaceDock();
                     }
                 }, 1000);
+                if (window.OGameXShell) { window.OGameXShell.trackInterval(burnUpCountdownInterval); }
             }
 
             // Function to confirm burn up
@@ -987,14 +1005,19 @@
                         if (response.success) {
                             fadeBox(response.message, false);
                             // Clean up wreck field interface immediately and reload page
-                            setTimeout(function() {
+                            var burnRefreshTimer = setTimeout(function() {
                                 // Clear timers and remove wreck field elements directly
                                 clearWreckFieldTimers();
                                 $('.technology_description').find('.complex_action').remove();
                                 $('.technology_description').find('#wreckFieldSection').remove();
                                 // Reload the page to refresh everything
-                                location.reload();
+                                if (window.OGameXShell) {
+                                    window.OGameXShell.softRefreshOrReload();
+                                } else {
+                                    location.reload();
+                                }
                             }, 500);
+                            if (window.OGameXShell) { window.OGameXShell.trackTimeout(burnRefreshTimer); }
                         } else {
                             fadeBox(response.message, true);
                         }
@@ -1036,6 +1059,7 @@
 
                 // Store the interval so we can clear it later
                 $element.data('countdownInterval', interval);
+                if (window.OGameXShell) { window.OGameXShell.trackInterval(interval); }
             }
 
             // Helper function to format time like the main countdown

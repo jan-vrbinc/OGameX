@@ -129,4 +129,5 @@ return [
      */
     'version' => '0.15.0',
     'discord_alert_webhook' => env('DISCORD_ALERT_WEBHOOK', false),
+    'partial_nav_enabled' => (bool) env('PARTIAL_NAV_ENABLED', true),
 ];

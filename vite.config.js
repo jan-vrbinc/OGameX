@@ -24,6 +24,7 @@ const ingameScripts = [
     'node_modules/laravel-echo/dist/echo.iife.js',
     'resources/js/ingame/echo.js',
     'resources/js/ingame/chat.js',
+    'resources/js/ingame/shell-router.js',
 ]
 
 const outgameScripts = [

@@ -116,6 +116,7 @@ resources/views/
 
 - The database is exposed on port 3306 by default. If that port is already taken on your machine, set `DB_EXTERNAL_PORT` in `.env` to another port (e.g. 3308).
 - Use `--no-deps` when running single-service commands to avoid restarting the database container unnecessarily.
+- When running the production compose stack (`docker-compose.prod.yml`, image `ogamex-app:prod`), PHP code and `public/build` assets are baked into the image (`COPY . /var/www/`, no app bind mount) with `opcache.validate_timestamps=0` and `opcache.enable_cli=1`. Because `Dockerfile` does not run `npm run build` and installs Composer with `--no-dev`, after code changes run `npm run build` (if JS/CSS changed) and rebuild with `docker compose -f docker-compose.prod.yml up -d --build` before testing in the browser (and note that `rector`/`pint`/`phpstan`/`pest` are not present in `ogamex-app:prod`).
 
 ## Composer scripts reference
 

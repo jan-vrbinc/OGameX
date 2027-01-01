@@ -18668,6 +18668,10 @@ function formatTimeWrapper(timestamp, maxDigits, showUnits, delimiter, zerofill,
 function reload_page(url) {
   if (timerHandler && !timerHandler.pageReloadAlreadyTriggered) {
     timerHandler.pageReloadAlreadyTriggered = true;
+    if (window.OGameXShell && window.OGameXShell.canHandle(url)) {
+      window.OGameXShell.navigate(url, { push: false });
+      return;
+    }
     openParentLocation(url);
   }
 }
@@ -22021,7 +22025,12 @@ function initIndex() {
             $thisObj.addClass('disabled');
             speedingUpBuildListEntry = false;
           } else {
-            location.href = getRedirectLink();
+            speedingUpBuildListEntry = false;
+            if (window.OGameXShell && window.OGameXShell.canHandle(window.location.href)) {
+              window.OGameXShell.softRefreshOrReload();
+            } else {
+              location.href = getRedirectLink();
+            }
           }
         }
       });
@@ -26187,7 +26196,12 @@ function initOverview() {
           if (data.error.length > 0) {
             fadeBox(data.error, true);
           } else {
-            location.href = getRedirectLink();
+            speedingUpBuildListEntry = false;
+            if (window.OGameXShell && window.OGameXShell.canHandle(window.location.href)) {
+              window.OGameXShell.softRefreshOrReload();
+            } else {
+              location.href = getRedirectLink();
+            }
           }
         },
         error: function () {
@@ -32027,7 +32041,12 @@ function buildListActionBuild(technologyId, amount, mode, buyWithDmAmount, plane
           fadeBox(json.message);
         }
 
-        window.location.reload();
+        buildListActionCalled = false;
+        if (window.OGameXShell) {
+          window.OGameXShell.softRefreshOrReload();
+        } else {
+          window.location.reload();
+        }
       } else {
         token = json.newAjaxToken;
 
@@ -32079,7 +32098,12 @@ function buildListActionDemolish(technologyId, planetId) {
           fadeBox(json.message);
         }
 
-        window.location.reload();
+        buildListActionCalled = false;
+        if (window.OGameXShell) {
+          window.OGameXShell.softRefreshOrReload();
+        } else {
+          window.location.reload();
+        }
       } else {
         token = json.newAjaxToken;
 
@@ -32131,7 +32155,12 @@ function buildListActionCancel(technologyId, listId, planetId) {
           fadeBox(json.message);
         }
 
-        window.location.reload();
+        buildListActionCalled = false;
+        if (window.OGameXShell) {
+          window.OGameXShell.softRefreshOrReload();
+        } else {
+          window.location.reload();
+        }
       } else {
         token = json.newAjaxToken;
 
@@ -39379,12 +39408,18 @@ function type() {
           type();
         }
       } else {
-        setTimeout("type()", 15);
+        var nextTypeTimer = setTimeout(type, 15);
+        if (window.OGameXShell) {
+          window.OGameXShell.trackTimeout(nextTypeTimer);
+        }
       }
     }
   } else {
     for (var i = 0; i < textDestination.length; i++) {
-      document.getElementById(textDestination[i]).innerHTML = textContent[i];
+      var target = document.getElementById(textDestination[i]);
+      if (target) {
+        target.innerHTML = textContent[i];
+      }
     }
   }
 }
@@ -41195,18 +41230,19 @@ function TechnologyDetails(params) {
 }
 
 TechnologyDetails.prototype.init = function () {
-  $(document).on('click', '.technology.hasDetails:not(.showsDetails) .icon', this.onClickShow.bind(this));
-  $(document).on('click', '#technologydetails .close, .showsDetails', this.onClickHide.bind(this));
-  $(document).on('change', '#technologydetails .build_amount', this.onChangeAmount.bind(this));
-  $(document).on('keypress', '#technologydetails .build_amount', this.onKeyPressAmount.bind(this));
-  $(document).on('click', '#technologydetails button.upgrade', this.onClickUpgrade.bind(this));
-  $(document).on('click', '#technologydetails a.upgrade', this.onClickUpgradeStorage.bind(this));
-  $(document).on('click', '#technologydetails a.build-it_premium', this.onClickBuyCommander.bind(this));
-  $(document).on('click', '#technologydetails button.downgrade', this.onClickDowngrade.bind(this));
-  $(document).on('click', '#technologydetails button.maximum', this.onClickMaximum.bind(this));
-  $(document).on('click', '#technologydetails .button.select_class', this.onClickSelectClass.bind(this));
-  $(document).on('click', '#technologydetails .button.deselect_class', this.onClickDeselectClass.bind(this));
-  $(document).on('click', '#technologydetails button[data-target]:not(#technologydetails button[data-target*="overlay=1"], #technologydetails button.overlay)', function () {});
+  $(document).off('.technologyDetails');
+  $(document).on('click.technologyDetails', '.technology.hasDetails:not(.showsDetails) .icon', this.onClickShow.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails .close, .showsDetails', this.onClickHide.bind(this));
+  $(document).on('change.technologyDetails', '#technologydetails .build_amount', this.onChangeAmount.bind(this));
+  $(document).on('keypress.technologyDetails', '#technologydetails .build_amount', this.onKeyPressAmount.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails button.upgrade', this.onClickUpgrade.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails a.upgrade', this.onClickUpgradeStorage.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails a.build-it_premium', this.onClickBuyCommander.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails button.downgrade', this.onClickDowngrade.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails button.maximum', this.onClickMaximum.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails .button.select_class', this.onClickSelectClass.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails .button.deselect_class', this.onClickDeselectClass.bind(this));
+  $(document).on('click.technologyDetails', '#technologydetails button[data-target]:not(#technologydetails button[data-target*="overlay=1"], #technologydetails button.overlay)', function () {});
 };
 
 TechnologyDetails.prototype.setParams = function (params) {

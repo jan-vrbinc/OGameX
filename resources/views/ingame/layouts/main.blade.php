@@ -1,5 +1,8 @@
 @php /** @var OGame\Services\PlayerService $currentPlayer */ @endphp
 @php /** @var OGame\Services\SettingsService $settings */ @endphp
+@if (request()->attributes->get('ogamex_partial'))
+@yield('content')
+@else
         <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>
@@ -97,6 +100,13 @@
         }
 
         window.token = "{{ csrf_token() }}";
+        window.OGameXConfig = {!! json_encode([
+            'partialNavEnabled' => (bool) config('app.partial_nav_enabled', true),
+            'jumpGateUrl' => route('jumpgate.index'),
+            'jumpGateTitle' => __('t_ingame.layout.menu_jump_gate'),
+            'unreadMessagesSuffix' => __('t_ingame.layout.unread_messages'),
+            'contactsOnlineTemplate' => __('t_ingame.layout.contacts_online', ['count' => '__COUNT__']),
+        ]) !!};
         var inventoryObj;
         $.holdReady(true);
 
@@ -147,7 +157,7 @@
                     </li>
                     <li>
                         <a href="{{ route('highscore.index') }}" accesskey="">{{ __('t_ingame.layout.highscore') }}</a>
-                        ({{ $highscoreRank }})
+                        (<span id="ogamex-highscore-rank">{{ $highscoreRank }}</span>)
                     </li>
                     <li>
                         <a href="{{ route('notes.overlay') }}"
@@ -163,7 +173,7 @@
                            accesskey=""
                            href="{{ route('buddies.index') }}"
                         >
-                            {{ __('t_ingame.layout.buddies') }}@if($buddyRequestCount > 0) <span style="color: white;">({{ $buddyRequestCount }})</span>@endif</a>
+                            {{ __('t_ingame.layout.buddies') }}<span id="ogamex-buddy-requests">@if($buddyRequestCount > 0) <span style="color: white;">({{ $buddyRequestCount }})</span>@endif</span></a>
                     </li>
                     <li><a class="overlay"
                            href="{{ route('search.overlay') }}"
@@ -367,102 +377,15 @@
                     </div>
                 </div>
 
-                <div id="attack_alert" class="@if ($underAttack) soon @elseif (!empty($playerWreckFields) && !$underAttack) wreckField @else noAttack @endif"
-                     @if ($underAttack) title="{{ __('t_ingame.layout.under_attack') }}" @endif>
-                    @if ($underAttack)
-                        <a href="#TODO_componentOnly&amp;component=eventList" class=" tooltipHTML js_hideTipOnMobile"></a>
-                    @elseif (!empty($playerWreckFields))
-                        @php
-                            // Fix time calculation - use proper timezone
-                            if (!empty($playerWreckFields[0])) {
-                                $wreckFieldObj = $playerWreckFields[0]['wreckField'];
-                                $now = now();
-
-                                // For repairing wreck fields, use repair completion time
-                                // For active/blocked wreck fields, use expiration time
-                                if ($wreckFieldObj->status === 'repairing' && $wreckFieldObj->repair_completed_at) {
-                                    $endTime = $wreckFieldObj->repair_completed_at;
-                                } else {
-                                    $endTime = $wreckFieldObj->expires_at;
-                                }
-
-                                // Use Carbon's proper diff calculation
-                                $timeRemaining = max(0, $now->diffInSeconds($endTime, false));
-                            } else {
-                                $timeRemaining = 0;
-                            }
-                        @endphp
-                        @if ($timeRemaining > 0)
-                            @php
-                                $days = floor($timeRemaining / 86400);
-                                $hours = floor(($timeRemaining % 86400) / 3600);
-                                $minutes = floor(($timeRemaining % 3600) / 60);
-
-                                if ($days > 0) {
-                                    $timeText = $days . 'd ' . $hours . 'h ' . $minutes . 'm';
-                                } elseif ($hours > 0) {
-                                    $timeText = $hours . 'h ' . $minutes . 'm';
-                                } else {
-                                    $timeText = $minutes . 'm';
-                                }
-                            @endphp
-                            @php
-                        // Build ship breakdown tooltip
-                        $shipTooltipContent = "<span style='color: #00aaff;'>:</span> <br/>";
-                        if (!empty($playerWreckFields[0])) {
-                            // Try to get ship data from different possible locations
-                            $shipData = null;
-                            if (isset($playerWreckFields[0]['ship_data'])) {
-                                $shipData = $playerWreckFields[0]['ship_data'];
-                            } elseif (isset($playerWreckFields[0]['wreckField']) && method_exists($playerWreckFields[0]['wreckField'], 'getShipData')) {
-                                $shipData = $playerWreckFields[0]['wreckField']->getShipData();
-                            } elseif (isset($playerWreckFields[0]['wreckField']->ship_data)) {
-                                $shipData = $playerWreckFields[0]['wreckField']->ship_data;
-                            }
-
-                            if (!empty($shipData) && is_array($shipData)) {
-                                foreach ($shipData as $ship) {
-                                    $machineName = $ship['machine_name'] ?? 'Unknown Ship';
-                                    $quantity = $ship['quantity'] ?? 0;
-                                    $shipName = ucfirst(str_replace('_', ' ', $machineName));
-                                    $shipTooltipContent .= $shipName . ': ' . $quantity . '<br/>';
-                                }
-                            } else {
-                                $shipTooltipContent .= __('t_ingame.layout.no_ships_in_wreck');
-                            }
-                        } else {
-                            $shipTooltipContent .= __('t_ingame.layout.no_wreck_available');
-                        }
-                    @endphp
-                    @php
-                    // Check if wreck field is active (not being repaired or burned)
-                    $isWreckFieldActive = false;
-                    $hasSpaceDockOnWreckFieldPlanet = false;
-                    if ($timeRemaining > 0 && !empty($playerWreckFields[0])) {
-                        $wreckField = $playerWreckFields[0]['wreckField'] ?? null;
-                        $hasSpaceDockOnWreckFieldPlanet = $playerWreckFields[0]['hasSpaceDock'] ?? false;
-                        if ($wreckField) {
-                            // Show icon ONLY for active or blocked wreck fields (NOT repairing)
-                            $isWreckFieldActive = in_array($wreckField->status, ['active', 'blocked']);
+                @include('ingame.layouts.partials.attack-alert')
+                <script type="text/javascript">
+                    if (typeof window.simpleCountdown !== 'undefined') {
+                        var wreckfield = $("#wreckFieldCountDown");
+                        if (wreckfield.length) {
+                            new simpleCountdown(wreckfield, wreckfield.data('duration'), null);
                         }
                     }
-                    @endphp
-                    @if ($isWreckFieldActive && $hasSpaceDockOnWreckFieldPlanet)
-                    <a href="javascript:void(0);" class="wreckFieldIcon tooltip js_hideTipOnMobile" title="{{ $shipTooltipContent }}" style="cursor: pointer;" onclick="openWreckFieldDetailsPopup(); return false;"></a>
-                            <span id="wreckFieldCountDown" class="wreckFieldCountDown" data-duration="{{ $timeRemaining }}" title="">{{ $timeText }}</span>
-                    @endif
-                                                        <script>
-                            // Initialize wreck field countdown if not already done
-                            if (typeof window.simpleCountdown !== 'undefined') {
-                                var wreckfield = $("#wreckFieldCountDown");
-                                if (wreckfield.length) {
-                                    new simpleCountdown(wreckfield, wreckfield.data('duration'), null);
-                                }
-                            }
-                            </script>
-                        @endif
-                    @endif
-                </div>
+                </script>
             </div>
         </div>
 
@@ -526,7 +449,7 @@
                     </li>
 
                     <li>
-                        <span class="menu_icon">
+                        <span id="ogamex-facilities-menu-icon" class="menu_icon">
                             @if ($currentPlanet->isMoon() && $currentPlanet->getObjectLevel('jump_gate') > 0)
                                 <a href="{{ route('jumpgate.index') }}" class="overlay tooltipRight js_hideTipOnMobile" target="_self" data-overlay-title="{{ __('t_ingame.layout.menu_jump_gate') }}" title="{{ __('t_ingame.layout.menu_jump_gate') }}">
                                     <div class="menuImage station highlighted ipiHintable" data-ipi-hint="ipiToolbarJumpgate"></div>
@@ -763,6 +686,22 @@
                 var session = "3c442273a6de4c8f79549e78f4c3ca50e7ea7580";
                 var vacation = 0;
                 var timerHandler = new TimerHandler();
+                window.__ogamexPageTimers = window.__ogamexPageTimers || [];
+                window.__ogamexInShellInit = false;
+                (function (th) {
+                    if (!th || th.__ogamexWrapped) {
+                        return;
+                    }
+                    var origAppend = th.appendCallback.bind(th);
+                    th.appendCallback = function (cb) {
+                        var id = origAppend(cb);
+                        if (!window.__ogamexInShellInit) {
+                            window.__ogamexPageTimers.push(id);
+                        }
+                        return id;
+                    };
+                    th.__ogamexWrapped = true;
+                })(timerHandler);
 
                 function redirectPremium() {
                     location.href = "{{ route('premium.index', ['showDarkMatter' => 1]) }}#TODO_premium&showDarkMatter=1";
@@ -1655,10 +1594,15 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                     "0e41524dc46225dca21c9119f2fb735fd7ea5cb3": "Silver Planet Fields"
                 };
                 $(document).ready(function () {
-                    initIndex();
-                    initOverview();
-                    initBuffBar();
-                    tabletInitOverviewAdvice();
+                    window.__ogamexInShellInit = true;
+                    try {
+                        initIndex();
+                        initOverview();
+                        initBuffBar();
+                        tabletInitOverviewAdvice();
+                    } finally {
+                        window.__ogamexInShellInit = false;
+                    }
 
                     ogame.chat.showPlayerList('#chatBarPlayerList .cb_playerlist_box');
                     ogame.chat.showPlayerList('#sideBar');
@@ -1683,143 +1627,14 @@ However, the Space Dock's engineers think that some of the remains can be salvag
                 });</script>            <!-- END JAVASCRIPT -->
 
 
-            @yield('content')
+            <div id="ogamex-content">
+                @yield('content')
+            </div>
         </div>
     </div>
     <div id="right">
         <div id="planetbarcomponent" class="">
-            <div id="rechts">
-                @php
-                    // Get all current query parameters
-                    $currentQueryParams = request()->query();
-                    $totalPlanets = $currentPlayer->planets->planetCount();
-                    $useCompactLayout = $totalPlanets >= 6;
-                @endphp
-                <div id="{{ $useCompactLayout ? 'cutty' : 'norm' }}">
-                    <div id="{{ $useCompactLayout ? 'myPlanets' : 'myWorlds' }}">
-                        <div id="countColonies">
-                            <p class="textCenter">
-                                <span>{{ $currentPlayer->planets->planetCount() }}/{{ $currentPlayer->getMaxPlanetAmount() }}</span> {{ __('t_ingame.layout.planets') }}
-                            </p>
-                        </div>
-                        <div id="planetList">
-                            @foreach ($planets->allPlanets() as $key => $planet)
-                                @php
-                                    // Set or replace the 'cp' parameter
-                                    $currentQueryParams['cp'] = $planet->getPlanetId();
-                                    // Generate the URL to the current route with the updated query parameters
-                                    $urlToPlanetWithUpdatedParam = request()->url() . '?' . http_build_query($currentQueryParams);
-                                @endphp
-                                <div class="smallplanet {{ $useCompactLayout ? 'smaller' : '' }} {{ ($planet->getPlanetId() === $currentPlanet->getPlanetId() && $currentPlayer->planets->allCount() > 1) ? 'hightlightPlanet' : '' }}"
-                                     data-planet-id="{{ $planet->getPlanetId() }}" id="planet-{{ $key + 1 }}">
-                                    <a href="{{ $urlToPlanetWithUpdatedParam }}"
-                                       data-link="{{ $urlToPlanetWithUpdatedParam }}"
-                                       title="<b>{{ $planet->getPlanetName() }} [{{ $planet->getPlanetCoordinates()->asString() }}]</b><br/>
-                                        {{-- @lang('Lifeform'): Humans<br/> --}}
-                                        {{ OGame\Facades\AppUtil::formatNumber($planet->getPlanetDiameter()) }}km ({{ $planet->getBuildingCount() }}/{{ $planet->getPlanetFieldMax() }})<br>
-                                        {{ $planet->getPlanetTempMin() }} to {{ $planet->getPlanetTempMax() }}°C<br/>
-                                        <a href=&quot;{{ route('overview.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_overview') }}</a><br/>
-                                        <a href=&quot;{{ route('resources.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_resources') }}</a><br/>
-                                        <a href=&quot;{{ route('research.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_research') }}</a><br/>
-                                        <a href=&quot;{{ route('facilities.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_facilities') }}</a><br/>
-                                        <a href=&quot;{{ route('shipyard.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_shipyard') }}</a><br/>
-                                        <a href=&quot;{{ route('defense.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_defense') }}</a><br/>
-                                        <a href=&quot;{{ route('fleet.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_fleet') }}</a><br/>
-                                        <a href=&quot;{{ route('galaxy.index') }}?cp={{ $planet->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_galaxy') }}</a><br/>"
-                                       class="planetlink {{ ($planet->getPlanetId() === $currentPlanet->getPlanetId() && $currentPlayer->planets->allCount() > 1) ? 'active' : '' }} tooltipRight tooltipClose js_hideTipOnMobile ipiHintable"
-                                       data-ipi-hint="ipiPlanetHomeplanet">
-                                        @if ($useCompactLayout)
-                                            <div class="planetBarSpaceObjectContainer" style="height: 33px">
-                                                <div class="planetBarSpaceObjectHighlightContainer" style="width: 25px; height: 25px;"></div>
-                                                <img id="planetBarSpaceObjectImg_{{ $planet->getPlanetId() }}"
-                                                     class="planetPic js_replace2x"
-                                                     alt="{{ $planet->getPlanetName() }}"
-                                                     src="{!! asset('img/planets/medium/' . $planet->getPlanetBiomeType() . '_' . $planet->getPlanetImageType() . '.png') !!}"
-                                                     width="30" height="30">
-                                            </div>
-                                        @else
-                                            <img class="planetPic js_replace2x"
-                                                 alt="{{ $planet->getPlanetName() }}"
-                                                 src="{!! asset('img/planets/medium/' . $planet->getPlanetBiomeType() . '_' . $planet->getPlanetImageType() . '.png') !!}"
-                                                 width="48" height="48">
-                                        @endif
-                                        <span class="planet-name ">{!! $planet->getPlanetName() !!}</span>
-                                        <span class="planet-koords ">[{!! $planet->getPlanetCoordinates()->asString() !!}]</span>
-                                    </a>
-
-                                    @if ($planet->isBuilding())
-                                        <a class="constructionIcon tooltip js_hideTipOnMobile tpd-hideOnClickOutside"
-                                           data-link="{{ $urlToPlanetWithUpdatedParam }}"
-                                           href="{{ $urlToPlanetWithUpdatedParam }}"
-                                           title="">
-                                            @if ($planet->isDowngrading())
-                                                <span class="icon12px icon_wrench_red"></span>
-                                            @else
-                                                <span class="icon12px icon_wrench"></span>
-                                            @endif
-                                        </a>
-                                    @endif
-
-                                    @if ($planet->hasMoon())
-                                        @php
-                                            $moon = $planet->moon();
-                                            $currentQueryParams['cp'] = $moon->getPlanetId();
-                                            $urlToMoonWithUpdatedParam = request()->url() . '?' . http_build_query($currentQueryParams);
-                                        @endphp
-                                        <a class="moonlink {{ ($moon->getPlanetId() === $currentPlanet->getPlanetId() && $currentPlayer->planets->allCount() > 1) ? 'active' : '' }} tooltipLeft tooltipClose js_hideTipOnMobile"
-                                           title="<b>{{ $moon->getPlanetName() }} [{{ $moon->getPlanetCoordinates()->asString() }}]</b><br>
-                                           {{ OGame\Facades\AppUtil::formatNumber($moon->getPlanetDiameter()) }}km ({{ $moon->getBuildingCount() }}/{{ $moon->getPlanetFieldMax() }})<br/>
-                                           <a href=&quot;{{ route('overview.index') }}?cp={{ $moon->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_overview') }}</a><br/>
-                                           <a href=&quot;{{ route('resources.index') }}?cp={{ $moon->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_resources') }}</a><br/>
-                                           <a href=&quot;{{ route('facilities.index') }}?cp={{ $moon->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_facilities') }}</a><br/>
-                                           <a href=&quot;{{ route('defense.index') }}?cp={{ $moon->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_defense') }}</a><br/>
-                                           <a href=&quot;{{ route('fleet.index') }}?cp={{ $moon->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_fleet') }}</a><br/>
-                                           <a href=&quot;{{ route('galaxy.index') }}?cp={{ $moon->getPlanetId() }}&quot;>{{ __('t_ingame.layout.menu_galaxy') }}</a><br/>"
-                                           href="{{ $urlToMoonWithUpdatedParam }}"
-                                           data-link="{{ $urlToMoonWithUpdatedParam }}"
-                                           data-jumpgatelevel="0">
-                                            @if ($useCompactLayout)
-                                                <div class="planetBarSpaceObjectContainer" style="height: 20px">
-                                                    <div class="planetBarSpaceObjectHighlightContainer" style="width: 16px; height: 16px;"></div>
-                                                    <img id="planetBarSpaceObjectImg_{{ $moon->getPlanetId() }}"
-                                                         src="/img/moons/small/{{ $moon->getPlanetImageType() }}.gif"
-                                                         width="16" height="16"
-                                                         alt="Moon"
-                                                         class="icon-moon">
-                                                </div>
-                                            @else
-                                                <img src="/img/moons/small/{{ $moon->getPlanetImageType() }}.gif"
-                                                     width="16" height="16"
-                                                     alt="Moon"
-                                                     class="icon-moon">
-                                            @endif
-                                        </a>
-                                    @endif
-
-                                    @php
-                                        // Reuse the wreck field lookup already performed above for the player's planets
-                                        $wreckField = $playerWreckFieldsByPlanetId[$planet->getPlanetId()] ?? null;
-                                    @endphp
-
-                                    @if ($wreckField && in_array($wreckField->status, ['active', 'blocked']) && !$planet->isMoon())
-                                        @php
-                                            $hasSpaceDock = $planet->getObjectLevel('space_dock') > 0;
-                                            $isOwner = $wreckField->owner_player_id === $currentPlayer->getId();
-                                        @endphp
-                                        @if ($isOwner && $hasSpaceDock)
-                                        <a class="wreckFieldIcon tooltip js_hideTipOnMobile"
-                                           title="Wreckage"
-                                           href="javascript:void(0);" onclick="openFacilitiesSpaceDock();">
-                                            <span class="icon icon_wreck_field"></span>
-                                        </a>
-                                        @endif
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            </div>
+            @include('ingame.layouts.partials.planet-bar')
         </div>
         <div id="bannerSkyscrapercomponent" class="">
             <div id="banner_skyscraper" class="desktop" name="banner_skyscraper">
@@ -1988,3 +1803,4 @@ However, the Space Dock's engineers think that some of the remains can be salvag
     ]) !!};</script>
 </body>
 </html>
+@endif

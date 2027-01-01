@@ -127,17 +127,23 @@ class IngameMainComposer
         $attackBlockActive = $this->settingsService->attackBlockActive();
         [$playerWreckFields, $playerWreckFieldsByPlanetId] = $this->getPlayerWreckFields();
 
-        $view->with([
-            'underAttack' => $this->fleetMissionService->currentPlayerUnderAttack(),
-            'unreadMessagesCount' => $this->messageService->getUnreadMessagesCount(),
-            'buddyRequestCount' => $this->buddyService->getUnreadRequestsCount((int) auth()->id()),
-            'onlineBuddiesCount' => $this->getOnlineContactsCount(),
-            'unreadChatCount' => $this->chatService->getTotalUnreadMessageCount((int) auth()->id()),
+        $underAttack = $this->fleetMissionService->currentPlayerUnderAttack();
+        $unreadMessagesCount = $this->messageService->getUnreadMessagesCount();
+        $buddyRequestCount = $this->buddyService->getUnreadRequestsCount((int) auth()->id());
+        $onlineBuddiesCount = $this->getOnlineContactsCount();
+        $unreadChatCount = $this->chatService->getTotalUnreadMessageCount((int) auth()->id());
+
+        $viewData = [
+            'underAttack' => $underAttack,
+            'unreadMessagesCount' => $unreadMessagesCount,
+            'buddyRequestCount' => $buddyRequestCount,
+            'onlineBuddiesCount' => $onlineBuddiesCount,
+            'unreadChatCount' => $unreadChatCount,
             'playerWreckFields' => $playerWreckFields,
             'playerWreckFieldsByPlanetId' => $playerWreckFieldsByPlanetId,
             'resources' => $resources,
             'currentPlayer' => $this->player,
-            'currentPlanet' => $this->player->planets->current(),
+            'currentPlanet' => $current_planet,
             'planets' => $this->player->planets,
             'highscoreRank' => $highscoreRank,
             'settings' => $this->settingsService,
@@ -152,7 +158,149 @@ class IngameMainComposer
                     'until' => Date::createFromTimestamp($attackBlockUntil)->format('d.m.Y H:i:s'),
                 ])
                 : '',
-        ]);
+        ];
+
+        $view->with($viewData);
+
+        if ($this->request->attributes->get('ogamex_partial') === true) {
+            $this->request->attributes->set('ogamex_chrome', [
+                'body_id' => $body_id ?: 'ingamepage',
+                'csrf_token' => csrf_token(),
+                'server_time_ms' => (int) (microtime(true) * 1000),
+                'planet' => [
+                    'id' => $current_planet->getPlanetId(),
+                    'name' => $current_planet->getPlanetName(),
+                    'coordinates' => $current_planet->getPlanetCoordinates()->asString(),
+                    'type' => $current_planet->isMoon() ? 'moon' : 'planet',
+                ],
+                'left_menu_jumpgate' => $current_planet->isMoon() && $current_planet->getObjectLevel('jump_gate') > 0,
+                'planet_move_in_progress' => (bool) ($view->getFactory()->shared('planet_move_in_progress', false)),
+                'badges' => [
+                    'highscore_rank' => (string) $highscoreRank,
+                    'buddy_requests' => $buddyRequestCount,
+                    'unread_messages' => $unreadMessagesCount,
+                    'unread_chat' => $unreadChatCount,
+                    'online_contacts' => $onlineBuddiesCount,
+                    'under_attack' => $underAttack,
+                ],
+                'resources' => $this->buildResourcesBarPayload($resources),
+                'attack_alert_html' => view('ingame.layouts.partials.attack-alert', [
+                    'underAttack' => $underAttack,
+                    'playerWreckFields' => $playerWreckFields,
+                ])->render(),
+                'planet_bar_html' => view('ingame.layouts.partials.planet-bar', [
+                    'currentPlayer' => $this->player,
+                    'currentPlanet' => $current_planet,
+                    'planets' => $this->player->planets,
+                    'playerWreckFieldsByPlanetId' => $playerWreckFieldsByPlanetId,
+                ])->render(),
+                'flash' => [
+                    'success' => session()->get('success'),
+                    'error' => session()->get('error'),
+                    'success_logout' => session()->get('success_logout'),
+                ],
+            ]);
+        }
+    }
+
+    /**
+     * Build the exact JSON structure expected by the client-side reloadResources() function.
+     *
+     * @param array<string, array<string, mixed>> $resources
+     * @return array<string, mixed>
+     */
+    private function buildResourcesBarPayload(array $resources): array
+    {
+        $buildTooltipRow = static function (string $key, string $amountFormatted, string $storageFormatted, int|float $prodHour, string $prodHourFormatted): string {
+            $prodClass = $prodHour <= 0 ? 'overmark' : 'undermark';
+            $prodPrefix = $prodHour > 0 ? '+' : '';
+
+            return __('t_ingame.layout.' . $key)
+                . '|<table class="resourceTooltip">'
+                . '<tr><th>' . __('t_ingame.layout.res_available') . ':</th><td><span class="">' . $amountFormatted . '</span></td></tr>'
+                . '<tr><th>' . __('t_ingame.layout.res_storage_capacity') . '</th><td><span class="">' . $storageFormatted . '</span></td></tr>'
+                . '<tr><th>' . __('t_ingame.layout.res_current_production') . ':</th><td><span class="' . $prodClass . '">' . $prodPrefix . $prodHourFormatted . '</span></td></tr>'
+                . '<tr><th>' . __('t_ingame.layout.res_den_capacity') . ':</th><td><span class="overermark">0</span></td></tr>'
+                . '</table>';
+        };
+
+        $energyProdClass = $resources['energy']['production'] > 0 ? 'undermark' : 'overmark';
+        $energyProdPrefix = $resources['energy']['production'] > 0 ? '+' : '';
+        $energyConsClass = $resources['energy']['consumption'] > 0 ? 'overmark' : '';
+        $energyConsPrefix = $resources['energy']['consumption'] > 0 ? '-' : '';
+
+        return [
+            'resources' => [
+                'metal' => [
+                    'amount' => $resources['metal']['amount'],
+                    'storage' => $resources['metal']['storage'],
+                    'baseProduction' => 0,
+                    'production' => $resources['metal']['production_second'],
+                    'tooltip' => $buildTooltipRow(
+                        'res_metal',
+                        (string) $resources['metal']['amount_formatted'],
+                        (string) $resources['metal']['storage_formatted'],
+                        $resources['metal']['production_hour'],
+                        (string) $resources['metal']['production_hour_formatted'],
+                    ),
+                    'classesListItem' => '',
+                    'shopUrl' => '#TODO_category=d8d49c315fa620d9c7f1f19963970dea59a0e3be&item=859d82d316b83848f7365d21949b3e1e63c7841f&page=shop&panel1-1=',
+                ],
+                'crystal' => [
+                    'amount' => $resources['crystal']['amount'],
+                    'storage' => $resources['crystal']['storage'],
+                    'baseProduction' => 0,
+                    'production' => $resources['crystal']['production_second'],
+                    'tooltip' => $buildTooltipRow(
+                        'res_crystal',
+                        (string) $resources['crystal']['amount_formatted'],
+                        (string) $resources['crystal']['storage_formatted'],
+                        $resources['crystal']['production_hour'],
+                        (string) $resources['crystal']['production_hour_formatted'],
+                    ),
+                    'classesListItem' => '',
+                    'shopUrl' => '#TODO_page=shop#category=d8d49c315fa620d9c7f1f19963970dea59a0e3be&item=bb2f6843226ef598f0b567b92c51b283de90aa48&page=shop&panel1-1=',
+                ],
+                'deuterium' => [
+                    'amount' => $resources['deuterium']['amount'],
+                    'storage' => $resources['deuterium']['storage'],
+                    'baseProduction' => 0,
+                    'production' => $resources['deuterium']['production_second'],
+                    'tooltip' => $buildTooltipRow(
+                        'res_deuterium',
+                        (string) $resources['deuterium']['amount_formatted'],
+                        (string) $resources['deuterium']['storage_formatted'],
+                        $resources['deuterium']['production_hour'],
+                        (string) $resources['deuterium']['production_hour_formatted'],
+                    ),
+                    'classesListItem' => '',
+                    'shopUrl' => '#TODO_shop#category=d8d49c315fa620d9c7f1f19963970dea59a0e3be&item=cb72ed207dd871832a850ee29f1c1f83aa3f4f36&page=shop&panel1-1=',
+                ],
+                'energy' => [
+                    'amount' => $resources['energy']['amount'],
+                    'tooltip' => __('t_ingame.layout.res_energy')
+                        . '|<table class="resourceTooltip">'
+                        . '<tr><th>' . __('t_ingame.layout.res_available') . ':</th><td><span class="">' . $resources['energy']['amount_formatted'] . '</span></td></tr>'
+                        . '<tr><th>' . __('t_ingame.layout.res_current_production') . ':</th><td><span class="' . $energyProdClass . '">' . $energyProdPrefix . $resources['energy']['production_formatted'] . '</span></td></tr>'
+                        . '<tr><th>' . __('t_ingame.layout.res_consumption') . '</th><td><span class="' . $energyConsClass . '">' . $energyConsPrefix . $resources['energy']['consumption_formatted'] . '</span></td></tr>'
+                        . '</table>',
+                    'classesListItem' => '',
+                ],
+                'darkmatter' => [
+                    'amount' => $resources['darkmatter']['amount'],
+                    'tooltip' => __('t_ingame.layout.res_dark_matter')
+                        . '|<table class="resourceTooltip">'
+                        . '<tr><th>' . __('t_ingame.layout.res_available') . ':</th><td><span class="">' . $resources['darkmatter']['amount_formatted'] . '</span></td></tr>'
+                        . '</table>',
+                    'classesListItem' => '',
+                    'classes' => 'overlay',
+                    'link' => '#TODO_page=payment',
+                    'img' => '/img/icons/401d1a91ff40dc7c8acfa4377d3d65.gif',
+                ],
+            ],
+            'techs' => (object) [],
+            'honorScore' => 11,
+        ];
     }
 
     /**
