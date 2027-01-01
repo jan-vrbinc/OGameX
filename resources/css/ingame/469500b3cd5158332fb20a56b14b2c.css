@@ -1516,6 +1516,7 @@ textarea:focus {
 .icon_link,
 .icon12px {
     background: url("/img/icons/91ad13c8f9a7e9390085d12adde508.png");
+    background-size: 16px 1016px;
     background-repeat: no-repeat;
     display: inline-block;
     height: 16px;
@@ -2804,6 +2805,7 @@ a:hover img.queuePic { border-color: #E7AE46;}
 
 #rechts a.alert span.activity {
     background: url("/img/icons/91ad13c8f9a7e9390085d12adde508.png") no-repeat 0 -640px;
+    background-size: 16px 1016px;
     display:block;
     height:12px;
     width:12px;
@@ -4117,6 +4119,7 @@ a#message_alert_box_default,
 }
 #bar ul li#playerName span.status_abbr_outlaw {
     background: url("/img/icons/91ad13c8f9a7e9390085d12adde508.png") no-repeat 0 -640px;
+    background-size: 16px 1016px;
     padding-left: 15px;
 }
 #bar ul li.OGameClock {
@@ -9997,6 +10000,7 @@ div#buddyCopyOverlay .code {
 .chatstatus,
 .playerstatus {
     background-image: url("/img/icons/91ad13c8f9a7e9390085d12adde508.png");
+    background-size: 16px 1016px;
     display: inline-block;
     height: 13px;
     width: 13px;
@@ -18132,10 +18136,12 @@ td#fleetstatusrow div {
 
 #galaxyContent .ctContentRow div.activity.minute15 {
     background: url("/img/icons/91ad13c8f9a7e9390085d12adde508.png") no-repeat 0 -656px;
+    background-size: 16px 1016px;
     z-index: 10;
 }
 #galaxyContent .ctContentRow  div.activity.minute60 {
     background: url("/img/icons/91ad13c8f9a7e9390085d12adde508.png") no-repeat 0 -640px;
+    background-size: 16px 1016px;
     z-index: 10;
 }
 
@@ -18960,6 +18966,7 @@ td#fleetstatusrow div {
 }
 #happyeditcomponent .icon.icon_warning {
     background: url(/img/icons/91ad13c8f9a7e9390085d12adde508.png);
+    background-size: 16px 1016px;
     background-repeat: no-repeat;
     display: inline-block;
     height: 16px;
@@ -31480,6 +31487,7 @@ a.refreshPhalanxLink span {
 
 #planetbarcomponent #rechts a.alert span.activity {
     background: url("/img/icons/91ad13c8f9a7e9390085d12adde508.png") no-repeat 0 -640px;
+    background-size: 16px 1016px;
     display: block;
     height: 12px;
     width: 12px;

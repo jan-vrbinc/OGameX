@@ -143,9 +143,49 @@ header[data-anchor="technologyDetails"] {
     background-size: 100% 100% !important;
 }
 
-/* Upscaled 2x animated Dark Matter GIF (401d1a91...gif: 48x32 -> 96x64) */
+/* Upscaled 4x animated Dark Matter GIF (401d1a91...gif: 48x32 -> 192x128) */
 #darkmatter_box a > img,
 .resource_tile.darkmatter img {
     width: 48px;
     height: 32px;
+}
+
+/* /shop banner (dbba5547...jpg: 654x250 -> 1308x500) & tab icons (aea029ec...png: 60x180 -> 240x720) */
+#shop #planet {
+    background-size: 100% 100% !important;
+}
+
+#shop .to_shop_icon,
+#shop .to_inventory_icon {
+    background-size: 60px 180px !important;
+}
+
+/* /highscore nav buttons (1fd57fa5...gif -> .png: 324x108 -> 648x216) */
+#highscoreContent .navButton {
+    background-size: 324px 108px !important;
+}
+
+/* /highscore fleet subnav buttons (6f6b7e29...png: 266x34 -> 1064x136) */
+#highscoreContent .subnavButton {
+    background-size: 266px 34px !important;
+}
+
+/* /messages tab icons (e2433904...png: 378x108 -> 756x216) */
+.tabs_btn .tabs_btn_img,
+#messagecontainercomponent .tabImage {
+    background-size: 378px 108px !important;
+}
+
+/* Selected-tab marker frame shared by /highscore and /messages (112960c1...png: 116x79 -> 232x158) */
+.tabs_btn .ui-tabs-active .marker,
+#highscoreContent .marker,
+#highscoreContent .small-marker,
+#messagecontainercomponent .content .singleTab.marker {
+    background-size: 116px 79px !important;
+}
+
+/* Shared scroll-to-top / arrows / X sprite (220ba93a...png: 440x94 -> 880x188) */
+#merchant a.setMaxValue,
+#highscoreContent #scrollToTop a {
+    background-size: 440px 94px !important;
 }
