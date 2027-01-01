@@ -59,10 +59,10 @@
                             </div>
                             <div id="js_scrapOffer" class="offer tooltip js_hideTipOnMobile" data-tooltip-title="{{ __('t_merchant.offer') }}">
                                 @php
-                                    // Calculate initial bar height based on offer percentage (0-140px for 0-75%)
+                                    // Calculate initial bar height based on offer percentage (scale above 75% when an offer item is active)
                                     $maxHeight = 140;
-                                    $maxPercentage = 75;
-                                    $initialHeight = ($offerPercentage / $maxPercentage) * $maxHeight;
+                                    $barMaxPercentage = max(75, $offerPercentage);
+                                    $initialHeight = ($offerPercentage / $barMaxPercentage) * $maxHeight;
                                 @endphp
                                 <div class="js_scrap_offer_amount scrap_offer_amount" style="height: {{ $initialHeight }}px;">{{ $offerPercentage }}%</div>
                             </div>
@@ -491,9 +491,10 @@
                     $('.js_scrap_offer_amount').text(offerPercentage + '%');
 
                     // Update the visual height of the offer bar
-                    // Height represents the percentage (0-140px for 0-75%)
+                    // Height represents the percentage (0-140px for 0-75%, or up to active offer item rate)
                     var maxHeight = 140;
-                    var barHeight = (offerPercentage / maxPercentage) * maxHeight;
+                    var barMaxPercentage = Math.max(maxPercentage, offerPercentage);
+                    var barHeight = (offerPercentage / barMaxPercentage) * maxHeight;
                     $('.js_scrap_offer_amount').css('height', barHeight + 'px');
 
                     $('.js_bargainCost').text(response.newCost.toLocaleString());

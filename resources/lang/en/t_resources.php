@@ -539,6 +539,31 @@ After a battle, there is up to a 70 % chance that failed defensive facilities ca
         'description' => '+<b>:amount</b> additional expedition slots.',
     ],
 
+    'all_resource_booster' => [
+        'title'       => 'Resource Booster',
+        'description' => '+<b>:percent</b> more resource production (Metal/Crystal/Deuterium) on one planet. Stacks additively with individual resource boosters.',
+    ],
+
+    'expedition_turbo' => [
+        'title'       => 'Expedition Turbo',
+        'description' => 'Reduces expedition delays by <b>:percent</b>.',
+    ],
+
+    'expedition_computer' => [
+        'title'       => 'Expedition Computer',
+        'description' => 'Increased chance of better expedition results (reduces negative outcome weights by <b>:percent</b>).',
+    ],
+
+    'expedition_reward_booster' => [
+        'title'       => 'Expedition Rewards Booster',
+        'description' => '+<b>:percent</b> increased expedition rewards (resources, ships, and Dark Matter).',
+    ],
+
+    'scrap_merchant_offer' => [
+        'title'       => 'Scrap Merchant Offer',
+        'description' => 'Sets the Scrap Merchant offer to <b>:percent</b> on the current planet or moon until the next trade.',
+    ],
+
     'moons' => [
         'title'       => 'M.O.O.N.S.',
         'description' => 'Starts an attack on your planet to create a moon. Feature coming soon.',

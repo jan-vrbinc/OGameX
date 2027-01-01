@@ -30867,7 +30867,8 @@ div.values .equipment .item_img a.timeLink span.time {left: 1px;}
 
 #shop .shop_slider, #shop .inventory_slider {
     width: 405px;
-    height: 360px;
+    height: auto;
+    min-height: 332px;
     margin: 0 0 0 209px;
 }
 
@@ -40030,7 +40031,7 @@ Equipment
 }
 #shop #buttonz {
     background: none;
-    min-height: 555px;
+    min-height: 0;
     margin: 3px auto 25px;
     text-align: center;
     width: 667px;
@@ -40060,7 +40061,8 @@ Equipment
     display: inline-block;
     position: relative;
     width: 621px;
-    height: 400px;
+    height: auto;
+    min-height: 332px;
     padding: 5px;
     -khtml-border-radius: 0 0 5px 5px;
     -webkit-border-radius: 0 0 5px 5px; /* Saf3-4, iOS 1-3.2, Android ≤1.6 */
@@ -40131,7 +40133,7 @@ Equipment
     background: -ms-linear-gradient(top,  rgba(20,29,37,0.8) 0%,rgba(9,13,18,0.8) 100%); /* IE10+ */
     background: linear-gradient(top,  rgba(20,29,37,0.8) 0%,rgba(9,13,18,0.8) 100%); /* W3C */
     position: relative;
-    padding: 0 0 55px 0;
+    padding: 0 0 4px 0;
 }
 #shop .listfilter li {
     cursor: pointer;
@@ -40617,8 +40619,27 @@ div.values .equipment .item_img a.timeLink span.time {left: 1px;}
 
 #shop .shop_slider, #shop .inventory_slider {
     width: 405px;
-    height: 360px;
+    height: auto;
+    min-height: 332px;
     margin: 0 0 0 209px;
+}
+
+#shop div.anythingSlider {
+    height: auto !important;
+    padding-bottom: 0;
+    overflow: visible;
+}
+
+#shop div.anythingSlider .anythingWindow {
+    height: 332px !important;
+}
+
+#shop div.anythingSlider .anythingControls {
+    padding-top: 2px;
+}
+
+#shop div.anythingSlider .arrow {
+    top: 166px;
 }
 
 #activeBuffDetails .active_item_slider .activation {

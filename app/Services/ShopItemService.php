@@ -4,6 +4,7 @@ namespace OGame\Services;
 
 use Exception;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use OGame\Enums\CharacterClass;
@@ -14,6 +15,7 @@ use OGame\Models\FleetMission;
 use OGame\Models\Planet;
 use OGame\Models\ResearchQueue;
 use OGame\Models\Resources;
+use OGame\Models\ShopSpecialOffer;
 use OGame\Models\UnitQueue;
 use OGame\Models\User;
 use OGame\Models\UserItem;
@@ -39,6 +41,7 @@ class ShopItemService
         private ResearchQueueService $researchQueueService,
         private CharacterClassService $characterClassService,
         private SettingsService $settingsService,
+        private SpecialOfferService $specialOfferService,
     ) {
     }
 
@@ -128,11 +131,19 @@ class ShopItemService
         $result = ['metal' => 0, 'crystal' => 0, 'deuterium' => 0, 'energy' => 0];
 
         foreach ($active as $item) {
+            if ($item->group_key === 'all_resource_booster') {
+                $bonus = (int) $item->bonus_value;
+                $result['metal'] += $bonus;
+                $result['crystal'] += $bonus;
+                $result['deuterium'] += $bonus;
+                continue;
+            }
+
             match ($item->group_key) {
-                'metal_booster' => $result['metal'] = (int) $item->bonus_value,
-                'crystal_booster' => $result['crystal'] = (int) $item->bonus_value,
-                'deuterium_booster' => $result['deuterium'] = (int) $item->bonus_value,
-                'energy_booster' => $result['energy'] = (int) $item->bonus_value,
+                'metal_booster' => $result['metal'] += (int) $item->bonus_value,
+                'crystal_booster' => $result['crystal'] += (int) $item->bonus_value,
+                'deuterium_booster' => $result['deuterium'] += (int) $item->bonus_value,
+                'energy_booster' => $result['energy'] += (int) $item->bonus_value,
                 default => null,
             };
         }
@@ -163,6 +174,39 @@ class ShopItemService
     }
 
     /**
+     * Return active expedition delay reduction percentage (0-100) from Expedition Turbo.
+     */
+    public function getActiveExpeditionDelayReductionPercent(User $user): int
+    {
+        $active = $this->getActiveItems($user);
+        $item = $active->firstWhere('group_key', 'expedition_turbo');
+
+        return $item instanceof ActiveItem ? min(100, max(0, (int) $item->bonus_value)) : 0;
+    }
+
+    /**
+     * Return negative expedition outcome weight reduction percentage (0-100) from Expedition Computer.
+     */
+    public function getActiveExpeditionComputerReductionPercent(User $user): int
+    {
+        $active = $this->getActiveItems($user);
+        $item = $active->firstWhere('group_key', 'expedition_computer');
+
+        return $item instanceof ActiveItem ? min(100, max(0, (int) $item->bonus_value)) : 0;
+    }
+
+    /**
+     * Return active expedition rewards bonus percentage from account-wide boosters.
+     */
+    public function getActiveExpeditionRewardBonusPercent(User $user): int
+    {
+        $active = $this->getActiveItems($user);
+        $item = $active->firstWhere('group_key', 'expedition_reward_booster');
+
+        return $item instanceof ActiveItem ? max(0, (int) $item->bonus_value) : 0;
+    }
+
+    /**
      * Return active permanent field item for a planet or moon, if any.
      */
     public function getActiveFieldItem(PlanetService $planet): ActiveItem|null
@@ -182,7 +226,7 @@ class ShopItemService
     /**
      * Return formatted item data arrays for the Shop and Inventory tabs.
      *
-     * @return array{shop: array<string, array<string, mixed>>, inventory: array<string, array<string, mixed>>}
+     * @return array{shop: array<string, array<string, mixed>>, inventory: array<string, array<string, mixed>>, specialOfferOrders: array<string, int>}
      */
     public function getShopAndInventoryPayloads(User $user, PlanetService $planet): array
     {
@@ -209,9 +253,37 @@ class ShopItemService
             }
         }
 
+        $todayOffers = $this->specialOfferService->getOrCreateTodayOffers();
+        $claimedIds = $this->specialOfferService->getClaimedOfferIdsForUser($user, $todayOffers);
+        $specialOfferOrders = [];
+        $orderIndex = 0;
+
+        foreach ($todayOffers as $offer) {
+            $definition = $this->catalog->find($offer->item_ref);
+            if ($definition === null) {
+                continue;
+            }
+
+            $offerKey = $offer->offerKey();
+            $amount = $counts[$offer->item_ref] ?? 0;
+            $shop[$offerKey] = $this->buildClientItemPayload(
+                $definition,
+                $user,
+                $planet,
+                $amount,
+                $activeByRef,
+                $activeByGroup,
+                $offer,
+                isset($claimedIds[$offer->id]),
+            );
+            $specialOfferOrders[$offerKey] = $orderIndex;
+            $orderIndex++;
+        }
+
         return [
             'shop' => $shop,
             'inventory' => $inventory,
+            'specialOfferOrders' => $specialOfferOrders,
         ];
     }
 
@@ -230,11 +302,14 @@ class ShopItemService
         int|null $amount = null,
         array|null $activeByRef = null,
         array|null $activeByGroup = null,
+        ShopSpecialOffer|null $specialOffer = null,
+        bool|null $specialOfferClaimed = null,
     ): array {
-        $ref = (string) $definition['ref'];
+        $baseRef = (string) $definition['ref'];
+        $payloadRef = $specialOffer !== null ? $specialOffer->offerKey() : $baseRef;
 
         if ($amount === null) {
-            $amount = (int) (UserItem::where('user_id', $user->id)->where('item_ref', $ref)->value('amount') ?? 0);
+            $amount = (int) (UserItem::where('user_id', $user->id)->where('item_ref', $baseRef)->value('amount') ?? 0);
         }
 
         if ($activeByRef === null || $activeByGroup === null) {
@@ -251,12 +326,28 @@ class ShopItemService
         $description = $this->getItemDescription($definition);
         $durationText = __('t_ingame.shop.' . $definition['duration_label_key']);
         $currency = (string) $definition['currency'];
-        $price = $this->getItemPrice($definition);
-        $buyable = (bool) $definition['buyable'];
+        $regularPrice = $this->getItemPrice($definition);
+        $discountPercent = 0;
+        $originalCosts = null;
+        $price = $regularPrice;
+        $claimed = false;
+        $categories = $definition['categories'];
+        $isReduced = false;
+
+        if ($specialOffer !== null) {
+            $discountPercent = (int) $specialOffer->discount_percent;
+            $originalCosts = $regularPrice;
+            $price = $this->specialOfferService->calculateDiscountedPrice($regularPrice, $discountPercent);
+            $claimed = $specialOfferClaimed ?? $this->specialOfferService->hasUserClaimedOffer($user, (int) $specialOffer->id);
+            $categories = [ItemCatalogService::CATEGORY_SPECIAL_OFFERS];
+            $isReduced = !$claimed;
+        }
+
         $comingSoon = (bool) $definition['coming_soon'];
+        $buyable = (bool) $definition['buyable'] && !$claimed;
         $hasEnoughCurrency = $buyable && $currency === 'dm' && $user->dark_matter >= $price;
 
-        $activeSameRef = $activeByRef[$ref] ?? null;
+        $activeSameRef = $activeByRef[$baseRef] ?? null;
         $groupKey = $definition['group_key'];
         $activeGroup = is_string($groupKey) ? ($activeByGroup[$groupKey] ?? null) : null;
 
@@ -285,6 +376,8 @@ class ShopItemService
 
         if ($comingSoon) {
             $buyTitle = __('t_ingame.shop.feature_coming_soon');
+        } elseif ($claimed) {
+            $buyTitle = __('t_ingame.shop.special_offer_claimed_tooltip');
         } elseif (!$buyable) {
             $buyTitle = __('t_ingame.shop.msg_not_buyable');
         } elseif (!$hasEnoughCurrency) {
@@ -298,6 +391,16 @@ class ShopItemService
             : $validation['reason'];
 
         $tooltipParts = [];
+        if ($specialOffer !== null) {
+            if ($claimed) {
+                $tooltipParts[] = '<span style="color:#aaa;display:block;">' . __('t_ingame.shop.special_offer_claimed_tooltip') . '</span>';
+            } else {
+                $tooltipParts[] = '<span style="color:#f5a623;font-weight:bold;display:block;">' . __('t_ingame.shop.special_offer_discount_tooltip', [
+                    'percent' => $discountPercent,
+                    'price' => number_format($regularPrice, 0, '', '.'),
+                ]) . '</span>';
+            }
+        }
         if ($timeLeft !== null) {
             $tooltipParts[] = '<span class="restTime" style="display:block;">' . __('t_ingame.shop.tooltip_remaining_time') . ': ' . $this->formatDuration($timeLeft) . '</span>';
             $tooltipParts[] = '<span class="effecting" style="display:block;">' . __('t_ingame.shop.tooltip_active_phase') . '</span>';
@@ -317,8 +420,14 @@ class ShopItemService
         $rulesKey = $definition['rules_key'];
         $rulesTooltip = is_string($rulesKey) ? __('t_ingame.shop.' . $rulesKey) : null;
 
+        $routeParams = ['ref' => $baseRef];
+        if ($specialOffer !== null) {
+            $routeParams['special_offer'] = $specialOffer->id;
+        }
+
         return [
-            'ref' => $ref,
+            'ref' => $payloadRef,
+            'baseRef' => $baseRef,
             'name' => $name,
             'effect' => $description,
             'title' => $tooltip,
@@ -327,10 +436,14 @@ class ShopItemService
             'imageLarge' => $definition['image_hash'],
             'rarity' => $definition['rarity'],
             'amount' => $amount,
-            'category' => $definition['categories'],
+            'category' => $categories,
             'currency' => $currency,
             'costs' => $price,
-            'isReduced' => false,
+            'originalCosts' => $originalCosts,
+            'discountPercent' => $discountPercent,
+            'specialOfferId' => $specialOffer?->id,
+            'specialOfferClaimed' => $claimed,
+            'isReduced' => $isReduced,
             'buyable' => $buyable,
             'comingSoon' => $comingSoon,
             'canBeActivated' => $canBeActivated,
@@ -352,9 +465,9 @@ class ShopItemService
             'buyTitle' => $buyTitle,
             'moonOnlyItem' => (bool) $definition['moon_only'],
             'rulesTooltip' => $rulesTooltip,
-            'buyUrl' => route('shop.buy', ['ref' => $ref]),
-            'activateUrl' => route('shop.activate', ['ref' => $ref]),
-            'buyAndActivateUrl' => route('shop.buyAndActivate', ['ref' => $ref]),
+            'buyUrl' => route('shop.buy', $routeParams),
+            'activateUrl' => route('shop.activate', $routeParams),
+            'buyAndActivateUrl' => route('shop.buyAndActivate', $routeParams),
         ];
     }
 
@@ -363,11 +476,19 @@ class ShopItemService
      *
      * @return array<string, mixed>
      */
-    public function buyItem(User $user, PlanetService $planet, string $ref): array
+    public function buyItem(User $user, PlanetService $planet, string $ref, int|null $specialOfferId = null): array
     {
         $definition = $this->catalog->find($ref);
         if ($definition === null) {
             return $this->failureResponse(__('t_ingame.shop.msg_item_not_found'));
+        }
+
+        $specialOffer = null;
+        if ($specialOfferId !== null) {
+            $specialOffer = $this->specialOfferService->findTodayOfferById($specialOfferId);
+            if ($specialOffer === null || $specialOffer->item_ref !== $ref) {
+                return $this->failureResponse(__('t_ingame.shop.msg_special_offer_unavailable'));
+            }
         }
 
         if (!$definition['buyable']) {
@@ -375,17 +496,28 @@ class ShopItemService
                 ? __('t_ingame.shop.feature_coming_soon')
                 : __('t_ingame.shop.msg_not_buyable');
 
-            return $this->failureResponse($message, $this->buildClientItemPayload($definition, $user, $planet));
+            return $this->failureResponse(
+                $message,
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
+            );
         }
 
-        $price = $this->getItemPrice($definition);
+        $regularPrice = $this->getItemPrice($definition);
+        $price = $specialOffer !== null
+            ? $this->specialOfferService->calculateDiscountedPrice($regularPrice, (int) $specialOffer->discount_percent)
+            : $regularPrice;
         $itemName = $this->getItemName($definition);
 
         try {
-            DB::transaction(function () use ($user, $ref, $price, $itemName): void {
+            DB::transaction(function () use ($user, $ref, $price, $itemName, $specialOffer): void {
                 $lockedUser = User::where('id', $user->id)->lockForUpdate()->first();
                 if ($lockedUser === null) {
                     throw new Exception('User not found.');
+                }
+
+                if ($specialOffer !== null && $this->specialOfferService->hasUserClaimedOffer($lockedUser, (int) $specialOffer->id)) {
+                    throw new Exception(__('t_ingame.shop.msg_special_offer_already_claimed'));
                 }
 
                 if ($lockedUser->dark_matter < $price) {
@@ -395,20 +527,40 @@ class ShopItemService
                 $lockedUser->dark_matter -= $price;
                 $lockedUser->save();
 
+                $txDescription = $specialOffer !== null
+                    ? "Purchased special offer item (-{$specialOffer->discount_percent}%): {$itemName} ({$ref}, offer #{$specialOffer->id})"
+                    : "Purchased shop item: {$itemName} ({$ref})";
+
                 $this->transactionService->recordTransaction(
                     $lockedUser,
                     -$price,
                     DarkMatterTransactionType::SHOP_ITEM->value,
-                    "Purchased shop item: {$itemName} ({$ref})",
+                    $txDescription,
                     $lockedUser->dark_matter
                 );
 
                 $this->grantItemToInventory($lockedUser, $ref, 1);
+
+                if ($specialOffer !== null) {
+                    $this->specialOfferService->recordPurchase($lockedUser, $specialOffer, $price);
+                }
             });
+        } catch (QueryException) {
+            $user->refresh();
+
+            return $this->failureResponse(
+                __('t_ingame.shop.msg_special_offer_already_claimed'),
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
+            );
         } catch (Exception $e) {
             $user->refresh();
 
-            return $this->failureResponse($e->getMessage(), $this->buildClientItemPayload($definition, $user, $planet));
+            return $this->failureResponse(
+                $e->getMessage(),
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
+            );
         }
 
         $user->refresh();
@@ -420,6 +572,7 @@ class ShopItemService
             'message' => __('t_ingame.shop.msg_bought', ['item' => $itemName]),
             'newAjaxToken' => csrf_token(),
             'item' => $this->buildClientItemPayload($definition, $user, $planet),
+            'specialOfferItem' => $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
         ];
     }
 
@@ -428,17 +581,25 @@ class ShopItemService
      *
      * @return array<string, mixed>
      */
-    public function activateItem(User $user, PlanetService $planet, string $ref): array
+    public function activateItem(User $user, PlanetService $planet, string $ref, int|null $specialOfferId = null): array
     {
         $definition = $this->catalog->find($ref);
         if ($definition === null) {
             return $this->failureResponse(__('t_ingame.shop.msg_item_not_found'));
         }
 
+        $specialOffer = $specialOfferId !== null
+            ? $this->specialOfferService->findTodayOfferById($specialOfferId)
+            : null;
+        if ($specialOffer !== null && $specialOffer->item_ref !== $ref) {
+            $specialOffer = null;
+        }
+
         if ($definition['coming_soon']) {
             return $this->failureResponse(
                 __('t_ingame.shop.feature_coming_soon'),
-                $this->buildClientItemPayload($definition, $user, $planet)
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
             );
         }
 
@@ -475,7 +636,11 @@ class ShopItemService
             $user->refresh();
             $this->forgetCache($user->id);
 
-            return $this->failureResponse($e->getMessage(), $this->buildClientItemPayload($definition, $user, $planet));
+            return $this->failureResponse(
+                $e->getMessage(),
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
+            );
         }
 
         $user->refresh();
@@ -489,6 +654,7 @@ class ShopItemService
             'message' => $message,
             'newAjaxToken' => csrf_token(),
             'item' => $this->buildClientItemPayload($definition, $user, $planet),
+            'specialOfferItem' => $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
         ];
     }
 
@@ -497,11 +663,19 @@ class ShopItemService
      *
      * @return array<string, mixed>
      */
-    public function buyAndActivateItem(User $user, PlanetService $planet, string $ref): array
+    public function buyAndActivateItem(User $user, PlanetService $planet, string $ref, int|null $specialOfferId = null): array
     {
         $definition = $this->catalog->find($ref);
         if ($definition === null) {
             return $this->failureResponse(__('t_ingame.shop.msg_item_not_found'));
+        }
+
+        $specialOffer = null;
+        if ($specialOfferId !== null) {
+            $specialOffer = $this->specialOfferService->findTodayOfferById($specialOfferId);
+            if ($specialOffer === null || $specialOffer->item_ref !== $ref) {
+                return $this->failureResponse(__('t_ingame.shop.msg_special_offer_unavailable'));
+            }
         }
 
         if (!$definition['buyable']) {
@@ -509,18 +683,29 @@ class ShopItemService
                 ? __('t_ingame.shop.feature_coming_soon')
                 : __('t_ingame.shop.msg_not_buyable');
 
-            return $this->failureResponse($message, $this->buildClientItemPayload($definition, $user, $planet));
+            return $this->failureResponse(
+                $message,
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
+            );
         }
 
-        $price = $this->getItemPrice($definition);
+        $regularPrice = $this->getItemPrice($definition);
+        $price = $specialOffer !== null
+            ? $this->specialOfferService->calculateDiscountedPrice($regularPrice, (int) $specialOffer->discount_percent)
+            : $regularPrice;
         $itemName = $this->getItemName($definition);
         $message = '';
 
         try {
-            DB::transaction(function () use ($user, $planet, $definition, $ref, $price, $itemName, &$message): void {
+            DB::transaction(function () use ($user, $planet, $definition, $ref, $price, $itemName, $specialOffer, &$message): void {
                 $lockedUser = User::where('id', $user->id)->lockForUpdate()->first();
                 if ($lockedUser === null) {
                     throw new Exception('User not found.');
+                }
+
+                if ($specialOffer !== null && $this->specialOfferService->hasUserClaimedOffer($lockedUser, (int) $specialOffer->id)) {
+                    throw new Exception(__('t_ingame.shop.msg_special_offer_already_claimed'));
                 }
 
                 if ($lockedUser->dark_matter < $price) {
@@ -533,19 +718,40 @@ class ShopItemService
                 $lockedUser->dark_matter -= $price;
                 $lockedUser->save();
 
+                $txDescription = $specialOffer !== null
+                    ? "Bought and activated special offer item (-{$specialOffer->discount_percent}%): {$itemName} ({$ref}, offer #{$specialOffer->id})"
+                    : "Bought and activated shop item: {$itemName} ({$ref})";
+
                 $this->transactionService->recordTransaction(
                     $lockedUser,
                     -$price,
                     DarkMatterTransactionType::SHOP_ITEM->value,
-                    "Bought and activated shop item: {$itemName} ({$ref})",
+                    $txDescription,
                     $lockedUser->dark_matter
                 );
+
+                if ($specialOffer !== null) {
+                    $this->specialOfferService->recordPurchase($lockedUser, $specialOffer, $price);
+                }
             });
+        } catch (QueryException) {
+            $user->refresh();
+            $this->forgetCache($user->id);
+
+            return $this->failureResponse(
+                __('t_ingame.shop.msg_special_offer_already_claimed'),
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
+            );
         } catch (Exception $e) {
             $user->refresh();
             $this->forgetCache($user->id);
 
-            return $this->failureResponse($e->getMessage(), $this->buildClientItemPayload($definition, $user, $planet));
+            return $this->failureResponse(
+                $e->getMessage(),
+                $this->buildClientItemPayload($definition, $user, $planet),
+                $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
+            );
         }
 
         $user->refresh();
@@ -559,6 +765,7 @@ class ShopItemService
             'message' => $message,
             'newAjaxToken' => csrf_token(),
             'item' => $this->buildClientItemPayload($definition, $user, $planet),
+            'specialOfferItem' => $this->buildRelatedSpecialOfferPayload($definition, $user, $planet, $specialOffer),
         ];
     }
 
@@ -664,8 +871,14 @@ class ShopItemService
     {
         $title = __('t_resources.' . $definition['name_key'] . '.title');
         $tierKey = $definition['tier_key'];
-        if (is_string($tierKey) && $tierKey !== '') {
+        $hideTierInName = (bool) ($definition['hide_tier_in_name'] ?? false);
+        if (!$hideTierInName && is_string($tierKey) && $tierKey !== '') {
             $title .= ' ' . __('t_ingame.shop.tier_' . $tierKey);
+        }
+
+        $nameSuffix = $definition['name_suffix'] ?? null;
+        if (is_string($nameSuffix) && $nameSuffix !== '') {
+            $title .= $nameSuffix;
         }
 
         return $title;
@@ -775,6 +988,21 @@ class ShopItemService
             return $this->valid();
         }
 
+        if ($type === 'scrap_merchant_offer') {
+            $scrapSession = cache()->get('scrap_merchant_' . $planet->getPlanetId(), [
+                'offer_percentage' => 35,
+                'bargain_count' => 0,
+            ]);
+            $currentOffer = (int) ($scrapSession['offer_percentage'] ?? 35);
+            $newOffer = (int) $definition['bonus_value'];
+
+            if ($currentOffer >= $newOffer) {
+                return $this->invalid(__('t_ingame.shop.tooltip_scrap_offer_higher_or_equal'));
+            }
+
+            return $this->valid(isUpgrade: $currentOffer > 35);
+        }
+
         $groupKey = $definition['group_key'];
         if (is_string($groupKey) && isset($activeByGroup[$groupKey])) {
             $existing = $activeByGroup[$groupKey];
@@ -827,7 +1055,8 @@ class ShopItemService
             'resource_pack' => $this->applyResourcePack($lockedUser, $planet, (string) $definition['resource'], $itemName),
             'planet_fields', 'lunar_fields' => $this->applyFieldItem($lockedUser, $planet, $definition, $itemName, $validation['is_upgrade']),
             'character_class' => $this->applyCharacterClass($lockedUser, (int) $definition['bonus_value'], $itemName),
-            'metal_booster', 'crystal_booster', 'deuterium_booster', 'energy_booster', 'fleet_slots', 'expedition_slots' => $this->applyTimedBooster($lockedUser, $planet, $definition, $itemName),
+            'scrap_merchant_offer' => $this->applyScrapMerchantOffer($planet, $definition, $itemName, $validation['is_upgrade']),
+            'metal_booster', 'crystal_booster', 'deuterium_booster', 'energy_booster', 'all_resource_booster', 'fleet_slots', 'expedition_slots', 'expedition_turbo', 'expedition_computer', 'expedition_reward_booster' => $this->applyTimedBooster($lockedUser, $planet, $definition, $itemName),
             default => throw new Exception(__('t_ingame.shop.feature_coming_soon')),
         };
     }
@@ -1191,6 +1420,36 @@ class ShopItemService
     }
 
     /**
+     * Set the current planet/moon's Scrap Merchant payout percentage until its next trade.
+     *
+     * @param array<string, mixed> $definition
+     * @throws Exception
+     */
+    private function applyScrapMerchantOffer(PlanetService $planet, array $definition, string $itemName, bool $isUpgrade): string
+    {
+        $cacheKey = 'scrap_merchant_' . $planet->getPlanetId();
+        $scrapSession = cache()->get($cacheKey, [
+            'offer_percentage' => 35,
+            'bargain_count' => 0,
+        ]);
+        $currentOffer = (int) ($scrapSession['offer_percentage'] ?? 35);
+        $newOffer = (int) $definition['bonus_value'];
+
+        if ($currentOffer >= $newOffer) {
+            throw new Exception(__('t_ingame.shop.tooltip_scrap_offer_higher_or_equal'));
+        }
+
+        cache()->forever($cacheKey, [
+            'offer_percentage' => $newOffer,
+            'bargain_count' => (int) ($scrapSession['bargain_count'] ?? 0),
+        ]);
+
+        return $isUpgrade
+            ? __('t_ingame.shop.msg_upgraded', ['item' => $itemName])
+            : __('t_ingame.shop.msg_activated', ['item' => $itemName]);
+    }
+
+    /**
      * Calculate 24h empire-wide production for a resource pack.
      *
      * @return array{metal: int, crystal: int, deuterium: int, total: int}
@@ -1233,7 +1492,7 @@ class ShopItemService
     private function refreshPlanetAfterEffect(array $definition, PlanetService $planet): void
     {
         $type = (string) $definition['type'];
-        if (in_array($type, ['metal_booster', 'crystal_booster', 'deuterium_booster', 'energy_booster'], true)) {
+        if (in_array($type, ['metal_booster', 'crystal_booster', 'deuterium_booster', 'energy_booster', 'all_resource_booster'], true)) {
             $planet->updateResourceProductionStats();
         } elseif ($type === 'character_class') {
             $player = $planet->getPlayer();
@@ -1275,10 +1534,31 @@ class ShopItemService
     }
 
     /**
+     * Build the synced Special Offers payload for a catalog item, if it is on offer today.
+     *
+     * @param array<string, mixed> $definition
+     * @return array<string, mixed>|null
+     */
+    private function buildRelatedSpecialOfferPayload(
+        array $definition,
+        User $user,
+        PlanetService $planet,
+        ShopSpecialOffer|null $specialOffer = null,
+    ): array|null {
+        $offer = $specialOffer ?? $this->specialOfferService->findTodayOfferByItemRef((string) $definition['ref']);
+        if ($offer === null) {
+            return null;
+        }
+
+        return $this->buildClientItemPayload($definition, $user, $planet, null, null, null, $offer);
+    }
+
+    /**
      * @param array<string, mixed>|null $item
+     * @param array<string, mixed>|null $specialOfferItem
      * @return array<string, mixed>
      */
-    private function failureResponse(string $message, array|null $item = null): array
+    private function failureResponse(string $message, array|null $item = null, array|null $specialOfferItem = null): array
     {
         return [
             'error' => true,
@@ -1287,6 +1567,7 @@ class ShopItemService
             'message' => $message,
             'newAjaxToken' => csrf_token(),
             'item' => $item,
+            'specialOfferItem' => $specialOfferItem,
         ];
     }
 }

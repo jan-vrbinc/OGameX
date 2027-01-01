@@ -48,6 +48,7 @@ use OGame\Services\ObjectService;
 use OGame\Services\PlanetService;
 use OGame\Services\PlayerService;
 use OGame\Services\SettingsService;
+use OGame\Services\ShopItemService;
 use RuntimeException;
 
 class ExpeditionMission extends GameMission
@@ -90,6 +91,15 @@ class ExpeditionMission extends GameMission
         if ($combatMultiplier < 1.0) {
             $weights['pirates'] *= $combatMultiplier;
             $weights['aliens'] *= $combatMultiplier;
+        }
+
+        // Apply active Expedition Computer item: reduces negative outcome weights by 50%
+        $negativeReductionPercent = app(ShopItemService::class)->getActiveExpeditionComputerReductionPercent($player->getUser());
+        if ($negativeReductionPercent > 0) {
+            $negativeMultiplier = max(0.0, 1.0 - ($negativeReductionPercent / 100));
+            foreach (['nothing', 'delay', 'black_hole', 'pirates', 'aliens'] as $negativeKey) {
+                $weights[$negativeKey] *= $negativeMultiplier;
+            }
         }
 
         return $weights;
@@ -299,6 +309,13 @@ class ExpeditionMission extends GameMission
         // Expeditions use peaceful fleet speed
         $fleetSpeed = $this->settings->fleetSpeedPeaceful();
         $additionalReturnTripTime = intval($baseAdditionalReturnTripTime / $fleetSpeed);
+
+        // Apply active Expedition Turbo item delay reduction (50%, 75%, or 100%)
+        $delayReductionPercent = app(ShopItemService::class)->getActiveExpeditionDelayReductionPercent($player->getUser());
+        if ($delayReductionPercent > 0) {
+            $delayMultiplier = max(0.0, 1.0 - ($delayReductionPercent / 100));
+            $additionalReturnTripTime = intval($additionalReturnTripTime * $delayMultiplier);
+        }
 
         // Send a message to the player with the failure and delay outcome
         $message_variation_id = ExpeditionFailedAndDelay::getRandomMessageVariationId();
@@ -614,6 +631,9 @@ class ExpeditionMission extends GameMission
         $settingsService = app(SettingsService::class);
         $darkMatterMultiplier = $settingsService->expeditionRewardMultiplierDarkMatter();
         $darkMatterAmount = (int)($darkMatterAmount * $darkMatterMultiplier);
+
+        // Apply active Expedition Rewards Booster bonus percentage.
+        $darkMatterAmount = $this->applyExpeditionRewardBooster($player->getUser(), $darkMatterAmount);
 
         // Credit Dark Matter to player
         $user = User::find($mission->user_id);
@@ -1125,7 +1145,7 @@ class ExpeditionMission extends GameMission
         $resourceMultiplier = $settingsService->expeditionRewardMultiplierResources();
         $resourceAmount = $resourceAmount * $resourceMultiplier;
 
-        return (int)$resourceAmount;
+        return $this->applyExpeditionRewardBooster($player->getUser(), $resourceAmount);
     }
 
     /**
@@ -1162,6 +1182,19 @@ class ExpeditionMission extends GameMission
         $shipMultiplier = $settingsService->expeditionRewardMultiplierShips();
         $resourceAmount = $resourceAmount * $shipMultiplier;
 
-        return (int)$resourceAmount;
+        return $this->applyExpeditionRewardBooster($player->getUser(), $resourceAmount);
+    }
+
+    /**
+     * Apply the player's active Expedition Rewards Booster percentage to a reward amount.
+     */
+    private function applyExpeditionRewardBooster(User $user, float|int $amount): int
+    {
+        $bonusPercent = app(ShopItemService::class)->getActiveExpeditionRewardBonusPercent($user);
+        if ($bonusPercent > 0) {
+            $amount = $amount * (1 + ($bonusPercent / 100));
+        }
+
+        return (int) $amount;
     }
 }

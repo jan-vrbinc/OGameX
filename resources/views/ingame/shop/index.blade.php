@@ -54,16 +54,6 @@
                                 </li>
                             @endforeach
                         </ul>
-                        <div class="btn_wrap">
-                            <a href="#" tabindex="1" class="btn btn_confirm buyResourcesLink">
-                                {{ __('t_ingame.shop.btn_get_more_resources') }}
-                            </a>
-                        </div>
-                        <div class="btn_wrap">
-                            <a role="button" tabindex="2" class="btn btn_confirm detail_button slideIn" ref="ffffffffffffffffffffffffffffffffffffffff">
-                                {{ __('t_ingame.shop.btn_purchase_dark_matter') }}
-                            </a>
-                        </div>
                     </div>
 
                     <div id="js_shopSliderBox" class="shop_slider"></div>
@@ -88,6 +78,7 @@
             buyAndExtend: @json(__('t_ingame.shop.loca_buy_extend')),
             buyAndActivate: @json(__('t_ingame.shop.loca_buy_activate')),
             buyDMDecision: @json(__('t_ingame.shop.loca_buy_dm')),
+            specialOfferClaimed: @json(__('t_ingame.shop.btn_special_offer_claimed')),
             currency: {
                 dm: @json(__('t_ingame.shop.dm_abbreviation')),
                 buddypoints: @json(__('t_ingame.shop.bp_abbreviation'))

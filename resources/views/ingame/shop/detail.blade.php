@@ -12,6 +12,17 @@
                 <div id="features">
                     <p class="extended_description">
                         {!! $item['effect'] !!}
+                        @if (!empty($item['specialOfferId']))
+                            <span class="more_info bold" style="color: {{ !empty($item['specialOfferClaimed']) ? '#aaa' : '#f5a623' }};">
+                                @if (!empty($item['specialOfferClaimed']))
+                                    {{ __('t_ingame.shop.special_offer_claimed_tooltip') }}
+                                @else
+                                    {{ __('t_ingame.shop.special_offer_badge', ['percent' => $item['discountPercent']]) }}
+                                    (<span style="text-decoration: line-through; color: #888;">{{ number_format($item['originalCosts'], 0, '', '.') }} {{ __('t_ingame.shop.dm_abbreviation') }}</span>
+                                    &rarr; {{ number_format($item['costs'], 0, '', '.') }} {{ __('t_ingame.shop.dm_abbreviation') }})
+                                @endif
+                            </span>
+                        @endif
                         <span class="more_info blue_txt bold">
                             {{ __('t_ingame.shop.item_duration') }}: {{ $item['durationText'] }}
                         </span>
@@ -37,7 +48,14 @@
                         </a>
                     @else
                         @php
-                            $buyClass = $item['hasEnoughCurrency'] ? 'build-it' : 'build-it_disabled dm';
+                            $specialOfferClaimed = !empty($item['specialOfferClaimed']);
+                            $buyClass = $specialOfferClaimed ? 'build-it_disabled' : ($item['hasEnoughCurrency'] ? 'build-it' : 'build-it_disabled dm');
+                            $buyAndActivateClass = $item['canBeBoughtAndActivated']
+                                ? 'build-it'
+                                : ($specialOfferClaimed || $item['hasEnoughCurrency'] ? 'build-it_disabled' : 'build-it_disabled showGetMoreDmPopup');
+                            $buyAndActivateTitle = $item['canBeBoughtAndActivated']
+                                ? ($item['timeLeft'] !== null && $item['timeLeft'] > 0 && $item['extendable'] ? __('t_ingame.shop.btn_buy_and_extend') : __('t_ingame.shop.btn_buy_and_activate'))
+                                : ($specialOfferClaimed ? $item['buyTitle'] : ($item['hasEnoughCurrency'] ? $item['activationTitle'] : $item['buyTitle']));
                             $priceLabel = number_format($item['costs'], 0, '', '.') . ' ' . __('t_ingame.shop.dm_abbreviation');
                             $isExtend = $item['timeLeft'] !== null && $item['timeLeft'] > 0 && $item['extendable'];
                             $activateLabel = $isExtend ? __('t_ingame.shop.btn_extend') : __('t_ingame.shop.btn_activate');
@@ -50,8 +68,12 @@
                            rel="{{ $item['buyUrl'] }}"
                            title="{{ $item['buyTitle'] }}">
                             <span class="textlabel">
-                                {{ __('t_ingame.shop.btn_buy_for') }}<br>
-                                {{ $priceLabel }}
+                                @if ($specialOfferClaimed)
+                                    {{ __('t_ingame.shop.btn_special_offer_claimed') }}
+                                @else
+                                    {{ __('t_ingame.shop.btn_buy_for') }}<br>
+                                    {{ $priceLabel }}
+                                @endif
                             </span>
                         </a>
 
@@ -65,13 +87,13 @@
                             <span class="textlabel">{{ $activateLabel }}</span>
                         </a>
 
-                        <a class="{{ $item['canBeBoughtAndActivated'] ? 'build-it' : ($item['hasEnoughCurrency'] ? 'build-it_disabled' : 'build-it_disabled showGetMoreDmPopup') }} buyAndActivate{{ $extraClasses }} tooltip js_hideTipOnMobile"
+                        <a class="{{ $buyAndActivateClass }} buyAndActivate{{ $extraClasses }} tooltip js_hideTipOnMobile"
                            style="{{ $item['amount'] > 0 ? 'display:none;' : '' }}"
                            href="javascript:void(0);"
                            rel="{{ $item['buyAndActivateUrl'] }}"
                            data-item-name="{{ $item['name'] }}"
                            data-item-price="{{ $item['costs'] }}"
-                           title="{{ $item['canBeBoughtAndActivated'] ? $buyActivateLabel : ($item['hasEnoughCurrency'] ? $item['activationTitle'] : $item['buyTitle']) }}">
+                           title="{{ $buyAndActivateTitle }}">
                             <span class="textlabel">{{ $buyActivateLabel }}</span>
                         </a>
                     @endif

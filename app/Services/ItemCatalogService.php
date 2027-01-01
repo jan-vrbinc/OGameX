@@ -6,8 +6,8 @@ use OGame\Enums\CharacterClass;
 
 /**
  * Authoritative catalog of shop and inventory items backed by local icon assets.
- * Preserves classic OGame 5-category sidebar hashes while including all 84
- * local-icon items plus 3 disabled Buddy Item placeholders.
+ * Uses a 7-category sidebar (classic 5 plus Expeditions and Other) while including
+ * all 117 local-icon items plus 3 disabled Buddy Item placeholders.
  */
 class ItemCatalogService
 {
@@ -16,6 +16,8 @@ class ItemCatalogService
     public const CATEGORY_RESOURCES = 'e71139e15ee5b6f472e2c68a97aa4bae9c80e9da';
     public const CATEGORY_BUDDY_ITEMS = 'cccaafe693a53e8d1e791f06327974539da5978f';
     public const CATEGORY_CONSTRUCTION = 'dc9ec90e5a2163cc063b8bb3e9fe392782f565c8';
+    public const CATEGORY_EXPEDITIONS = 'b9777cfeb4588c583de008ac3a716beabb6de11f';
+    public const CATEGORY_OTHER = '39d50a5e09666f0a8000a48447111a1d484ef458';
 
     private const DURATION_7D = 604800;
     private const DURATION_30D = 2592000;
@@ -57,7 +59,7 @@ class ItemCatalogService
     }
 
     /**
-     * Return the 5 classic sidebar category definitions in display order.
+     * Return the 7 sidebar category definitions in display order.
      *
      * @return array<int, array{rel: string, label_key: string, in_shop: bool, in_inventory: bool}>
      */
@@ -94,6 +96,18 @@ class ItemCatalogService
                 'in_shop' => true,
                 'in_inventory' => true,
             ],
+            [
+                'rel' => self::CATEGORY_EXPEDITIONS,
+                'label_key' => 't_ingame.shop.category_expeditions',
+                'in_shop' => true,
+                'in_inventory' => true,
+            ],
+            [
+                'rel' => self::CATEGORY_OTHER,
+                'label_key' => 't_ingame.shop.category_other',
+                'in_shop' => true,
+                'in_inventory' => true,
+            ],
         ];
     }
 
@@ -110,6 +124,8 @@ class ItemCatalogService
             self::CATEGORY_RESOURCES => [],
             self::CATEGORY_BUDDY_ITEMS => [],
             self::CATEGORY_CONSTRUCTION => [],
+            self::CATEGORY_EXPEDITIONS => [],
+            self::CATEGORY_OTHER => [],
         ];
 
         $counters = [
@@ -118,6 +134,8 @@ class ItemCatalogService
             self::CATEGORY_RESOURCES => 0,
             self::CATEGORY_BUDDY_ITEMS => 0,
             self::CATEGORY_CONSTRUCTION => 0,
+            self::CATEGORY_EXPEDITIONS => 0,
+            self::CATEGORY_OTHER => 0,
         ];
 
         foreach ($this->all() as $ref => $item) {
@@ -213,6 +231,14 @@ class ItemCatalogService
             $this->makeBooster('5ad783dcfce3655ef97b36197425718a0dad6b66', 'energy_booster', 'gold', 'rare', 60, self::DURATION_90D, 'duration_90d', 200000, 'e7153f5de2c83321c908c2c3fcb76fb874547b5d'),
             $this->makeBooster('e05aa5b9e3df5be3857b43da8403eafbf5ad3b96', 'energy_booster', 'silver', 'uncommon', 40, self::DURATION_90D, 'duration_90d', 80000, '0b9e7bcf137a106982345e37a33127400e201ffa'),
 
+            // ── All-Resource Boosters (6 items: 30d / 90d × 40% / 30% / 20%) ────────
+            $this->makeAllResourceBooster('370a7d4f976480fa054ef23068c442fc6e476301', 'platinum', 'epic', 40, self::DURATION_30D, 'duration_30d', 260000, 'd430856a13181a44190b10b7f7da21056d6c4550'),
+            $this->makeAllResourceBooster('be06b5c24ec29aadfe9e348ec022e698a5367dd0', 'gold', 'rare', 30, self::DURATION_30D, 'duration_30d', 210000, '169057973ab2620bc30050249a835748db5c7a0b'),
+            $this->makeAllResourceBooster('bfc5896632e0d809947dac4d8ced39ad7974f686', 'silver', 'uncommon', 20, self::DURATION_30D, 'duration_30d', 130000, '79e4e2a9669662751164a75c7dceaf0ce2bbd4fa'),
+            $this->makeAllResourceBooster('8cc0f382c3e6bb0751b42b8e9b9a0d3648313f25', 'platinum', 'epic', 40, self::DURATION_90D, 'duration_90d', 600000, '19aa1099a6215804abef197ab894996d70cabbca'),
+            $this->makeAllResourceBooster('98fb2c053a8bd8608e9a307fe6f94e9b87754504', 'gold', 'rare', 30, self::DURATION_90D, 'duration_90d', 480000, '5450b8ae1561339826ef02efd60bb37488d12d58'),
+            $this->makeAllResourceBooster('beff9da8ce9ed2a03f73fb412347ef02adf4e9f4', 'silver', 'uncommon', 20, self::DURATION_90D, 'duration_90d', 300000, 'fb23cc9ddccda9a22ef411b7e24b23e228fa5fc8'),
+
             // ── Planet Fields (4 items, permanent, planet-only) ─────────────────────
             $this->makeFields('f3d9b82e10f2e969209c1a5ad7d22181c703bb36', 'planet_fields', 'platinum', 'epic', 20, 350000, '9771e15c04acfadc55cbd513efc8235ccfe5205d', false),
             $this->makeFields('04e58444d6d0beb57b3e998edc34c60f8318825a', 'planet_fields', 'gold', 'rare', 15, 300000, 'ddc59021e1e5cec24be946c7f2dcc55721a540fa', false),
@@ -226,26 +252,61 @@ class ItemCatalogService
             $this->makeFields('be67e009a5894f19bbf3b0c9d9b072d49040a2cc', 'lunar_fields', 'bronze', 'common', 2, 30000, 'fc59d4cb4bb28d6b9f43a8dd8bdd8ff9bb36674c', true),
 
             // ── Expedition Slots (9 items, account-wide) ────────────────────────────
-            $this->makeSlotBooster('9336b9f29d36e3f69b0619c9523d8bec5e09ab8e', 'expedition_slots', 'gold', 'rare', 3, self::DURATION_7D, 'duration_7d', 45000, 'ea4ec7669692e5b91dde58fc5fa606b7e1f22578'),
-            $this->makeSlotBooster('b2bc9789df7c1ef5e058f72d61380b696dde54e8', 'expedition_slots', 'silver', 'uncommon', 2, self::DURATION_7D, 'duration_7d', 30000, 'dbaa137369a212345f0ab33e18f8bb2335f9bedf'),
-            $this->makeSlotBooster('e54ecc0416d6e96b4165f24238b03a1b32c1df47', 'expedition_slots', 'bronze', 'common', 1, self::DURATION_7D, 'duration_7d', 15000, '40224d1fb7b7d7a244b2f40d3cf281dcf484cfd3'),
-            $this->makeSlotBooster('fd7d35e73d0e09e83e30812b738ef966ea9ef790', 'expedition_slots', 'gold', 'rare', 3, self::DURATION_30D, 'duration_30d', 168750, '1ba0e8436af518f0014af352af7d20c8d174fb53'),
-            $this->makeSlotBooster('31a504be1195149a3bef05b9cc6e3af185d24ef2', 'expedition_slots', 'silver', 'uncommon', 2, self::DURATION_30D, 'duration_30d', 112500, '2f3ee731849024bfef85eb8c7389bb65e8f6be61'),
-            $this->makeSlotBooster('8c1f6c6849d1a5e4d9de6ae9bb1b861f6f7b5d4d', 'expedition_slots', 'bronze', 'common', 1, self::DURATION_30D, 'duration_30d', 56250, 'a59682857b7a632c4bef319f0ef79f0c3bdba5c9'),
-            $this->makeSlotBooster('540410439514ac09363c5c47cf47117a8b8ae79a', 'expedition_slots', 'gold', 'rare', 3, self::DURATION_90D, 'duration_90d', 472500, 'aede22854d3e8e46cb93dad726ad2b7edf9d235f'),
-            $this->makeSlotBooster('4f6f941bbf2a8527b0424b3ad11014502d8f4fb8', 'expedition_slots', 'silver', 'uncommon', 2, self::DURATION_90D, 'duration_90d', 315000, '4d5123202c051020a7341d2ea3599b4869945319'),
-            $this->makeSlotBooster('a5784c685c0e1e6111d9c18aeaf80af2e0777ab4', 'expedition_slots', 'bronze', 'common', 1, self::DURATION_90D, 'duration_90d', 157500, 'dcd22251b799c72a98bf4c425166335165f95a9f'),
+            $this->makeSlotBooster('9336b9f29d36e3f69b0619c9523d8bec5e09ab8e', 'expedition_slots', 'gold', 'rare', 3, self::DURATION_7D, 'duration_7d', 45000, 'ea4ec7669692e5b91dde58fc5fa606b7e1f22578', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('b2bc9789df7c1ef5e058f72d61380b696dde54e8', 'expedition_slots', 'silver', 'uncommon', 2, self::DURATION_7D, 'duration_7d', 30000, 'dbaa137369a212345f0ab33e18f8bb2335f9bedf', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('e54ecc0416d6e96b4165f24238b03a1b32c1df47', 'expedition_slots', 'bronze', 'common', 1, self::DURATION_7D, 'duration_7d', 15000, '40224d1fb7b7d7a244b2f40d3cf281dcf484cfd3', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('fd7d35e73d0e09e83e30812b738ef966ea9ef790', 'expedition_slots', 'gold', 'rare', 3, self::DURATION_30D, 'duration_30d', 168750, '1ba0e8436af518f0014af352af7d20c8d174fb53', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('31a504be1195149a3bef05b9cc6e3af185d24ef2', 'expedition_slots', 'silver', 'uncommon', 2, self::DURATION_30D, 'duration_30d', 112500, '2f3ee731849024bfef85eb8c7389bb65e8f6be61', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('8c1f6c6849d1a5e4d9de6ae9bb1b861f6f7b5d4d', 'expedition_slots', 'bronze', 'common', 1, self::DURATION_30D, 'duration_30d', 56250, 'a59682857b7a632c4bef319f0ef79f0c3bdba5c9', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('540410439514ac09363c5c47cf47117a8b8ae79a', 'expedition_slots', 'gold', 'rare', 3, self::DURATION_90D, 'duration_90d', 472500, 'aede22854d3e8e46cb93dad726ad2b7edf9d235f', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('4f6f941bbf2a8527b0424b3ad11014502d8f4fb8', 'expedition_slots', 'silver', 'uncommon', 2, self::DURATION_90D, 'duration_90d', 315000, '4d5123202c051020a7341d2ea3599b4869945319', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('a5784c685c0e1e6111d9c18aeaf80af2e0777ab4', 'expedition_slots', 'bronze', 'common', 1, self::DURATION_90D, 'duration_90d', 157500, 'dcd22251b799c72a98bf4c425166335165f95a9f', [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL]),
+
+            // ── Expedition Turbo (9 items, account-wide, reduces delays) ────────────
+            $this->makeExpeditionBooster('cebdc577525f8c4df6e552cf0e303e685d9864a6', 'expedition_turbo', 'platinum', 'epic', 100, self::DURATION_7D, 'duration_7d', 100000, '7521572ddfab501698dd0567558658d2dcc751f4', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('94781aa3d1ffa002c7f39aa2da268f94b4781553', 'expedition_turbo', 'gold', 'rare', 75, self::DURATION_7D, 'duration_7d', 60000, '8f55ba1167bf8bc2fbbef08706a57b87553226cf', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('5481d36fed500c9b7348e865d2d848d8971f40eb', 'expedition_turbo', 'silver', 'uncommon', 50, self::DURATION_7D, 'duration_7d', 40000, 'f385e33bfe7f9336fbdeba1a53e656ae6c2996b7', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('16c3d0164d1261a278977b9ee7d711258857bc59', 'expedition_turbo', 'platinum', 'epic', 100, self::DURATION_30D, 'duration_30d', 340000, '6b89c8fcaabde9cf645ca480128b3677e64b66de', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('bb934b14bfeba2e3a5f5b2811c8955d680180691', 'expedition_turbo', 'gold', 'rare', 75, self::DURATION_30D, 'duration_30d', 180000, 'c988ec7bca0a8eb8a2a1eae24970ed90c041138f', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('2aa528de306ea1b1e4b7e7650f714627d8edf644', 'expedition_turbo', 'silver', 'uncommon', 50, self::DURATION_30D, 'duration_30d', 136000, '6c53c9a4c82ae8e83f0a3f4f641e494ab00bb7aa', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('f0ab1427dba3bdebfc6f895c94e6c660269c0d64', 'expedition_turbo', 'platinum', 'epic', 100, self::DURATION_90D, 'duration_90d', 900000, 'a5b48f8d96c784c1930c75817e697c0c75150ded', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('f3ff28d4022a025eca90633a65d0b98dfd38c5fa', 'expedition_turbo', 'gold', 'rare', 75, self::DURATION_90D, 'duration_90d', 540000, 'f0e38bcf6d37a12afcf0cd92ad8243664c058bf7', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('49ac5687523231b772a7b7cfe8347464394aed58', 'expedition_turbo', 'silver', 'uncommon', 50, self::DURATION_90D, 'duration_90d', 360000, '9f2106777c523dcf7ba6e392d9e6b6ad0b4b2503', 'rules_tooltip_expedition_booster'),
+
+            // ── Expedition Computer (3 items, account-wide, -50% negative weights) ────
+            $this->makeExpeditionBooster('221f38f81c21e36e67cd8ebbcc7562ef78da7a06', 'expedition_computer', 'gold', 'rare', 50, self::DURATION_7D, 'duration_7d', 250000, '55d80c289d47a8d395dc0580aa47bb235d9846e4', 'rules_tooltip_expedition_computer', true),
+            $this->makeExpeditionBooster('39bc9d493f9742a31c60ead18f57db9b81717845', 'expedition_computer', 'gold', 'rare', 50, self::DURATION_30D, 'duration_30d', 1000000, 'b9430dca3aa2c0b374f1c26d31e3a729edd9fffb', 'rules_tooltip_expedition_computer', true),
+            $this->makeExpeditionBooster('28f9c6a547de94fcd2bb3fe82bd7bfd93ef88317', 'expedition_computer', 'gold', 'rare', 50, self::DURATION_90D, 'duration_90d', 2500000, '81758204ae854436d81c68cab1acfaacf4de74fa', 'rules_tooltip_expedition_computer', true),
+
+            // ── Expedition Rewards Boosters (12 items: 7d / 30d / 90d × 40/30/20/10%) ─
+            $this->makeExpeditionBooster('505fa6275e34b816d5059e26632dcaa8c18bde9a', 'expedition_reward_booster', 'platinum', 'epic', 40, self::DURATION_7D, 'duration_7d', 255000, '133642df6c06fbdceed0ab1d7194fa9f114a5f6c', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('b9d9a0d57544363a4ac5531fa01f4b0b17256e24', 'expedition_reward_booster', 'gold', 'rare', 30, self::DURATION_7D, 'duration_7d', 200000, 'c37555bb5e612c25dd1d2aabf67d923ce6225c4c', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('335efdb763687e956dfe6a330ceddd32f174d753', 'expedition_reward_booster', 'silver', 'uncommon', 20, self::DURATION_7D, 'duration_7d', 145000, '8b8a96b4b001fbbf2d59127238571883902b356c', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('3fe4fb984a1b2bd29e8c14f9f25bea2389727b5e', 'expedition_reward_booster', 'bronze', 'common', 10, self::DURATION_7D, 'duration_7d', 75000, 'b43ab2c66d274865dc17c1be973864c592f1a17a', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('3876b353a7f99b28520a82df01cd86c31b4cbfe0', 'expedition_reward_booster', 'platinum', 'epic', 40, self::DURATION_30D, 'duration_30d', 900000, 'c9047df6407fce9583ccc8e1a5547f630fa968df', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('5e42748915b5cab0ca7fd8e58e842ae9abb12745', 'expedition_reward_booster', 'gold', 'rare', 30, self::DURATION_30D, 'duration_30d', 700000, '2dcd0ed54997dda504724b2267fc0a7397297088', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('03ece11ef535f5ef49b203ff50a0466fda5a76e2', 'expedition_reward_booster', 'silver', 'uncommon', 20, self::DURATION_30D, 'duration_30d', 525000, '04afd0281a5cf55e630a0dfa0b728676adf86a6a', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('586b20cfd60ef85c6670b62435ca2f44f1071bd8', 'expedition_reward_booster', 'bronze', 'common', 10, self::DURATION_30D, 'duration_30d', 290000, 'ba4b9d7f3ab68863f09aea6a181119c51e2c5385', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('b0f6477d68c9683170cb8d32be2df1177669c5a0', 'expedition_reward_booster', 'platinum', 'epic', 40, self::DURATION_90D, 'duration_90d', 2000000, 'a0ec3a3d6cc4993e9cce8ea517d971a11e797aaf', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('9c069cb845b9225f9bb191f15d4f6abb0e7e144e', 'expedition_reward_booster', 'gold', 'rare', 30, self::DURATION_90D, 'duration_90d', 1700000, 'e3e80c8c522e5066c8a12aeebb7e2c8b524ece11', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('01c49a959ed989bd1b86abf0526f91ac0b716bfe', 'expedition_reward_booster', 'silver', 'uncommon', 20, self::DURATION_90D, 'duration_90d', 1260000, 'cc88dd761ad05465b36969cacf352a8fa801ec52', 'rules_tooltip_expedition_booster'),
+            $this->makeExpeditionBooster('be998009fff22d7eea987cf974a25cacc06d330c', 'expedition_reward_booster', 'bronze', 'common', 10, self::DURATION_90D, 'duration_90d', 700000, '6f72d2dcb23508c560f0fa35ec440b3d1b90448a', 'rules_tooltip_expedition_booster'),
+
+            // ── Scrap Merchant Offers (3 items, instant, current planet/moon) ───────
+            $this->makeScrapMerchantOffer('4586d8b85a73a5897fdb5545a78cb668eadabc06', 'epic', 85, 750000, '8fc2e06e29f671ca365d70e99a2856d88322d153'),
+            $this->makeScrapMerchantOffer('c33a18b50a1e80049a42569ffcfffe86e99b2c64', 'rare', 81, 450000, '5f18dd3aa5cffe0c2c75a0822021a1d8e78aa122'),
+            $this->makeScrapMerchantOffer('3c3a8157d09e45bcb5c335ffe6630bb3ffd44aec', 'uncommon', 77, 150000, '7452343de863da1c26031edad418b8a04d703dd2'),
 
             // ── Fleet Slots (9 items, account-wide) ─────────────────────────────────
-            $this->makeSlotBooster('5a8000c372cd079292a92d35d4ddba3c0f348d3b', 'fleet_slots', 'gold', 'rare', 6, self::DURATION_7D, 'duration_7d', 15000, '4db5665750dfb83bb958280ffd500c7105574068'),
-            $this->makeSlotBooster('f8fd610825fb4a442e27e4e9add74f050e040e27', 'fleet_slots', 'silver', 'uncommon', 4, self::DURATION_7D, 'duration_7d', 10000, 'd38f4e83f906ad747ec2601da836c0b11703e3b3'),
-            $this->makeSlotBooster('0684c6a5a42acbb3cd134913d421fc28dae6b90d', 'fleet_slots', 'bronze', 'common', 2, self::DURATION_7D, 'duration_7d', 5000, '446d0d01503f8b845c3d3330c4dab673166570e1'),
-            $this->makeSlotBooster('1808bf7639b81ac3ac87bcb7eb3bbba0a1874d0a', 'fleet_slots', 'gold', 'rare', 6, self::DURATION_30D, 'duration_30d', 56250, '2fa215f7fe22370b9fd83796dc6baa17aed3f75a'),
-            $this->makeSlotBooster('c4e598a85805a7eb3ca70f9265cbd366fc4d2b0e', 'fleet_slots', 'silver', 'uncommon', 4, self::DURATION_30D, 'duration_30d', 37500, '8a133b938e57285a3de891dd4b82b594d4e808a3'),
-            $this->makeSlotBooster('94a28491b6fd85003f1cb151e88dde106f1d7596', 'fleet_slots', 'bronze', 'common', 2, self::DURATION_30D, 'duration_30d', 18750, '8ab6d921069f01d8cb843f4bc37f51e5cf0c4318'),
-            $this->makeSlotBooster('1f7024c4f6493f0c589e1b00c76e6ced258c00e5', 'fleet_slots', 'gold', 'rare', 6, self::DURATION_90D, 'duration_90d', 157500, 'fa17391a273844ee8e71d4625ce7381b458cf1ad'),
-            $this->makeSlotBooster('a693c5ce3f5676efaaf0781d94234bea4f599d2e', 'fleet_slots', 'silver', 'uncommon', 4, self::DURATION_90D, 'duration_90d', 105000, 'f7fc4e566869a8661ac5ef4a75ef9bd5fa5024e1'),
-            $this->makeSlotBooster('bb47add58876240199a18ddacc2db07789be1934', 'fleet_slots', 'bronze', 'common', 2, self::DURATION_90D, 'duration_90d', 52500, 'a61bbfc57d4b70abff2365005bbcaf918796d784'),
+            $this->makeSlotBooster('5a8000c372cd079292a92d35d4ddba3c0f348d3b', 'fleet_slots', 'gold', 'rare', 6, self::DURATION_7D, 'duration_7d', 15000, '4db5665750dfb83bb958280ffd500c7105574068', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('f8fd610825fb4a442e27e4e9add74f050e040e27', 'fleet_slots', 'silver', 'uncommon', 4, self::DURATION_7D, 'duration_7d', 10000, 'd38f4e83f906ad747ec2601da836c0b11703e3b3', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('0684c6a5a42acbb3cd134913d421fc28dae6b90d', 'fleet_slots', 'bronze', 'common', 2, self::DURATION_7D, 'duration_7d', 5000, '446d0d01503f8b845c3d3330c4dab673166570e1', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('1808bf7639b81ac3ac87bcb7eb3bbba0a1874d0a', 'fleet_slots', 'gold', 'rare', 6, self::DURATION_30D, 'duration_30d', 56250, '2fa215f7fe22370b9fd83796dc6baa17aed3f75a', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('c4e598a85805a7eb3ca70f9265cbd366fc4d2b0e', 'fleet_slots', 'silver', 'uncommon', 4, self::DURATION_30D, 'duration_30d', 37500, '8a133b938e57285a3de891dd4b82b594d4e808a3', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('94a28491b6fd85003f1cb151e88dde106f1d7596', 'fleet_slots', 'bronze', 'common', 2, self::DURATION_30D, 'duration_30d', 18750, '8ab6d921069f01d8cb843f4bc37f51e5cf0c4318', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('1f7024c4f6493f0c589e1b00c76e6ced258c00e5', 'fleet_slots', 'gold', 'rare', 6, self::DURATION_90D, 'duration_90d', 157500, 'fa17391a273844ee8e71d4625ce7381b458cf1ad', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('a693c5ce3f5676efaaf0781d94234bea4f599d2e', 'fleet_slots', 'silver', 'uncommon', 4, self::DURATION_90D, 'duration_90d', 105000, 'f7fc4e566869a8661ac5ef4a75ef9bd5fa5024e1', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
+            $this->makeSlotBooster('bb47add58876240199a18ddacc2db07789be1934', 'fleet_slots', 'bronze', 'common', 2, self::DURATION_90D, 'duration_90d', 52500, 'a61bbfc57d4b70abff2365005bbcaf918796d784', [self::CATEGORY_OTHER, self::CATEGORY_ALL]),
 
             // ── M.O.O.N.S. (3 items, disabled coming soon) ──────────────────────────
             $this->makeDisabledItem('45d6660308689c65d97f3c27327b0b31f880ae75', 'moons', 'moons', 'gold', 'rare', 1800, 'duration_30m', 100000, 'dm', '6a9a75066da0a9fb929def1f2c6cd3a9bcf84afa', [self::CATEGORY_CONSTRUCTION, self::CATEGORY_ALL]),
@@ -290,7 +351,7 @@ class ItemCatalogService
             'currency' => 'dm',
             'image_hash' => $imageHash,
             'image_dir' => 'icons',
-            'categories' => [self::CATEGORY_SPECIAL_OFFERS, self::CATEGORY_CONSTRUCTION, self::CATEGORY_ALL],
+            'categories' => [self::CATEGORY_CONSTRUCTION, self::CATEGORY_ALL],
             'moon_only' => false,
             'planet_only' => false,
             'account_wide' => $type === 'newtron',
@@ -407,10 +468,21 @@ class ItemCatalogService
     }
 
     /**
+     * @param array<int, string>|null $categories
      * @return array<string, mixed>
      */
-    private function makeSlotBooster(string $ref, string $groupKey, string $tier, string $rarity, int $slots, int $duration, string $durationLabelKey, int $price, string $imageHash): array
-    {
+    private function makeSlotBooster(
+        string $ref,
+        string $groupKey,
+        string $tier,
+        string $rarity,
+        int $slots,
+        int $duration,
+        string $durationLabelKey,
+        int $price,
+        string $imageHash,
+        array|null $categories = null,
+    ): array {
         return [
             'ref' => $ref,
             'type' => $groupKey,
@@ -427,7 +499,7 @@ class ItemCatalogService
             'currency' => 'dm',
             'image_hash' => $imageHash,
             'image_dir' => 'icons/items',
-            'categories' => [self::CATEGORY_CONSTRUCTION, self::CATEGORY_ALL],
+            'categories' => $categories ?? [self::CATEGORY_CONSTRUCTION, self::CATEGORY_ALL],
             'moon_only' => false,
             'planet_only' => false,
             'account_wide' => true,
@@ -437,6 +509,123 @@ class ItemCatalogService
             'is_character_class' => false,
             'is_alliance_class' => false,
             'rules_key' => 'rules_tooltip_slots',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function makeAllResourceBooster(string $ref, string $tier, string $rarity, int $percent, int $duration, string $durationLabelKey, int $price, string $imageHash): array
+    {
+        return [
+            'ref' => $ref,
+            'type' => 'all_resource_booster',
+            'name_key' => 'all_resource_booster',
+            'name_suffix' => " ({$percent}%)",
+            'desc_key' => 'all_resource_booster',
+            'tier_key' => $tier,
+            'rarity' => $rarity,
+            'group_key' => 'all_resource_booster',
+            'bonus_value' => $percent,
+            'duration' => $duration,
+            'duration_param' => $percent . '%',
+            'duration_label_key' => $durationLabelKey,
+            'price' => $price,
+            'currency' => 'dm',
+            'image_hash' => $imageHash,
+            'image_dir' => 'icons/items',
+            'categories' => [self::CATEGORY_RESOURCES, self::CATEGORY_ALL],
+            'moon_only' => false,
+            'planet_only' => true,
+            'account_wide' => false,
+            'extendable' => true,
+            'buyable' => true,
+            'coming_soon' => false,
+            'is_character_class' => false,
+            'is_alliance_class' => false,
+            'rules_key' => 'rules_tooltip_all_resource_booster',
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function makeExpeditionBooster(
+        string $ref,
+        string $groupKey,
+        string $tier,
+        string $rarity,
+        int $percent,
+        int $duration,
+        string $durationLabelKey,
+        int $price,
+        string $imageHash,
+        string $rulesKey,
+        bool $hideTierInName = false,
+    ): array {
+        return [
+            'ref' => $ref,
+            'type' => $groupKey,
+            'name_key' => $groupKey,
+            'name_suffix' => $hideTierInName ? null : " ({$percent}%)",
+            'hide_tier_in_name' => $hideTierInName,
+            'desc_key' => $groupKey,
+            'tier_key' => $tier,
+            'rarity' => $rarity,
+            'group_key' => $groupKey,
+            'bonus_value' => $percent,
+            'duration' => $duration,
+            'duration_param' => $percent . '%',
+            'duration_label_key' => $durationLabelKey,
+            'price' => $price,
+            'currency' => 'dm',
+            'image_hash' => $imageHash,
+            'image_dir' => 'icons/items',
+            'categories' => [self::CATEGORY_EXPEDITIONS, self::CATEGORY_ALL],
+            'moon_only' => false,
+            'planet_only' => false,
+            'account_wide' => true,
+            'extendable' => true,
+            'buyable' => true,
+            'coming_soon' => false,
+            'is_character_class' => false,
+            'is_alliance_class' => false,
+            'rules_key' => $rulesKey,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function makeScrapMerchantOffer(string $ref, string $rarity, int $percentage, int $price, string $imageHash): array
+    {
+        return [
+            'ref' => $ref,
+            'type' => 'scrap_merchant_offer',
+            'name_key' => 'scrap_merchant_offer',
+            'name_suffix' => ": {$percentage}%",
+            'desc_key' => 'scrap_merchant_offer',
+            'tier_key' => null,
+            'rarity' => $rarity,
+            'group_key' => null,
+            'bonus_value' => $percentage,
+            'duration' => 0,
+            'duration_param' => $percentage . '%',
+            'duration_label_key' => 'now',
+            'price' => $price,
+            'currency' => 'dm',
+            'image_hash' => $imageHash,
+            'image_dir' => 'icons/items',
+            'categories' => [self::CATEGORY_CONSTRUCTION, self::CATEGORY_ALL],
+            'moon_only' => false,
+            'planet_only' => false,
+            'account_wide' => false,
+            'extendable' => false,
+            'buyable' => true,
+            'coming_soon' => false,
+            'is_character_class' => false,
+            'is_alliance_class' => false,
+            'rules_key' => 'rules_tooltip_scrap_merchant_offer',
         ];
     }
 

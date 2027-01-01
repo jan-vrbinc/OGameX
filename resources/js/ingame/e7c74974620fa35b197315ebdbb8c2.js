@@ -27016,7 +27016,10 @@ inventoryObj = {
       }
 
       if (item.isReduced) {
-        saleBadge = '<div class="sale_badge ' + activationClass + '"></div>';
+        var discountLabel = item.discountPercent > 0 ? '<span style="position:absolute;top:3px;right:24px;left:auto;width:auto;height:auto;text-indent:0;white-space:nowrap;background:#d96200;color:#fff;font-size:10px;font-weight:bold;padding:1px 4px;border-radius:3px;z-index:2;line-height:13px;box-shadow:0 1px 2px rgba(0,0,0,0.8);">-' + item.discountPercent + '%</span>' : '';
+        saleBadge = '<div class="sale_badge ' + activationClass + '"></div>' + discountLabel;
+      } else if (item.specialOfferClaimed) {
+        saleBadge = '<span style="position:absolute;top:3px;right:3px;left:auto;width:auto;height:auto;text-indent:0;white-space:nowrap;background:rgba(20,25,30,0.92);color:#9aa5b1;font-size:9px;font-weight:bold;padding:1px 4px;border-radius:3px;z-index:2;line-height:13px;border:1px solid #445;">' + (loca.specialOfferClaimed || 'Claimed') + '</span>';
       } else {
         saleBadge = '';
       }
@@ -27284,7 +27287,7 @@ inventoryObj = {
           } else {
             fadeBox(data.message, false);
             inventoryObj.refreshResources();
-            inventoryObj.refreshItemData(data.item);
+            inventoryObj.refreshItemData(data.item, data.specialOfferItem);
           }
         }
       });
@@ -27333,7 +27336,7 @@ inventoryObj = {
               }
 
               inventoryObj.refreshResources();
-              inventoryObj.refreshItemData(data.item);
+              inventoryObj.refreshItemData(data.item, data.specialOfferItem);
             }
           }
         });
@@ -27386,7 +27389,7 @@ inventoryObj = {
 
               fadeBox(data.message, false);
               inventoryObj.refreshResources();
-              inventoryObj.refreshItemData(data.item);
+              inventoryObj.refreshItemData(data.item, data.specialOfferItem);
             }
           }
         });
@@ -27416,37 +27419,21 @@ inventoryObj = {
       $(".to_dark_matter .level").text(gfNumberGetHumanReadable(resources.darkmatter.amount, isMobile));
     });
   },
-  refreshItemData: function (itemData) {
+  updateItemDetailsDom: function (itemData) {
     var uuid = itemData.ref;
     changeTooltip($(".detail_button[ref='" + uuid + "']"), itemData.title);
     $(".detail_button[ref='" + uuid + "'] span.amount, " + "#itemDetails[data-uuid='" + uuid + "'] span.amount").html(tsdpkt(itemData.amount));
 
-    if (typeof inventoryObj.items_inventory != "undefined") {
-      if (Array.isArray(inventoryObj.items_inventory) && inventoryObj.items_inventory.length == 0) {
-        inventoryObj.items_inventory = {};
-      }
-
-      if (itemData.amount <= 0) {
-        delete inventoryObj.items_inventory[uuid];
-      } else {
-        inventoryObj.items_inventory[uuid] = itemData;
-      }
-    }
-
-    if (typeof inventoryObj.items_shop != "undefined") {
-      if (inventoryObj.items_shop.length == 0) {
-        inventoryObj.items_shop = {};
-      }
-
-      inventoryObj.items_shop[uuid] = itemData;
-    }
-
     changeTooltip($('#itemDetails[data-uuid="' + uuid + '"] a.activateItem, #itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate'), itemData.activationTitle);
+    changeTooltip($('#itemDetails[data-uuid="' + uuid + '"] a.item'), itemData.buyTitle);
 
-    if (itemData.hasEnoughCurrency) {
-      $('#itemDetails[data-uuid="' + uuid + '"] a.item').addClass('build-it').removeClass('build-it_disabled');
+    if (itemData.specialOfferClaimed) {
+      $('#itemDetails[data-uuid="' + uuid + '"] a.item').removeClass('build-it dm').addClass('build-it_disabled');
+      $('#itemDetails[data-uuid="' + uuid + '"] a.item span.textlabel').text(loca.specialOfferClaimed || 'Purchased');
+    } else if (itemData.hasEnoughCurrency) {
+      $('#itemDetails[data-uuid="' + uuid + '"] a.item').addClass('build-it').removeClass('build-it_disabled dm');
     } else {
-      $('#itemDetails[data-uuid="' + uuid + '"] a.item').removeClass('build-it').addClass('build-it_disabled');
+      $('#itemDetails[data-uuid="' + uuid + '"] a.item').removeClass('build-it').addClass('build-it_disabled dm');
     }
 
     if (itemData.amount > 0) {
@@ -27462,10 +27449,15 @@ inventoryObj = {
       $('#itemDetails[data-uuid="' + uuid + '"] a.activateItem').hide();
       $('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').show();
 
-      if (itemData.canBeBoughtAndActivated && itemData.hasEnoughCurrency) {
-        $('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').removeClass('build-it_disabled').addClass('build-it');
+      if (itemData.specialOfferClaimed) {
+        $('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').addClass('build-it_disabled').removeClass('build-it showGetMoreDmPopup');
+        changeTooltip($('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate'), itemData.buyTitle);
+      } else if (itemData.canBeBoughtAndActivated && itemData.hasEnoughCurrency) {
+        $('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').removeClass('build-it_disabled showGetMoreDmPopup').addClass('build-it');
+      } else if (itemData.hasEnoughCurrency) {
+        $('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').addClass('build-it_disabled').removeClass('build-it showGetMoreDmPopup');
       } else {
-        $('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').addClass('build-it_disabled').removeClass('build-it');
+        $('#itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').addClass('build-it_disabled showGetMoreDmPopup').removeClass('build-it');
       }
     }
 
@@ -27495,6 +27487,37 @@ inventoryObj = {
       $('#itemDetails[data-uuid="' + uuid + '"] a.activateItem, #itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').addClass('isUpgrade');
     } else {
       $('#itemDetails[data-uuid="' + uuid + '"] a.activateItem, #itemDetails[data-uuid="' + uuid + '"] a.buyAndActivate').removeClass('isUpgrade');
+    }
+  },
+  refreshItemData: function (itemData, specialOfferItem) {
+    var uuid = itemData.ref;
+
+    if (typeof inventoryObj.items_inventory != "undefined") {
+      if (Array.isArray(inventoryObj.items_inventory) && inventoryObj.items_inventory.length == 0) {
+        inventoryObj.items_inventory = {};
+      }
+
+      if (itemData.amount <= 0) {
+        delete inventoryObj.items_inventory[uuid];
+      } else {
+        inventoryObj.items_inventory[uuid] = itemData;
+      }
+    }
+
+    if (typeof inventoryObj.items_shop != "undefined") {
+      if (inventoryObj.items_shop.length == 0) {
+        inventoryObj.items_shop = {};
+      }
+
+      inventoryObj.items_shop[uuid] = itemData;
+      if (specialOfferItem && specialOfferItem.ref) {
+        inventoryObj.items_shop[specialOfferItem.ref] = specialOfferItem;
+      }
+    }
+
+    this.updateItemDetailsDom(itemData);
+    if (specialOfferItem && specialOfferItem.ref) {
+      this.updateItemDetailsDom(specialOfferItem);
     }
 
     if (this.inShop === true) {
