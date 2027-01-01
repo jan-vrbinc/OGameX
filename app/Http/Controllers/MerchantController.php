@@ -7,7 +7,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use OGame\Models\Resources;
+use OGame\Services\AuctionService;
 use OGame\Services\DarkMatterService;
+use OGame\Services\ImportExportService;
 use OGame\Services\MerchantService;
 use OGame\Services\ObjectService;
 use OGame\Services\PlayerService;
@@ -609,5 +611,89 @@ class MerchantController extends OGameController
                 'deuterium' => $returnDeuterium,
             ],
         ]);
+    }
+
+    /**
+     * Show the Auctioneer merchant subpage.
+     */
+    public function auctioneer(PlayerService $player, AuctionService $auctionService): View
+    {
+        $this->setBodyId('traderOverview');
+
+        return view('ingame.merchant.auctioneer', [
+            'state' => $auctionService->getStatePayload($player, true),
+            'currentPlanetId' => (string) $player->planets->current()->getPlanetId(),
+        ]);
+    }
+
+    /**
+     * Return live Auctioneer state JSON for polling (exact ends_at is never exposed).
+     */
+    public function auctioneerState(PlayerService $player, AuctionService $auctionService): JsonResponse
+    {
+        return response()->json($auctionService->getStatePayload($player, true));
+    }
+
+    /**
+     * Place a non-refundable multi-planet resource bid on the active auction.
+     */
+    public function auctioneerBid(Request $request, PlayerService $player, AuctionService $auctionService): JsonResponse
+    {
+        $rawPlanets = $request->input('planets', []);
+        if (!is_array($rawPlanets)) {
+            $rawPlanets = [];
+        }
+
+        $result = $auctionService->placeBid($player, $rawPlanets);
+
+        return response()->json($result, $result['error'] ? 422 : 200);
+    }
+
+    /**
+     * Show the Import / Export merchant subpage.
+     */
+    public function importExport(PlayerService $player, ImportExportService $importExportService): View
+    {
+        $this->setBodyId('traderOverview');
+
+        return view('ingame.merchant.import-export', [
+            'state' => $importExportService->getViewPayload($player),
+            'currentPlanetId' => (string) $player->planets->current()->getPlanetId(),
+        ]);
+    }
+
+    /**
+     * Purchase today's mystery container with resources from one or more planets/moons.
+     */
+    public function importExportTrade(Request $request, PlayerService $player, ImportExportService $importExportService): JsonResponse
+    {
+        $rawPlanets = $request->input('planets', []);
+        if (!is_array($rawPlanets)) {
+            $rawPlanets = [];
+        }
+
+        $result = $importExportService->purchase($player, $rawPlanets);
+
+        return response()->json($result, $result['error'] ? 422 : 200);
+    }
+
+    /**
+     * Spend Dark Matter to upgrade today's purchased Import / Export item by one tier.
+     */
+    public function importExportBargain(PlayerService $player, ImportExportService $importExportService): JsonResponse
+    {
+        $result = $importExportService->bargain($player);
+
+        return response()->json($result, $result['error'] ? 422 : 200);
+    }
+
+    /**
+     * Claim today's purchased Import / Export item into inventory.
+     */
+    public function importExportTake(PlayerService $player, ImportExportService $importExportService): JsonResponse
+    {
+        $result = $importExportService->takeItem($player);
+
+        return response()->json($result, $result['error'] ? 422 : 200);
     }
 }

@@ -11,6 +11,7 @@ enum DarkMatterTransactionType: string
     case OFFICER = 'officer';
     case PLAYER_CLASS = 'player_class';
     case MERCHANT = 'merchant';
+    case IMPORT_EXPORT = 'import_export';
     case PLANET_RELOCATION = 'planet_relocation';
     case SPEEDUP = 'speedup';
     case ADMIN_ADJUSTMENT = 'admin_adjustment';

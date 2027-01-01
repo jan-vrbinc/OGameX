@@ -488,4 +488,18 @@ NOTE: The total strength of all participants compared to the total strength of d
         'body' => 'Your repair request on planet :planet has been completed.
 :ship_count ships have been put back into service.',
     ],
+
+    // ------------------------
+    // Merchant Auctioneer messages
+    'auction_won' => [
+        'from' => 'Auctioneer',
+        'subject' => 'Auction won',
+        'body' => 'Congratulations! You won the auction for :item_name with a bid of :bid_amount Metal units. The item has been added to your inventory.',
+    ],
+
+    'auction_outbid' => [
+        'from' => 'Auctioneer',
+        'subject' => 'You have been outbid!',
+        'body' => 'Another player has outbid you on :item_name! The current highest bid is now :bid_amount Metal units.',
+    ],
 ];

@@ -8,6 +8,8 @@ use OGame\GameMessages\AcsDefendArrivalHost;
 use OGame\GameMessages\AcsDefendArrivalSender;
 use OGame\GameMessages\AllianceApplicationReceived;
 use OGame\GameMessages\AllianceBroadcast;
+use OGame\GameMessages\AuctionOutbid;
+use OGame\GameMessages\AuctionWon;
 use OGame\GameMessages\BattleReport;
 use OGame\GameMessages\BuddyRemoved;
 use OGame\GameMessages\BuddyRequestAccepted;
@@ -121,6 +123,10 @@ class GameMessageFactory
 
         // Wreck field messages
         'wreck_field_repair_completed' => WreckFieldRepairCompleted::class,
+
+        // Merchant auction messages
+        'auction_won' => AuctionWon::class,
+        'auction_outbid' => AuctionOutbid::class,
     ];
 
     /**

@@ -403,21 +403,7 @@ class ShopItemService
                     $lockedUser->dark_matter
                 );
 
-                $userItem = UserItem::where('user_id', $lockedUser->id)
-                    ->where('item_ref', $ref)
-                    ->lockForUpdate()
-                    ->first();
-
-                if ($userItem === null) {
-                    UserItem::create([
-                        'user_id' => $lockedUser->id,
-                        'item_ref' => $ref,
-                        'amount' => 1,
-                    ]);
-                } else {
-                    $userItem->amount += 1;
-                    $userItem->save();
-                }
+                $this->grantItemToInventory($lockedUser, $ref, 1);
             });
         } catch (Exception $e) {
             $user->refresh();
@@ -573,6 +559,70 @@ class ShopItemService
             'message' => $message,
             'newAjaxToken' => csrf_token(),
             'item' => $this->buildClientItemPayload($definition, $user, $planet),
+        ];
+    }
+
+    /**
+     * Atomically add items to a user's inventory inside an active DB transaction.
+     */
+    public function grantItemToInventory(User $lockedUser, string $itemRef, int $amount = 1): int
+    {
+        $userItem = UserItem::where('user_id', $lockedUser->id)
+            ->where('item_ref', $itemRef)
+            ->lockForUpdate()
+            ->first();
+
+        if ($userItem === null) {
+            UserItem::create([
+                'user_id' => $lockedUser->id,
+                'item_ref' => $itemRef,
+                'amount' => $amount,
+            ]);
+
+            return $amount;
+        }
+
+        $userItem->amount += $amount;
+        $userItem->save();
+
+        return (int) $userItem->amount;
+    }
+
+    /**
+     * Build merchant display metadata (name, icon, rarity, tooltip, owned count) for an item.
+     *
+     * @return array{ref: string, name: string, rarity: string, imageUrl: string, tooltip: string, amount: int}
+     */
+    public function buildMerchantItemSummary(string $ref, User|null $user = null): array
+    {
+        $definition = $this->catalog->find($ref);
+        if ($definition === null) {
+            return [
+                'ref' => $ref,
+                'name' => __('t_merchant.unknown_item'),
+                'rarity' => 'common',
+                'imageUrl' => '',
+                'tooltip' => __('t_merchant.unknown_item'),
+                'amount' => 0,
+            ];
+        }
+
+        $name = $this->getItemName($definition);
+        $description = $this->getItemDescription($definition);
+        $durationText = __('t_ingame.shop.' . $definition['duration_label_key']);
+        $amount = $user !== null
+            ? (int) (UserItem::where('user_id', $user->id)->where('item_ref', $ref)->value('amount') ?? 0)
+            : 0;
+
+        $tooltip = $name . '|' . $description . '<br /><br />' . __('t_ingame.shop.item_duration') . ': ' . $durationText;
+
+        return [
+            'ref' => $ref,
+            'name' => $name,
+            'rarity' => (string) $definition['rarity'],
+            'imageUrl' => '/img/' . $definition['image_dir'] . '/' . $definition['image_hash'] . '.png',
+            'tooltip' => $tooltip,
+            'amount' => $amount,
         ];
     }
 

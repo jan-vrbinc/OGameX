@@ -7,6 +7,7 @@ use OGame\Console\Commands\Scheduler\DeleteOldMessages;
 use OGame\Console\Commands\Scheduler\GenerateAllianceHighscores;
 use OGame\Console\Commands\Scheduler\GenerateHighscoreRanks;
 use OGame\Console\Commands\Scheduler\GenerateHighscores;
+use OGame\Console\Commands\Scheduler\ProcessAuctionsCommand;
 use OGame\Console\Commands\Scheduler\ResetDebrisFields;
 use OGame\Factories\PlanetServiceFactory;
 use OGame\Services\BuildingQueueService;
@@ -48,6 +49,9 @@ Schedule::command(CleanupDestroyedPlanets::class)->dailyAt('03:00')->withoutOver
 
 // Process Dark Matter regeneration every 5 minutes
 Schedule::command(DarkMatterRegenerateCommand::class)->everyFiveMinutes()->withoutOverlapping();
+
+// Settle finished auctions and open current hourly auction slot
+Schedule::command(ProcessAuctionsCommand::class)->everyMinute()->withoutOverlapping();
 
 // Process due planet relocations globally every minute (including for offline players)
 Schedule::call(function (

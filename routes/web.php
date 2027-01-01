@@ -200,6 +200,13 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::get('/merchant/scrap', [MerchantController::class, 'scrap'])->name('merchant.scrap');
     Route::post('/merchant/scrap/bargain', [MerchantController::class, 'scrapBargain'])->name('merchant.scrap.bargain');
     Route::post('/merchant/scrap/execute', [MerchantController::class, 'scrapExecute'])->name('merchant.scrap.execute');
+    Route::get('/merchant/auctioneer', [MerchantController::class, 'auctioneer'])->name('merchant.auctioneer');
+    Route::get('/merchant/auctioneer/state', [MerchantController::class, 'auctioneerState'])->name('merchant.auctioneer.state');
+    Route::post('/merchant/auctioneer/bid', [MerchantController::class, 'auctioneerBid'])->name('merchant.auctioneer.bid');
+    Route::get('/merchant/import-export', [MerchantController::class, 'importExport'])->name('merchant.import-export');
+    Route::post('/merchant/import-export/trade', [MerchantController::class, 'importExportTrade'])->name('merchant.import-export.trade');
+    Route::post('/merchant/import-export/bargain', [MerchantController::class, 'importExportBargain'])->name('merchant.import-export.bargain');
+    Route::post('/merchant/import-export/take', [MerchantController::class, 'importExportTake'])->name('merchant.import-export.take');
 
     Route::get('/alliance', [AllianceController::class, 'index'])->name('alliance.index');
     Route::get('/alliance/apply/{alliance_id}', [AllianceController::class, 'showApplicationForm'])->name('alliance.application.form');

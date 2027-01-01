@@ -19,7 +19,9 @@ class NumberFormatTest extends TestCase
         $this->assertEquals('10K', AppUtil::formatNumberShort(10500));
         $this->assertEquals('50K', AppUtil::formatNumberShort(50000));
         $this->assertEquals('125K', AppUtil::formatNumberShort(125500));
-        $this->assertEquals('1Mn', AppUtil::formatNumberShort(1000000));
+        $this->assertEquals('1M', AppUtil::formatNumberShort(1000000));
+        $this->assertEquals('2B', AppUtil::formatNumberShort(2000000000));
+        $this->assertEquals('3T', AppUtil::formatNumberShort(3000000000000));
     }
 
     /**
@@ -27,10 +29,14 @@ class NumberFormatTest extends TestCase
      */
     public function testFormatNumberLong(): void
     {
-        $this->assertEquals('2.937Mn', AppUtil::formatNumberLong(2937205));
-        $this->assertEquals('2.93Mn', AppUtil::formatNumberLong(2930000));
-        $this->assertEquals('2.9Mn', AppUtil::formatNumberLong(2900000));
-        $this->assertEquals('2Mn', AppUtil::formatNumberLong(2000000));
+        $this->assertEquals('2.937M', AppUtil::formatNumberLong(2937205));
+        $this->assertEquals('2.93M', AppUtil::formatNumberLong(2930000));
+        $this->assertEquals('2.9M', AppUtil::formatNumberLong(2900000));
+        $this->assertEquals('2M', AppUtil::formatNumberLong(2000000));
+        $this->assertEquals('2.937B', AppUtil::formatNumberLong(2937205000));
+        $this->assertEquals('2B', AppUtil::formatNumberLong(2000000000));
+        $this->assertEquals('1.5T', AppUtil::formatNumberLong(1500000000000));
+        $this->assertEquals('2T', AppUtil::formatNumberLong(2000000000000));
         $this->assertEquals('347,598', AppUtil::formatNumberLong(347598));
     }
 

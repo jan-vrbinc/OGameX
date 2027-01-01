@@ -20398,7 +20398,8 @@ var Formatter = {
       "boundaries": {
         /*1000:           "K",*/
         1000000: "M",
-        1000000000: "Bn"
+        1000000000: "B",
+        1000000000000: "T"
       }
     };
     options = Object.assign(defaults, options);
@@ -20888,7 +20889,10 @@ function gfNumberGetHumanReadable(value, shortForm, precision) {
   var precision = precision || 3;
 
   if (shortForm) {
-    if (value >= 1000000000) {
+    if (value >= 1000000000000) {
+      unit = 'T';
+      value = value / 1000000000000;
+    } else if (value >= 1000000000) {
       unit = LocalizationStrings['unitMilliard'];
       value = value / 1000000000;
     } else if (value >= 1000000) {
@@ -20922,17 +20926,16 @@ function getNumberFormatShort(value, precision) {
   value = Math.floor(value);
   var unit = '';
 
-  if (value >= 1000000000) {
+  if (value >= 1000000000000) {
+    unit = 'T';
+    value = value / 1000000000000;
+  } else if (value >= 1000000000) {
     unit = LocalizationStrings['unitMilliard'];
     value = value / 1000000000;
-  }
-
-  if (value >= 1000000) {
+  } else if (value >= 1000000) {
     unit = LocalizationStrings['unitMega'];
     value = value / 1000000;
-  }
-
-  if (value >= 1000) {
+  } else if (value >= 1000) {
     unit = LocalizationStrings['unitKilo'];
     value = value / 1000;
   }

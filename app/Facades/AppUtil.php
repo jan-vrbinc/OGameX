@@ -25,17 +25,21 @@ class AppUtil extends Facade
     }
 
     /**
-     * Format a number with K for thousands and Mn for millions, with one decimal place for thousands
-     * when necessary, and no decimal places for millions.
+     * Format a number with K for thousands, M for millions, B for billions, and T for trillions,
+     * with one decimal place for thousands when necessary, and no decimal places for millions and above.
      *
      * @param int|float $number
      * @return string
      */
     public static function formatNumberShort(int|float $number): string
     {
-        if ($number >= 1000000) {
-            // If number is 1,000,000 or higher, format as millions (Mn)
-            return number_format($number / 1000000, 0) . 'Mn';
+        if ($number >= 1000000000000) {
+            return number_format($number / 1000000000000, 0) . 'T';
+        } elseif ($number >= 1000000000) {
+            return number_format($number / 1000000000, 0) . 'B';
+        } elseif ($number >= 1000000) {
+            // If number is 1,000,000 or higher, format as millions (M)
+            return number_format($number / 1000000, 0) . 'M';
         } elseif ($number > 10000) {
             // If number is greater than 10,000 but less than 1,000,000, round down and format as thousands (K) with no decimal places
             return number_format(floor($number / 1000), 0) . 'K';
@@ -52,8 +56,8 @@ class AppUtil extends Facade
     }
 
     /**
-     * Format a number above 1 million as "1.000Mn" with three decimal places, and
-     * format numbers between 1,000 and 1 million with commas as thousands separator.
+     * Format a number of 1 million or higher with up to three decimal places and M/B/T suffix,
+     * and format numbers below 1 million with commas as thousands separator.
      *
      * @param int|float $number
      * @return string
@@ -61,21 +65,30 @@ class AppUtil extends Facade
     public static function formatNumberLong(int|float $number): string
     {
         if ($number >= 1000000) {
-            // If number is 1,000,000 or higher, format as "1.000Mn" with three decimal places
-
-            // Divide by 1,000,000 and format with up to 3 decimal places
-            $formattedNumber = number_format($number / 1000000, 3, '.', '');
-
-            // If the number is a whole million, no decimals are needed
-            if (floor($number / 1000000) == $number / 1000000) {
-                return floor($number / 1000000) . 'Mn';
+            if ($number >= 1000000000000) {
+                $divisor = 1000000000000;
+                $suffix = 'T';
+            } elseif ($number >= 1000000000) {
+                $divisor = 1000000000;
+                $suffix = 'B';
+            } else {
+                $divisor = 1000000;
+                $suffix = 'M';
             }
 
-            // Remove trailing zeros and the decimal point if it becomes unnecessary
-            $formattedNumber = rtrim($formattedNumber, '0');  // Remove trailing zeros
-            $formattedNumber = rtrim($formattedNumber, '.');  // Remove trailing decimal point if no decimal numbers are left
+            $scaled = $number / $divisor;
 
-            return $formattedNumber . 'Mn';
+            // If the scaled value is a whole number, no decimals are needed
+            if (floor($scaled) == $scaled) {
+                return number_format(floor($scaled), 0, '.', '') . $suffix;
+            }
+
+            // Format with up to 3 decimal places and remove trailing zeros/decimal point
+            $formattedNumber = number_format($scaled, 3, '.', '');
+            $formattedNumber = rtrim($formattedNumber, '0');
+            $formattedNumber = rtrim($formattedNumber, '.');
+
+            return $formattedNumber . $suffix;
         } elseif ($number >= 1000) {
             // If number is 1,000 or higher but less than 1,000,000, format with commas as thousands separator
             return number_format((int) $number, 0, '.', ',');
