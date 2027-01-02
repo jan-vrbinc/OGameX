@@ -84,8 +84,6 @@
             <td colspan="2" class="idle">
                 <a class="tooltip js_hideTipOnMobile " title="{{ __('t_ingame.shipyard_page.no_units_idle_tooltip') }}" href="{{ route('shipyard.index') }}">
                     {{ __('t_ingame.shipyard_page.no_units_idle') }}
-                    <br>
-                    {{ __('t_ingame.shipyard_page.to_shipyard') }}
                 </a>
             </td>
         </tr>
