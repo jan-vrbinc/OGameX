@@ -65,7 +65,7 @@ if ($fleet_event->is_return_trip) {
             <div class="origin fixed">
                 @switch ($fleet_event->origin_planet_type)
                     @case (OGame\Models\Enums\PlanetType::Planet)
-                        <img class="tooltipHTML" height="30" width="30" src="{{ asset('img/planets/medium/' . $fleet_event->origin_planet_biome_type . '_' . $fleet_event->origin_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.start_time') }}:| {{ date('d.m.Y', $fleet_event->time_departure) }}<br>{{ date('H:i:s', $fleet_event->time_departure) }}" alt="">
+                        <img class="tooltipHTML" height="30" width="30" style="border-radius: 50%;" src="{{ asset('img/planets/medium/' . $fleet_event->origin_planet_biome_type . '_' . $fleet_event->origin_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.start_time') }}:| {{ date('d.m.Y', $fleet_event->time_departure) }}<br>{{ date('H:i:s', $fleet_event->time_departure) }}" alt="">
                         @break
                     @case (OGame\Models\Enums\PlanetType::Moon)
                         <img class="tooltipHTML" height="30" width="30" src="/img/moons/big/{{ $fleet_event->origin_planet_image_type }}.png" title="{{ __('t_ingame.fleet.start_time') }}:| {{ date('d.m.Y', $fleet_event->time_departure) }}<br>{{ date('H:i:s', $fleet_event->time_departure) }}" alt="">
@@ -74,7 +74,7 @@ if ($fleet_event->is_return_trip) {
                         <img class="tooltipHTML" height="30" width="30" src="/img/icons/3ca961edd69ea535317329e75b0e13.gif" title="{{ __('t_ingame.fleet.start_time') }}:| {{ date('d.m.Y', $fleet_event->time_departure) }}<br>{{ date('H:i:s', $fleet_event->time_departure) }}" alt="">
                         @break
                     @default
-                        <img class="tooltipHTML" height="30" width="30" src="{{ asset('img/planets/medium/' . $fleet_event->origin_planet_biome_type . '_' . $fleet_event->origin_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.start_time') }}:| {{ date('d.m.Y', $fleet_event->time_departure) }}<br>{{ date('H:i:s', $fleet_event->time_departure) }}" alt="">
+                        <img class="tooltipHTML" height="30" width="30" style="border-radius: 50%;" src="{{ asset('img/planets/medium/' . $fleet_event->origin_planet_biome_type . '_' . $fleet_event->origin_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.start_time') }}:| {{ date('d.m.Y', $fleet_event->time_departure) }}<br>{{ date('H:i:s', $fleet_event->time_departure) }}" alt="">
                 @endswitch
             </div>
 
@@ -125,7 +125,7 @@ if ($fleet_event->is_return_trip) {
                 @else
                     @switch ($fleet_event->destination_planet_type)
                         @case (OGame\Models\Enums\PlanetType::Planet)
-                            <img class="tooltipHTML" height="30" width="30" src="{{ asset('img/planets/medium/' . $fleet_event->destination_planet_biome_type . '_' . $fleet_event->destination_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.time_of_arrival') }}:| {{ date('d.m.Y', $fleet_event->mission_time_arrival) }}<br>{{ date('H:i:s', $fleet_event->mission_time_arrival) }}" alt="">
+                            <img class="tooltipHTML" height="30" width="30" style="border-radius: 50%;" src="{{ asset('img/planets/medium/' . $fleet_event->destination_planet_biome_type . '_' . $fleet_event->destination_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.time_of_arrival') }}:| {{ date('d.m.Y', $fleet_event->mission_time_arrival) }}<br>{{ date('H:i:s', $fleet_event->mission_time_arrival) }}" alt="">
                             @break
                         @case (OGame\Models\Enums\PlanetType::Moon)
                             <img class="tooltipHTML" height="30" width="30" src="/img/moons/big/{{ $fleet_event->destination_planet_image_type }}.png" title="{{ __('t_ingame.fleet.time_of_arrival') }}:| {{ date('d.m.Y', $fleet_event->mission_time_arrival) }}<br>{{ date('H:i:s', $fleet_event->mission_time_arrival) }}" alt="">
@@ -137,7 +137,7 @@ if ($fleet_event->is_return_trip) {
                             <img class="tooltipHTML" height="30" width="30" src="/img/icons/449345bf70822be196b2bff6fc4763.gif" title="{{ __('t_ingame.fleet.time_of_arrival') }}:| {{ date('d.m.Y', $fleet_event->mission_time_arrival) }}<br>{{ date('H:i:s', $fleet_event->mission_time_arrival) }}" alt="">
                             @break
                         @default
-                            <img class="tooltipHTML" height="30" width="30" src="{{ asset('img/planets/medium/' . $fleet_event->destination_planet_biome_type . '_' . $fleet_event->destination_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.time_of_arrival') }}:| {{ date('d.m.Y', $fleet_event->mission_time_arrival) }}<br>{{ date('H:i:s', $fleet_event->mission_time_arrival) }}" alt="">
+                            <img class="tooltipHTML" height="30" width="30" style="border-radius: 50%;" src="{{ asset('img/planets/medium/' . $fleet_event->destination_planet_biome_type . '_' . $fleet_event->destination_planet_image_type . '.png') }}" title="{{ __('t_ingame.fleet.time_of_arrival') }}:| {{ date('d.m.Y', $fleet_event->mission_time_arrival) }}<br>{{ date('H:i:s', $fleet_event->mission_time_arrival) }}" alt="">
                     @endswitch
                 @endif
             </div>

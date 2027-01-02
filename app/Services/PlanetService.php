@@ -614,15 +614,13 @@ class PlanetService
     }
 
     /**
-     * Get planet biome type as string (e.g. gas, ice, jungle etc.)
+     * Get planet biome type as string (e.g. gas, ice, jungle etc.) for a coordinate.
      *
+     * @param Coordinate $coordinates
      * @return string
      */
-    public function getPlanetBiomeType(): string
+    public static function getBiomeTypeForCoordinate(Coordinate $coordinates): string
     {
-        // Get system and planet.
-        $coordinates = $this->getPlanetCoordinates();
-
         $map_array = [
             1 => ['odd' => 'dry', 'even' => 'desert'],
             2 => ['odd' => 'dry', 'even' => 'desert'],
@@ -641,24 +639,30 @@ class PlanetService
             15 => ['odd' => 'normal', 'even' => 'gas'],
         ];
 
-        if ($coordinates->system % 2 === 0) {
-            $odd_even = 'even';
-        } else {
-            $odd_even = 'odd';
-        }
+        $odd_even = $coordinates->system % 2 === 0 ? 'even' : 'odd';
 
-        return $map_array[$coordinates->position][$odd_even];
+        return $map_array[$coordinates->position][$odd_even] ?? 'normal';
     }
 
     /**
-     * Get planet specific image type (e.g. which combination between type and variation).
+     * Get planet biome type as string (e.g. gas, ice, jungle etc.)
      *
      * @return string
      */
-    public function getPlanetImageType(): string
+    public function getPlanetBiomeType(): string
     {
-        // Get system and planet.
-        $coordinates = $this->getPlanetCoordinates();
+        return self::getBiomeTypeForCoordinate($this->getPlanetCoordinates());
+    }
+
+    /**
+     * Get planet or moon specific image type (e.g. which combination between type and variation) for a coordinate.
+     *
+     * @param Coordinate $coordinates
+     * @param bool $isMoon
+     * @return string
+     */
+    public static function getImageTypeForCoordinate(Coordinate $coordinates, bool $isMoon = false): string
+    {
         $system = $coordinates->system;
         $planet = $coordinates->position;
 
@@ -681,6 +685,10 @@ class PlanetService
             15 => 7,
         ];
 
+        if (!isset($map_array[$planet])) {
+            return '1';
+        }
+
         $base_for_system_1 = $map_array[$planet];
         $system_between_1_and_10_modifier = ($system % 10) - 1;
 
@@ -696,7 +704,7 @@ class PlanetService
 
         // For a moon, we need to map planet types 1-10 to moon types 1-5.
         // Moon types are planet types 1-5 repeated.
-        if ($this->isMoon()) {
+        if ($isMoon) {
             if ($type > 5) {
                 $type -= 5;
             }
@@ -704,6 +712,16 @@ class PlanetService
 
         // Return a string
         return (string)$type;
+    }
+
+    /**
+     * Get planet specific image type (e.g. which combination between type and variation).
+     *
+     * @return string
+     */
+    public function getPlanetImageType(): string
+    {
+        return self::getImageTypeForCoordinate($this->getPlanetCoordinates(), $this->isMoon());
     }
 
     /**

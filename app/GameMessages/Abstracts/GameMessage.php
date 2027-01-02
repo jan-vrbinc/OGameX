@@ -331,7 +331,7 @@ abstract class GameMessage
                 $planetIconHtml = '';
                 switch ($planetService->getPlanetType()) {
                     case PlanetType::Planet:
-                        $planetIconHtml = '<img src="' . asset('img/planets/medium/' . $planetService->getPlanetBiomeType() . '_' . $planetService->getPlanetImageType() . '.png') . '" width="16" height="16" class="tooltip js_hideTipOnMobile" title="Planet">';
+                        $planetIconHtml = '<img src="' . asset('img/planets/medium/' . $planetService->getPlanetBiomeType() . '_' . $planetService->getPlanetImageType() . '.png') . '" width="16" height="16" style="border-radius: 50%;" class="tooltip js_hideTipOnMobile" title="Planet">';
                         break;
                     case PlanetType::Moon:
                         $planetIcon = 'moon';

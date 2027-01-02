@@ -7,6 +7,7 @@ use OGame\Models\Enums\PlanetType;
 use OGame\Models\Resources;
 use OGame\Services\FleetMissionService;
 use OGame\Services\ObjectService;
+use OGame\Services\PlanetService;
 use Tests\FleetDispatchTestCase;
 
 /**
@@ -363,5 +364,56 @@ class FleetMovementTest extends FleetDispatchTestCase
         $response->assertStatus(200);
         $response->assertSee('Moon Destruction');
         $response->assertSee('hostile', false);
+    }
+
+    /**
+     * Test that colonisation missions compute the target planet image from coordinates instead of using normaltemp.
+     */
+    public function testFleetMovementColonisationShowsCoordinatePlanetImage(): void
+    {
+        $this->missionType = 7; // Colonisation
+
+        $this->planetSetObjectLevel('research_lab', 3);
+        $this->playerSetResearchLevel('computer_technology', 5);
+        $this->playerSetResearchLevel('energy_technology', 1);
+        $this->playerSetResearchLevel('impulse_drive', 3);
+        $this->playerSetResearchLevel('astrophysics', 8);
+        $this->planetAddUnit('colony_ship', 1);
+        $this->planetAddResources(new Resources(0, 0, 100000, 0));
+
+        $unitCollection = new UnitCollection();
+        $unitCollection->addUnit(ObjectService::getUnitObjectByMachineName('colony_ship'), 1);
+        $emptyCoordinates = $this->sendMissionToEmptyPosition($unitCollection, new Resources(0, 0, 0, 0));
+
+        $expectedImage = 'img/planets/medium/'
+            . PlanetService::getBiomeTypeForCoordinate($emptyCoordinates)
+            . '_'
+            . PlanetService::getImageTypeForCoordinate($emptyCoordinates)
+            . '.png';
+
+        $response = $this->get('/fleet/movement');
+        $response->assertStatus(200);
+        $response->assertSee('Colonisation');
+        $response->assertSee($expectedImage, false);
+        $response->assertDontSee('normaltemp_', false);
+
+        // Recall the fleet and verify the return trip also uses the coordinate-based image.
+        $fleetMissionService = resolve(FleetMissionService::class, ['player' => $this->planetService->getPlayer()]);
+        $fleetMission = $fleetMissionService->getActiveFleetMissionsForCurrentPlayer()->first();
+        if ($fleetMission === null) {
+            $this->fail('Fleet mission not found.');
+        }
+
+        $this->travel(1)->minutes();
+        $this->post('/ajax/fleet/dispatch/recall-fleet', [
+            'fleet_mission_id' => $fleetMission->id,
+            '_token' => csrf_token(),
+        ])->assertStatus(200)->assertJson(['success' => true]);
+
+        $returnResponse = $this->get('/fleet/movement');
+        $returnResponse->assertStatus(200);
+        $returnResponse->assertSee('Colonisation (R)');
+        $returnResponse->assertSee($expectedImage, false);
+        $returnResponse->assertDontSee('normaltemp_', false);
     }
 }

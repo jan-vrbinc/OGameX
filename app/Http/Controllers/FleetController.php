@@ -155,56 +155,59 @@ class FleetController extends OGameController
                 $eventRowViewModel->origin_planet_name = '';
                 $eventRowViewModel->origin_planet_coords = new Coordinate((int) $row->galaxy_to, (int) $row->system_to, (int) $row->position_to);
                 $eventRowViewModel->origin_planet_type = PlanetType::from($row->type_to);
-                if ($row->planet_id_to !== null) {
-                    $planetToService = $planetServiceFactory->make($row->planet_id_to);
-                    if ($planetToService !== null) {
-                        $eventRowViewModel->origin_planet_name = $planetToService->getPlanetName();
-                        $eventRowViewModel->origin_planet_coords = $planetToService->getPlanetCoordinates();
-                        $eventRowViewModel->origin_planet_image_type = $planetToService->getPlanetImageType();
-                        $eventRowViewModel->origin_planet_biome_type = $planetToService->getPlanetBiomeType();
-                    }
+                $planetToService = $row->planet_id_to !== null ? $planetServiceFactory->make($row->planet_id_to) : null;
+                if ($planetToService !== null) {
+                    $eventRowViewModel->origin_planet_name = $planetToService->getPlanetName();
+                    $eventRowViewModel->origin_planet_coords = $planetToService->getPlanetCoordinates();
+                    $eventRowViewModel->origin_planet_image_type = $planetToService->getPlanetImageType();
+                    $eventRowViewModel->origin_planet_biome_type = $planetToService->getPlanetBiomeType();
+                } elseif ($eventRowViewModel->origin_planet_type === PlanetType::Planet) {
+                    $eventRowViewModel->origin_planet_image_type = PlanetService::getImageTypeForCoordinate($eventRowViewModel->origin_planet_coords);
+                    $eventRowViewModel->origin_planet_biome_type = PlanetService::getBiomeTypeForCoordinate($eventRowViewModel->origin_planet_coords);
                 }
 
                 // Destination becomes origin (where fleet is going back to)
                 $eventRowViewModel->destination_planet_name = '';
                 $eventRowViewModel->destination_planet_coords = new Coordinate((int) $row->galaxy_from, (int) $row->system_from, (int) $row->position_from);
                 $eventRowViewModel->destination_planet_type = PlanetType::from($row->type_from);
-                if ($row->planet_id_from !== null) {
-                    $planetFromService = $planetServiceFactory->make($row->planet_id_from);
-                    if ($planetFromService !== null) {
-                        $eventRowViewModel->destination_planet_name = $planetFromService->getPlanetName();
-                        $eventRowViewModel->destination_planet_coords = $planetFromService->getPlanetCoordinates();
-                        $eventRowViewModel->destination_planet_image_type = $planetFromService->getPlanetImageType();
-                        $eventRowViewModel->destination_planet_biome_type = $planetFromService->getPlanetBiomeType();
-                    }
+                $planetFromService = $row->planet_id_from !== null ? $planetServiceFactory->make($row->planet_id_from) : null;
+                if ($planetFromService !== null) {
+                    $eventRowViewModel->destination_planet_name = $planetFromService->getPlanetName();
+                    $eventRowViewModel->destination_planet_coords = $planetFromService->getPlanetCoordinates();
+                    $eventRowViewModel->destination_planet_image_type = $planetFromService->getPlanetImageType();
+                    $eventRowViewModel->destination_planet_biome_type = $planetFromService->getPlanetBiomeType();
+                } elseif ($eventRowViewModel->destination_planet_type === PlanetType::Planet) {
+                    $eventRowViewModel->destination_planet_image_type = PlanetService::getImageTypeForCoordinate($eventRowViewModel->destination_planet_coords);
+                    $eventRowViewModel->destination_planet_biome_type = PlanetService::getBiomeTypeForCoordinate($eventRowViewModel->destination_planet_coords);
                 }
             } else {
                 // Normal trip - origin is where fleet started, destination is where it's going
                 $eventRowViewModel->origin_planet_name = '';
                 $eventRowViewModel->origin_planet_coords = new Coordinate((int) $row->galaxy_from, (int) $row->system_from, (int) $row->position_from);
                 $eventRowViewModel->origin_planet_type = PlanetType::from($row->type_from);
-                if ($row->planet_id_from !== null) {
-                    $planetFromService = $planetServiceFactory->make($row->planet_id_from);
-                    if ($planetFromService !== null) {
-                        $eventRowViewModel->origin_planet_name = $planetFromService->getPlanetName();
-                        $eventRowViewModel->origin_planet_coords = $planetFromService->getPlanetCoordinates();
-                        $eventRowViewModel->origin_planet_image_type = $planetFromService->getPlanetImageType();
-                        $eventRowViewModel->origin_planet_biome_type = $planetFromService->getPlanetBiomeType();
-                    }
+                $planetFromService = $row->planet_id_from !== null ? $planetServiceFactory->make($row->planet_id_from) : null;
+                if ($planetFromService !== null) {
+                    $eventRowViewModel->origin_planet_name = $planetFromService->getPlanetName();
+                    $eventRowViewModel->origin_planet_coords = $planetFromService->getPlanetCoordinates();
+                    $eventRowViewModel->origin_planet_image_type = $planetFromService->getPlanetImageType();
+                    $eventRowViewModel->origin_planet_biome_type = $planetFromService->getPlanetBiomeType();
+                } elseif ($eventRowViewModel->origin_planet_type === PlanetType::Planet) {
+                    $eventRowViewModel->origin_planet_image_type = PlanetService::getImageTypeForCoordinate($eventRowViewModel->origin_planet_coords);
+                    $eventRowViewModel->origin_planet_biome_type = PlanetService::getBiomeTypeForCoordinate($eventRowViewModel->origin_planet_coords);
                 }
 
                 $eventRowViewModel->destination_planet_name = '';
                 $eventRowViewModel->destination_planet_coords = new Coordinate((int) $row->galaxy_to, (int) $row->system_to, (int) $row->position_to);
                 $eventRowViewModel->destination_planet_type = PlanetType::from($row->type_to);
-
-                if ($row->planet_id_to !== null) {
-                    $planetToService = $planetServiceFactory->make($row->planet_id_to);
-                    if ($planetToService !== null) {
-                        $eventRowViewModel->destination_planet_name = $planetToService->getPlanetName();
-                        $eventRowViewModel->destination_planet_coords = $planetToService->getPlanetCoordinates();
-                        $eventRowViewModel->destination_planet_image_type = $planetToService->getPlanetImageType();
-                        $eventRowViewModel->destination_planet_biome_type = $planetToService->getPlanetBiomeType();
-                    }
+                $planetToService = $row->planet_id_to !== null ? $planetServiceFactory->make($row->planet_id_to) : null;
+                if ($planetToService !== null) {
+                    $eventRowViewModel->destination_planet_name = $planetToService->getPlanetName();
+                    $eventRowViewModel->destination_planet_coords = $planetToService->getPlanetCoordinates();
+                    $eventRowViewModel->destination_planet_image_type = $planetToService->getPlanetImageType();
+                    $eventRowViewModel->destination_planet_biome_type = $planetToService->getPlanetBiomeType();
+                } elseif ($eventRowViewModel->destination_planet_type === PlanetType::Planet) {
+                    $eventRowViewModel->destination_planet_image_type = PlanetService::getImageTypeForCoordinate($eventRowViewModel->destination_planet_coords);
+                    $eventRowViewModel->destination_planet_biome_type = PlanetService::getBiomeTypeForCoordinate($eventRowViewModel->destination_planet_coords);
                 }
             }
 

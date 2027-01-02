@@ -83,7 +83,7 @@
 
     <a id="js_toggleLink{{ $panelKey }}" href="javascript:void(0);" class="js_valSourcePlanet toggleLink">
         @if($selectedBody)
-            <img alt="{{ $selectedBody['name'] }}" src="{{ $selectedBody['imageUrl'] }}" width="18" height="18">
+            <img alt="{{ $selectedBody['name'] }}" src="{{ $selectedBody['imageUrl'] }}" width="18" height="18" style="border-radius: 50%;">
             <span class="option_source" title="{{ $selectedBody['name'] }}">{{ $selectedBody['name'] }} [{{ $selectedBody['coords'] }}]</span>
         @endif
     </a>
@@ -92,7 +92,7 @@
         <ul class="planet {{ !$selectedBody || !$selectedBody['isMoon'] ? 'active' : '' }}" style="{{ $selectedBody && $selectedBody['isMoon'] ? 'display:none;' : '' }}">
             @foreach($planetItems as $id => $p)
                 <li data-planet-id="{{ $id }}" class="js_sourceOption">
-                    <img alt="{{ $p['name'] }}" src="{{ $p['imageUrl'] }}" width="18" height="18">
+                    <img alt="{{ $p['name'] }}" src="{{ $p['imageUrl'] }}" width="18" height="18" style="border-radius: 50%;">
                     <span class="option_source" title="{{ $p['name'] }}">{{ $p['name'] }} [{{ $p['coords'] }}]</span>
                 </li>
             @endforeach
@@ -100,7 +100,7 @@
         <ul class="moon {{ $selectedBody && $selectedBody['isMoon'] ? 'active' : '' }}" style="{{ !$selectedBody || !$selectedBody['isMoon'] ? 'display:none;' : '' }}">
             @foreach($moonItems as $id => $p)
                 <li data-planet-id="{{ $id }}" class="js_sourceOption">
-                    <img alt="{{ $p['name'] }}" src="{{ $p['imageUrl'] }}" width="18" height="18">
+                    <img alt="{{ $p['name'] }}" src="{{ $p['imageUrl'] }}" width="18" height="18" style="border-radius: 50%;">
                     <span class="option_source" title="{{ $p['name'] }}">{{ $p['name'] }} [{{ $p['coords'] }}]</span>
                 </li>
             @endforeach

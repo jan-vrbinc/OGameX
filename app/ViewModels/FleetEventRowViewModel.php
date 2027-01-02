@@ -43,12 +43,12 @@ class FleetEventRowViewModel
     public Coordinate $origin_planet_coords;
     public PlanetType $origin_planet_type;
     public string $origin_planet_image_type = '1';
-    public string $origin_planet_biome_type = 'normaltemp';
+    public string $origin_planet_biome_type = 'normal';
     public string $destination_planet_name;
     public Coordinate $destination_planet_coords;
     public PlanetType $destination_planet_type;
     public string $destination_planet_image_type = '1';
-    public string $destination_planet_biome_type = 'normaltemp';
+    public string $destination_planet_biome_type = 'normal';
     public int $fleet_unit_count;
     public UnitCollection $fleet_units;
     public Resources $resources;

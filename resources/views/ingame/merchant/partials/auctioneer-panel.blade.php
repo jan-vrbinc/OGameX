@@ -340,7 +340,7 @@ $(document).ready(function() {
         var p = state.planetResources && state.planetResources[currentPlanetId];
         if (!p) return;
 
-        var imgHtml = '<img alt="' + escapeHtml(p.name) + '" src="' + escapeHtml(p.imageUrl) + '" width="18" height="18"> '
+        var imgHtml = '<img alt="' + escapeHtml(p.name) + '" src="' + escapeHtml(p.imageUrl) + '" width="18" height="18" style="border-radius: 50%;"> '
             + '<span class="option_source" title="' + escapeHtml(p.name) + '">' + escapeHtml(p.name) + ' [' + escapeHtml(p.coords) + ']</span>';
         $('#js_toggleLinkAuctioneer').html(imgHtml);
 
