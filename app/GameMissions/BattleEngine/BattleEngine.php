@@ -381,7 +381,7 @@ abstract class BattleEngine
      */
     private function calculateLootCapacityConstrained(): Resources
     {
-        $resources = $this->defenderPlanet->getResources();
+        $resources = $this->defenderPlanet->getUnprotectedResources();
         $loot = new Resources(
             max(0, $resources->metal->get()) * ($this->lootPercentage / 100),
             max(0, $resources->crystal->get()) * ($this->lootPercentage / 100),

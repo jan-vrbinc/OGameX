@@ -38,7 +38,7 @@ class LootService
     {
         // Determine loot: max 50% of the resources are stolen.
         // Add sanity check to prevent negative values.
-        $resources = $this->defenderPlanet->getResources();
+        $resources = $this->defenderPlanet->getUnprotectedResources();
         $loot = new Resources(
             max(0, $resources->metal->get()) * ($this->lootPercentage / 100),
             max(0, $resources->crystal->get()) * ($this->lootPercentage / 100),

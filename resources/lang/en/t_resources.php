@@ -41,7 +41,7 @@ The energy production of the fusion plant is calculated like that:
         'description'      => 'Provides storage for excess metal.',
         'description_long' => 'This giant storage facility is used to store metal ore. Each level of upgrading increases the amount of metal ore that can be stored. If the stores are full, no further metal will be mined.
 
-The Metal Storage protects a certain percentage of the mine\'s daily production (max. 10 percent).',
+The Metal Storage protects a certain percentage of its storage capacity (max. 10 percent).',
     ],
 
     'crystal_store' => [
@@ -49,7 +49,7 @@ The Metal Storage protects a certain percentage of the mine\'s daily production 
         'description'      => 'Provides storage for excess crystal.',
         'description_long' => 'The unprocessed crystal will be stored in these giant storage halls in the meantime. With each level of upgrade, it increases the amount of crystal can be stored. If the crystal stores are full, no further crystal will be mined.
 
-The Crystal Storage protects a certain percentage of the mine\'s daily production (max. 10 percent).',
+The Crystal Storage protects a certain percentage of its storage capacity (max. 10 percent).',
     ],
 
     'deuterium_store' => [
@@ -57,7 +57,7 @@ The Crystal Storage protects a certain percentage of the mine\'s daily productio
         'description'      => 'Giant tanks for storing newly-extracted deuterium.',
         'description_long' => 'The Deuterium tank is for storing newly-synthesized deuterium. Once it is processed by the synthesizer, it is piped into this tank for later use. With each upgrade of the tank, the total storage capacity is increased. Once the capacity is reached, no further Deuterium will be synthesized.
 
-The Deuterium Tank protects a certain percentage of the synthesizer\'s daily production (max. 10 percent).',
+The Deuterium Tank protects a certain percentage of its storage capacity (max. 10 percent).',
     ],
 
     // -------------------------------------------------------------------------

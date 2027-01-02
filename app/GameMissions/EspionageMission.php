@@ -473,12 +473,13 @@ class EspionageMission extends GameMission
             'player_name' => $targetPlayer->getUsername(),
         ];
 
-        // Resources
+        // Resources (hide protected den capacity)
+        $unprotectedResources = $targetPlanet->getUnprotectedResources();
         $report->resources = [
-            'metal' => (int)$targetPlanet->metal()->get(),
-            'crystal' => (int)$targetPlanet->crystal()->get(),
-            'deuterium' => (int)$targetPlanet->deuterium()->get(),
-            'energy' => (int)$targetPlanet->energy()->get()
+            'metal' => (int)$unprotectedResources->metal->get(),
+            'crystal' => (int)$unprotectedResources->crystal->get(),
+            'deuterium' => (int)$unprotectedResources->deuterium->get(),
+            'energy' => (int)$targetPlanet->energy()->get(),
         ];
 
         // Debris field (if any).

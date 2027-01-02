@@ -1561,6 +1561,91 @@ class PlanetService
     }
 
     /**
+     * Calculate the storage protection percentage for a given storage building level.
+     * Each level protects 1% of the storage capacity, capped at 10% (level 10+).
+     *
+     * @param int $storageLevel
+     * @return int
+     */
+    public static function calculateStorageProtectionPercent(int $storageLevel): int
+    {
+        return min(max(0, $storageLevel), 10);
+    }
+
+    /**
+     * Get the protected resource capacity (den capacity) for this planet.
+     * Moons and inactive players (7+ days) do not protect any resources.
+     *
+     * @return Resources
+     * @throws Exception
+     */
+    public function getProtectedResources(): Resources
+    {
+        if ($this->isMoon()) {
+            return new Resources(0, 0, 0, 0);
+        }
+
+        $player = $this->getPlayer();
+        if ($player === null || $player->isInactive()) {
+            return new Resources(0, 0, 0, 0);
+        }
+
+        return new Resources(
+            $this->calculateProtectedAmountForResource('metal_store', 'metal'),
+            $this->calculateProtectedAmountForResource('crystal_store', 'crystal'),
+            $this->calculateProtectedAmountForResource('deuterium_store', 'deuterium'),
+            0,
+        );
+    }
+
+    /**
+     * Get resources on this planet that are not protected by storage dens.
+     *
+     * @return Resources
+     * @throws Exception
+     */
+    public function getUnprotectedResources(): Resources
+    {
+        $resources = $this->getResources();
+        $protected = $this->getProtectedResources();
+
+        return new Resources(
+            max(0, $resources->metal->get() - $protected->metal->get()),
+            max(0, $resources->crystal->get() - $protected->crystal->get()),
+            max(0, $resources->deuterium->get() - $protected->deuterium->get()),
+            $resources->energy->get(),
+        );
+    }
+
+    /**
+     * Calculate protected capacity for a single resource type from its storage building.
+     *
+     * @param string $storageMachineName
+     * @param string $resourceName
+     * @return float
+     * @throws Exception
+     */
+    private function calculateProtectedAmountForResource(string $storageMachineName, string $resourceName): float
+    {
+        $level = $this->getObjectLevel($storageMachineName);
+        $percent = self::calculateStorageProtectionPercent($level);
+
+        if ($percent <= 0) {
+            return 0;
+        }
+
+        $storage = $this->getBuildingMaxStorage($storageMachineName, $level);
+        $capacity = match ($resourceName) {
+            'metal' => $storage->metal->get(),
+            'crystal' => $storage->crystal->get(),
+            'deuterium' => $storage->deuterium->get(),
+            default => 0,
+        };
+
+        return floor(($capacity * $percent) / 100);
+    }
+
+    /**
      * Adds resources to a planet.
      *
      * @param Resources $resources

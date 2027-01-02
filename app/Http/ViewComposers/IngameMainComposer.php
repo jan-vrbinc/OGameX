@@ -184,6 +184,8 @@ class IngameMainComposer
      */
     private function buildResourcesArray(PlanetService $current_planet): array
     {
+        $protected_resources = $current_planet->getProtectedResources();
+
         return [
             'metal' => [
                 'amount' => $current_planet->metal()->get(),
@@ -193,6 +195,8 @@ class IngameMainComposer
                 'production_second' => $current_planet->getMetalProductionPerSecond(),
                 'storage' => $current_planet->metalStorage()->get(),
                 'storage_formatted' => $current_planet->metalStorage()->getFormattedLong(),
+                'protected' => $protected_resources->metal->get(),
+                'protected_formatted' => AppUtil::formatNumberLong($protected_resources->metal->get()),
                 'storage_almost_full' => $current_planet->metal()->get() >= ($current_planet->metalStorage()->get() * 0.9) && $current_planet->metal()->get() < $current_planet->metalStorage()->get(),
             ],
             'crystal' => [
@@ -203,6 +207,8 @@ class IngameMainComposer
                 'production_second' => $current_planet->getCrystalProductionPerSecond(),
                 'storage' => $current_planet->crystalStorage()->get(),
                 'storage_formatted' => $current_planet->crystalStorage()->getFormattedLong(),
+                'protected' => $protected_resources->crystal->get(),
+                'protected_formatted' => AppUtil::formatNumberLong($protected_resources->crystal->get()),
                 'storage_almost_full' => $current_planet->crystal()->get() >= ($current_planet->crystalStorage()->get() * 0.9) && $current_planet->crystal()->get() < $current_planet->crystalStorage()->get(),
             ],
             'deuterium' => [
@@ -213,6 +219,8 @@ class IngameMainComposer
                 'production_second' => $current_planet->getDeuteriumProductionPerSecond(),
                 'storage' => $current_planet->deuteriumStorage()->get(),
                 'storage_formatted' => $current_planet->deuteriumStorage()->getFormattedLong(),
+                'protected' => $protected_resources->deuterium->get(),
+                'protected_formatted' => AppUtil::formatNumberLong($protected_resources->deuterium->get()),
                 'storage_almost_full' => $current_planet->deuterium()->get() >= ($current_planet->deuteriumStorage()->get() * 0.9) && $current_planet->deuterium()->get() < $current_planet->deuteriumStorage()->get(),
             ],
             'energy' => [
@@ -238,7 +246,7 @@ class IngameMainComposer
      */
     private function buildResourcesBarPayload(array $resources): array
     {
-        $buildTooltipRow = static function (string $key, string $amountFormatted, string $storageFormatted, int|float $prodHour, string $prodHourFormatted): string {
+        $buildTooltipRow = static function (string $key, string $amountFormatted, string $storageFormatted, int|float $prodHour, string $prodHourFormatted, string $protectedFormatted): string {
             $prodClass = $prodHour <= 0 ? 'overmark' : 'undermark';
             $prodPrefix = $prodHour > 0 ? '+' : '';
 
@@ -247,7 +255,7 @@ class IngameMainComposer
                 . '<tr><th>' . __('t_ingame.layout.res_available') . ':</th><td><span class="">' . $amountFormatted . '</span></td></tr>'
                 . '<tr><th>' . __('t_ingame.layout.res_storage_capacity') . '</th><td><span class="">' . $storageFormatted . '</span></td></tr>'
                 . '<tr><th>' . __('t_ingame.layout.res_current_production') . ':</th><td><span class="' . $prodClass . '">' . $prodPrefix . $prodHourFormatted . '</span></td></tr>'
-                . '<tr><th>' . __('t_ingame.layout.res_den_capacity') . ':</th><td><span class="overermark">0</span></td></tr>'
+                . '<tr><th>' . __('t_ingame.layout.res_den_capacity') . ':</th><td><span class="middlemark">' . $protectedFormatted . '</span></td></tr>'
                 . '</table>';
         };
 
@@ -269,6 +277,7 @@ class IngameMainComposer
                         (string) $resources['metal']['storage_formatted'],
                         $resources['metal']['production_hour'],
                         (string) $resources['metal']['production_hour_formatted'],
+                        (string) $resources['metal']['protected_formatted'],
                     ),
                     'classesListItem' => '',
                     'shopUrl' => '#TODO_category=d8d49c315fa620d9c7f1f19963970dea59a0e3be&item=859d82d316b83848f7365d21949b3e1e63c7841f&page=shop&panel1-1=',
@@ -284,6 +293,7 @@ class IngameMainComposer
                         (string) $resources['crystal']['storage_formatted'],
                         $resources['crystal']['production_hour'],
                         (string) $resources['crystal']['production_hour_formatted'],
+                        (string) $resources['crystal']['protected_formatted'],
                     ),
                     'classesListItem' => '',
                     'shopUrl' => '#TODO_page=shop#category=d8d49c315fa620d9c7f1f19963970dea59a0e3be&item=bb2f6843226ef598f0b567b92c51b283de90aa48&page=shop&panel1-1=',
@@ -299,6 +309,7 @@ class IngameMainComposer
                         (string) $resources['deuterium']['storage_formatted'],
                         $resources['deuterium']['production_hour'],
                         (string) $resources['deuterium']['production_hour_formatted'],
+                        (string) $resources['deuterium']['protected_formatted'],
                     ),
                     'classesListItem' => '',
                     'shopUrl' => '#TODO_shop#category=d8d49c315fa620d9c7f1f19963970dea59a0e3be&item=cb72ed207dd871832a850ee29f1c1f83aa3f4f36&page=shop&panel1-1=',

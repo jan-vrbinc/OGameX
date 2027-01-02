@@ -132,6 +132,13 @@ class TechtreeController extends OGameController
             }
 
             $production_amount_current_level = $resource_type ? $planet->getObjectProduction($object->machine_name, $current_level, true, false)->{$resource_type}->get() : 0;
+            $protected_resources = $planet->getProtectedResources();
+            $protected_amount = match ($resource_type) {
+                'metal' => $protected_resources->metal->get(),
+                'crystal' => $protected_resources->crystal->get(),
+                'deuterium' => $protected_resources->deuterium->get(),
+                default => 0,
+            };
 
             // Create production table array value
             $min_level = (($current_level - 2) > 1) ? $current_level - 2 : 1;
@@ -149,7 +156,7 @@ class TechtreeController extends OGameController
                     'energy_difference' => ($i === $current_level) ? 0 : ($production_resources->energy->get() - $planet->getObjectProduction($object->machine_name, $current_level, true, false)->energy->get()),
                     'deuterium_consumption' => $production_resources->deuterium->get(),
                     'deuterium_consumption_per_level' => ($i === $current_level) ? 0 : ($production_resources->deuterium->get() - $planet->getObjectProduction($object->machine_name, $current_level, true, false)->deuterium->get()),
-                    'protected' => 0,
+                    'protected' => $protected_amount,
                 ];
             }
         }
@@ -198,7 +205,7 @@ class TechtreeController extends OGameController
                     'storage' => $storage_amount,
                     'storage_difference' => $storage_amount - $storage_amount_current_level,
                     'storage_difference_per_level' => ($i === $current_level) ? 0 : (($i - 1 < $current_level) ? ($storage_amount - $storage_amount_previous_level) * -1 : $storage_amount - $storage_amount_previous_level),
-                    'protected' => 0,
+                    'protected' => PlanetService::calculateStorageProtectionPercent($i),
                 ];
             }
         }

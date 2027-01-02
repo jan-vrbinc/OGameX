@@ -26,7 +26,7 @@
                     {{ \OGame\Facades\AppUtil::formatNumberLong($record['storage_difference_per_level']) }}
                 </td>
                 <td class="protection" data-value="{{ $record['protected'] }}">
-                    {{ $record['protected'] }}
+                    {{ $record['protected'] }}%
                 </td>
             </tr>
         @endforeach

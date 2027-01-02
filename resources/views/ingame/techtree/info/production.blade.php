@@ -201,7 +201,6 @@
                     <td>
                             <span class="undermark"
                                   style="white-space: nowrap">
-                                <!-- TODO: implement den capacity -->
                                 {{ number_format($record['protected'], 0, ',', '.') }}                </span>
                     </td>
                 </tr>
