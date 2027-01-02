@@ -31,6 +31,7 @@ use OGame\Http\Controllers\PhalanxController;
 use OGame\Http\Controllers\PlanetAbandonController;
 use OGame\Http\Controllers\PlanetMoveController;
 use OGame\Http\Controllers\PremiumController;
+use OGame\Http\Controllers\ProductionQueueController;
 use OGame\Http\Controllers\ResearchController;
 use OGame\Http\Controllers\ResourcesController;
 use OGame\Http\Controllers\RewardsController;
@@ -263,6 +264,7 @@ Route::middleware(['auth', 'banned', 'globalgame', 'locale', 'firstlogin'])->gro
     Route::post('/buddies/unignore', [BuddiesController::class, 'unignorePlayer'])->name('buddies.unignore');
 
     Route::get('/rewards', [RewardsController::class, 'index'])->name('rewards.index');
+    Route::get('/productionqueue', [ProductionQueueController::class, 'index'])->name('productionqueue.index');
 
     // Directives (IPI)
     Route::get('/overlay/directives', [DirectivesController::class, 'overlay'])->name('directives.overlay');

@@ -10,7 +10,7 @@
     'use strict';
 
     // Phase 1 + Phase 2 allow-list. Explicitly excludes /buddies, /planet-move, and /admin*.
-    var PARTIAL_PATH_RE = /^\/(overview|resources(\/settings)?|facilities|merchant(\/(resource-market|auctioneer|scrap|import-export))?|research|shipyard|defense|highscore|rewards|premium|shop|fleet(\/movement)?|galaxy|messages|alliance(\/apply\/\d+)?|options|characterclass|chat)\/?$/;
+    var PARTIAL_PATH_RE = /^\/(overview|productionqueue|resources(\/settings)?|facilities|merchant(\/(resource-market|auctioneer|scrap|import-export))?|research|shipyard|defense|highscore|rewards|premium|shop|fleet(\/movement)?|galaxy|messages|alliance(\/apply\/\d+)?|options|characterclass|chat)\/?$/;
     var CONTENT_SELECTOR = '#ogamex-content';
     var PLANET_BAR_SELECTOR = '#planetbarcomponent';
     var LOADING_DELAY_MS = 120;
@@ -228,7 +228,7 @@
         };
 
         var rules = [
-            { href: '/overview', icon: '.menuImage.overview', button: isRoute('overview'), iconHighlight: isRoute('rewards') || isRoute('overview') },
+            { href: '/overview', icon: '.menuImage.overview', button: isRoute('overview'), iconHighlight: isRoute('productionqueue') || isRoute('overview') },
             { href: '/resources', icon: '.menuImage.resources', button: isRoute('resources*'), iconHighlight: isRoute('resources*') },
             { href: '/facilities', icon: null, button: isRoute('facilities'), iconHighlight: false },
             { href: '/merchant', icon: '.menuImage.traderOverview', button: isRoute('merchant*'), iconHighlight: isRoute('merchant*') },

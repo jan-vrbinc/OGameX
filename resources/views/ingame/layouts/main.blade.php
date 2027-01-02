@@ -417,11 +417,11 @@
 
                     <li>
                         <span class="menu_icon">
-                            <a href="{{ route('rewards.index') }}"
+                            <a href="{{ route('productionqueue.index') }}"
                                class="tooltipRight js_hideTipOnMobile "
                                target="_self"
-                               title="{{ __('t_ingame.layout.menu_rewards_title') }}">
-                                <div class="menuImage overview {{(Request::is('rewards') || Request::is('overview') ? 'highlighted' : '') }}"></div>
+                               title="{{ __('t_ingame.layout.menu_productionqueue_title') }}">
+                                <div class="menuImage overview {{(Request::is('productionqueue') || Request::is('overview') ? 'highlighted' : '') }}"></div>
                             </a>
                         </span>
                         <a class="menubutton {{(Request::is('overview') ? 'selected' : '') }}"

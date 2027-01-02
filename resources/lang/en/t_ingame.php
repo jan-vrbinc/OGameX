@@ -1212,6 +1212,7 @@ return [
 
         // Menu sidebar — icon tooltip titles
         'menu_rewards_title'        => 'Rewards',
+        'menu_productionqueue_title' => 'Production Overview',
         'menu_resource_settings_title' => 'Resource settings',
         'menu_jump_gate'            => 'Jump Gate',
         'menu_resource_market_title' => 'Resource Market',
@@ -1890,5 +1891,34 @@ return [
         'question_complete_unit' => 'Do you want to immediately complete the construction order for :dm_cost?',
         'question_halve_unit'    => 'Do you want to reduce the construction time of the current construction project by 50% of the total construction time (:time_reduction) for :dm_cost?',
         'total_time'             => 'Total time',
+    ],
+
+    // ── Production queue / empire overview page ──
+    'productionqueue' => [
+        'page_title'         => 'Production Overview',
+        'research'           => 'Research',
+        'no_research'        => 'No research in progress.',
+        'tab_planets'        => 'Planets (:count)',
+        'tab_moons'          => 'Moons (:count)',
+        'no_moons'           => 'You do not have any moons yet.',
+        'buildings'          => 'Buildings',
+        'shipyard'           => 'Shipyard',
+        'resources'          => 'Resources',
+        'no_order'           => 'No order',
+        'level'              => 'Level :level',
+        'level_short'        => 'Lv. :level',
+        'downgrade_to_level' => 'Downgrade to :level',
+        'remaining_count'    => ':count remaining',
+        'queued_title'       => 'Queued',
+        'go_to_research'     => 'Go to Research',
+        'go_to_resources'    => 'Go to Resources',
+        'go_to_facilities'   => 'Go to Facilities',
+        'go_to_shipyard'     => 'Go to Shipyard',
+        'go_to_defense'      => 'Go to Defense',
+        'res_metal_short'    => 'M',
+        'res_crystal_short'  => 'C',
+        'res_deuterium_short' => 'D',
+        'fields'             => 'Fields',
+        'energy'             => 'Energy',
     ],
 ];
